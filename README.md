@@ -45,6 +45,7 @@ A Grok Build Fan Agent is in development to support the longer-term ecosystem:
 - Fully designed card game (rules of engagement, card abilities, and gameplay completed before Grok). Grok will be used to run gameplay simulations and refine the system until it is smooth with the intended level of intensity and joy. NFTs for cards and rare cards; physical cards planned in the future.
 - Solana-based land purchase
 - In-game tables for Hikari card game tournaments (standard play, casual, or high-stakes “for blood” variants)
+- Music videos created with Grok Build featuring series characters, released alongside new songs that are part of the story when episodes or clips drop
 - Museum / lore archive
 - On-chain DAO (designed with Grok) that transfers full ownership of the Hikari franchise to the fans — all characters, all stories, and the broader ecosystem — once all three books are completed for animation.
 
