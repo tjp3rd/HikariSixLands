@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Video generation frequently produces takes that are excellent except for one deal-breaker element. Traditional workflows require regenerating the entire shot. This pipeline is designed to extract and recombine the strongest elements across multiple generations so a high-quality scene can be assembled without restarting from zero.
+Video and image generation frequently produce results that are excellent except for one deal-breaker element. Traditional workflows require regenerating the entire asset. This pipeline is designed to extract and recombine the strongest elements across multiple generations so high-quality images and scenes can be assembled without restarting from zero.
 
-## Process
+## Video Process
 
 1. **Prompt Generation & Refinement**
    - Agents analyze the shot requirements (emotion, lighting, character consistency, camera, motion).
@@ -22,6 +22,28 @@ Video generation frequently produces takes that are excellent except for one dea
    - Selected key frames are used as the foundation to rebuild the scene.
    - The result preserves the strongest aspects of multiple generations while avoiding the individual failure points.
 
+## Image Process
+
+An image generation agent works in tandem with the video pipeline. It is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image.
+
+1. **Prompt Streamlining**
+   - Agents refine the prompt to the highest quality.
+
+2. **Five-Image Generation**
+   - Five images are generated from the best prompt.
+
+3. **Best-Parts Extraction**
+   - The strongest elements from each of the five images are identified.
+
+4. **Final Image Generation**
+   - A final image is produced using the best parts from all five.
+
+The image and video agents communicate so that strong stills move directly into video generation when relevant.
+
+## Music Video Process
+
+Music video creation is integrated into the same pipeline. Images are uploaded for use in music video generation and lip-sync duties as needed. An agent generates and reviews prompts to develop the strongest version, following the same refinement process used for video and image. The music video process works in tandem with the image and video agents so all creative elements of Hikari Six Lands remain interconnected and move seamlessly between formats.
+
 ## Observed Benefits
 
 - Significant reduction in wasted generations on difficult shots
@@ -30,7 +52,7 @@ Video generation frequently produces takes that are excellent except for one dea
 
 ## Current Test Case
 
-The pipeline is being tested on the blindfold removal scene, the final piece of the Episode 1 cold open. The full cold open is already assembled (editing, music, sound design, and voice-over complete).
+The video pipeline is being tested on the blindfold removal scene, the final piece of the Episode 1 cold open. The full cold open is already assembled (editing, music, sound design, and voice-over complete). The image agent is being tested on character sheets and supporting assets.
 
 ## Integration with Broader Production
 
