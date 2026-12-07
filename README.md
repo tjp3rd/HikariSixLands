@@ -20,13 +20,27 @@ The production uses Grok extensively for both creative direction and technical g
 
 ## Production Pipeline (Currently in Testing)
 
-A Grok Build agent system is being designed to dramatically reduce the iteration cost of video generation.
+A Grok Build agent system is being designed to dramatically reduce the iteration cost of both video and image generation. An image generation agent works in tandem with the video pipeline.
 
-**Core flow:**
+**Video core flow:**
 1. Agents generate and refine high-quality prompts tailored to the exact visual and emotional requirements of a shot.
 2. Multiple generations are produced.
 3. The system identifies and extracts the strongest still frames from the best generations.
 4. Those key frames are used as the foundation to reconstruct the scene at the required quality, bypassing individual generation deal-breakers (one broken element that ruins an otherwise perfect take).
+
+**Image generation flow:**
+1. Agents streamline and refine the prompt to the highest quality.
+2. Five images are generated from the best prompt.
+3. The strongest elements from each of the five are identified and extracted.
+4. A final image is generated using the best parts from all five.
+
+**Music video flow:**
+1. Images are uploaded for use in music video generation and lip-sync as needed.
+2. Agents generate and refine the prompt to the highest quality (same process as video and image).
+3. The music video is generated using the refined prompt and uploaded images.
+4. The process works in tandem with the image and video agents so elements move seamlessly between formats.
+
+This image system is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image. The image, video, and music video agents communicate so that strong stills and elements move directly between formats when relevant.
 
 This approach has already shown the potential to cut total production time on difficult shots by up to 70%. Agents are also being trained on what works, what fails, and why, so prompt quality improves over time rather than remaining static.
 
@@ -62,7 +76,7 @@ This is being built as an extension of the animation production rather than a se
   - Important props and items also receive character sheets when consistency is difficult.
 - **Audio cleanup** — Grok is used to clean clicks, pops, and other audio artifacts, and to generate some sound effects.
 - **Grok as Editor** — Multi-year iterative critique of the first five episodes; used to identify and resolve structural, character, and emotional issues until the writing reached the required level.
-- **Grok Build Agents** — Prompt generation, generation selection, keyframe extraction, and pipeline automation (currently under active testing).
+- **Grok Build Agents** — Prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant.
 - **Python automation** — Supporting production pipeline for Episode 1.
 - **Critique loops** — Ongoing visual, pacing, and consistency refinement.
 - **Supporting tools** — Filmora for final video editing, Audacity for audio editing, Canva for design and supporting assets, Suno for original music (lyrics written in-house), Fantasy+ for additional music and sound effects, Fish.audio for voice-overs, and Dipsec (Fiverr) for specific sound effects (rowboat, water, chains, chain whispers).
