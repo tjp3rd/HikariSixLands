@@ -63,7 +63,7 @@ A Grok Build Fan Agent is in development to support the longer-term ecosystem:
 - Museum / lore archive
 - On-chain DAO (designed with Grok) that transfers full ownership of the Hikari franchise to the fans — all characters, all stories, and the broader ecosystem — once all three books are completed for animation.
 
-This is being built as an extension of the animation production rather than a separate product.
+This is being built as an extension of the animation production rather than a separate product. The Fan Agent ecosystem (card game, museum, marketplace, music videos, and related features) also serves as the live beta for the real-world Hikari app. Humans will be able to watch and share videos, clips, and music, and use the card game, museum, marketplace, and other features. Social interaction data will be used to refine what works. Grok will be leaned on heavily to build and refine the human-facing version for long-term use.
 
 ---
 
@@ -147,7 +147,7 @@ Three to four years earlier, while testing story themes for proof of concept, th
 Ultra would directly accelerate:
 - Completion of the final cold open scene and full Episode 1
 - Iteration speed on the agent production pipeline
-- Scaling of the Fan Agent and supporting ecosystem tools
+- Scaling of the Fan Agent and supporting ecosystem tools (which also serve as the live beta for the real-world Hikari app)
 - Broader use of Grok Build, Imagine, and related capabilities across the series
 - Gameplay simulations and refinement of the fully designed card game until it reaches the intended level of intensity and joy
 
