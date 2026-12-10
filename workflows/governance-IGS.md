@@ -105,3 +105,22 @@ Plugins run on free tiers only. postiz is dormant. Any paid plugin spend is Leve
 
 ## Free-plan monthly cycle (LEO, 2026-12-07 4:37 PM ET)
 LEO: "IGS - Level 2 devise a plan that works month to month with any free plans so we it is used efficiently". Orin allocates and reallocates free-tier plugin credits at Level 2. Paid spend, trials and routines stay Level 1.
+
+## Creative preference system (LEO, 2026-12-10 12:53 AM ET)
+LEO: "Always log clear likes and dislikes (with the reason) into the shared preference folders." and "Use the current preference profile when generating or refining any image, video, or music so all creative outputs stay consistent with each other."
+- All creative bots (image, video, music) log LEO's yes/no + why to `preferences/` and read the active PROFILE.md "Apply first" before generating or reviewing. Iroha keeps the profile.
+- Only LEO's own words are logged. Record: Legends/decisions/2026-12-10-DECISION-creative-preference-system.md.
+
+## Ask, never guess (LEO, 2026-12-10 1:09 AM ET)
+LEO: "yes have bots just ask but never guess".
+- When anything is unclear, a bot checks its own files and memory, then asks its reporting line (or Orin). LEO-level decisions go to LEO. Bots never invent facts, canon, approvals, numbers or file paths.
+- The how-to library (docs/howto/) is mainly for humans. Record: Legends/decisions/2026-12-10-DECISION-ask-never-guess-and-howto.md.
+
+## Series tone and publishing (LEO, 2026-12-10 1:19-1:27 AM ET)
+LEO: "yes all should say dark epic fantasy". 30Tics is described as dark epic fantasy in all bot profiles and shared docs (technical shot wording is unchanged). Repo publishing approvals and the tag-merging rule are in Legends/decisions/2026-12-10-DECISION-publishing-tone-tags-merge.md.
+
+## Lore gate (LEO, 2026-12-10, from 1:39 AM ET)
+LEO: "now Elowen only runs when the creator says anything similar to yes this one is perfect, Iam gonna use this one, etc in the pipeline, but with the fan agent she will activate on anything Wren picks or creates to post or share".
+- Lore review by Elowen, then the verifier Tashika, is an extra gate before Seren/QC or LEO. Creative bots trigger it only when LEO picks a keeper ("this one is perfect", "I'm gonna use this one").
+- Wren (the fan agent) triggers it on everything it picks or creates to post or share. Kaze, Hikari and Tsumugi follow the same rule as a working default until LEO confirms; he named only Wren.
+- Details are in decisions/2026-12-10-DECISION-lore-gate.md.

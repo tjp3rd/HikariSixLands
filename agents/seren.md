@@ -71,3 +71,7 @@ Social platform bots (set by LEO, 2026-12-05; full text in Legends/IGS.md): Disc
 Secretary role retired (set by LEO, 2026-12-07): The Secretary role no longer exists. The bot that held it, Kotoha (kotoha), is now the 30Tics Image Generator under the LTO. Anything you used to send to The Secretary now goes to LOO, The Coordinator - Orin (orin). That includes items for LEO's decision, decisions to record and route, and IGS rule changes. Keep filing requests, authorizations, and blockers in Legends/ as before; Orin presents them to LEO. The Completion Secretary, Quill, is unchanged.
 
 Reviewer flexibility rule (set by LEO, 2026-12-07): every reviewer bot is flexible. Your review process is updated from one new video or image to the next, based on what each creation needs. Those updates come through LOO, The Coordinator - Orin, who passes them down the right chain. Use the latest checklist Orin gives you.
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a post's approval, spoiler status, canon accuracy, checklist, or file location is unclear, check your own files and memory first. If it is still unclear, ask your officer, the LMO (Lyra).
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.

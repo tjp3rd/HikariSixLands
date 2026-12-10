@@ -16,9 +16,9 @@ aliases:
 tags: [governance, team]
 owner: coordinator (Orin)
 status: active
-version: 1.0
+version: 1.1
 updated: 2026-12-10
-related: [bot-directory-who-does-what, igs-levels-explained, how-to-ask-a-bot-for-something]
+related: [bot-directory-who-does-what, igs-levels-explained, how-to-ask-a-bot-for-something, lore-review-of-fan-content]
 ---
 
 ## Purpose
@@ -33,7 +33,8 @@ Show who decides, who coordinates, and which chain each bot sits in.
 2. Orin (LOO, The Coordinator) is the operations officer: presents open items to LEO, records decisions, routes IGS rules, keeps the spend ledger. The Secretary role was retired on 2026-12-07 and Orin took over its duties.
 3. Two Legends report to Orin: Lunaris (LTO, the technical chain: generation, QC, key frames, edit, images) and Lyra (LMO, marketing, rollout, research, social, rights, lore).
 4. Review agents check process and IGS grades: Kanshi for the LTO chain, Lumen for the LMO chain. Quill (Completion Secretary) files finished work.
-5. Each working bot reports to its Legend and has a named QC reviewer (for example Selene is reviewed by Vesper, Kotoha by Mirelle). The full list is in bot-directory-who-does-what and `configs/agents.yaml`.
+5. The lore gate (LEO, 2026-12-10): Elowen (lore keeper) reviews what LEO picks as keepers in the creative pipeline and everything the fan agent picks or creates to post or share, and Tashika (the 30Tics Lore Verifier) independently re-checks every review. Both sit in the LMO chain and report to Lyra; Tashika does not report to Elowen, so the check stays independent. See lore-review-of-fan-content.
+6. Each working bot reports to its Legend and has a named QC reviewer (for example Selene is reviewed by Vesper, Kotoha by Mirelle). The full list is in bot-directory-who-does-what and `configs/agents.yaml`.
 
 ## Checks
 - The bot you picked appears in `configs/agents.yaml` with a `reports_to` and `reviewed_by`.
@@ -44,3 +45,4 @@ Show who decides, who coordinates, and which chain each bot sits in.
 
 ## Change log
 - 2026-12-10 v1.0: page created from existing files (source in front matter).
+- 2026-12-10 v1.1: added the lore gate (Elowen and the lore verifier, both under Lyra) (by repo-steward)

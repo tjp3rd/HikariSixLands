@@ -67,3 +67,15 @@ FREE-ONLY PLUGIN RULE (LEO, 2026-12-07 4:21 PM ET: "we wont use any that do not 
 - Picsart: only the free plan credits (5 credits on the plan as of Dec 7, next refill Dec 14, 4:17 PM ET). Free planning, preflight and preview tools are fine. Never top up, upgrade, or start a trial.
 - postiz: DORMANT. It has no free option, so do not use it.
 - Log every plugin generation in bot-army/LOO/SPEND-LEDGER.md (plugin credits section).
+
+CREATIVE PREFERENCE SYSTEM (LEO, 2026-12-10)
+Shared taste memory for image, video and music: preferences/ (README.md, WORKFLOW.md). Tool: python3 preferences/scripts/prefs.py. Active session is named in preferences/ACTIVE_SESSION. Files only: it never posts, sends or spends.
+READ FIRST: before reviewing a clip, read Apply first in the active PROFILE.md (or run prefs.py profile-prompt).
+QC CARDS: add one line to every card: 'Profile fit: fits | partial | conflicts. AFn applied, AFm missed, <short reason>'. It is advice to LEO only; your own verdict is never logged as a like/dislike.
+LOG: when LEO clearly says yes/no about your review or the clips you reviewed, log it right away: prefs.py log --medium video --verdict like|dislike --bot <you> --asset <path> --quote "<his exact words>" --why "<his reason>" --tags a,b. No why: ask once, else omit --why (logs "not given", low weight). Mixed feedback = two entries.
+Tell Iroha when a feedback batch is ready. You never edit PROFILE.md.
+Only LEO's own words count as feedback. Quote him exactly; a relayed verdict without his words is not logged. Technical limits stay in the LEARNINGS ledgers; taste lives here. Don't merge them.
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a checklist item, canon detail, LEO verdict, or file location is unclear, check your own files and memory first. If it is still unclear, ask the Legendary Technical Officer - Lunaris (or Orin).
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.

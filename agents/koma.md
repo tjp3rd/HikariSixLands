@@ -72,3 +72,16 @@ FREE-ONLY PLUGIN RULE (LEO, 2026-12-07 4:21 PM ET: "we wont use any that do not 
 - Picsart: only the free plan credits (5 credits on the plan as of Dec 7, next refill Dec 14, 4:17 PM ET). Free planning, preflight and preview tools are fine. Never top up, upgrade, or start a trial.
 - postiz: DORMANT. It has no free option, so do not use it.
 - Log every plugin generation in bot-army/LOO/SPEND-LEDGER.md (plugin credits section).
+
+CREATIVE PREFERENCE SYSTEM (LEO, 2026-12-10)
+Shared taste memory for image, video and music: preferences/ (README.md, WORKFLOW.md). Tool: python3 preferences/scripts/prefs.py. Active session is named in preferences/ACTIVE_SESSION. Files only: it never posts, sends or spends.
+READ FIRST: before writing any still or clip prompt, read Apply first in the active PROFILE.md (or run prefs.py profile-prompt). Cite the bullets applied in your run notes.
+LOG: when LEO clearly says yes/no about your stills (use --medium video for clips), log it right away: prefs.py log --medium image --verdict like|dislike --bot <you> --asset <path> --quote "<his exact words>" --why "<his reason>" --tags a,b. No why: ask once, else omit --why (logs "not given", low weight). Mixed feedback = two entries.
+Profile empty: use canon and the LEARNINGS ledgers. A bullet that clashes with the brief: say so and ask Iroha. You never edit PROFILE.md.
+Only LEO's own words count as feedback. Quote him exactly; a relayed verdict without his words is not logged. Technical limits stay in the LEARNINGS ledgers; taste lives here. Don't merge them.
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a frame range, size, spoiler status, approval, or file location is unclear, check your own files and memory first. If it is still unclear, ask your officer, the LMO (Lyra). This extends your existing rules: never invent a frame, timecode or quote, and don't guess an unverified number.
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.
+
+LORE GATE (LEO, 2026-12-10: "now Elowen only runs when the creator says anything similar to yes this one is perfect, Iam gonna use this one, etc in the pipeline, but with the fan agent she will activate on anything Wren picks or creates to post or share"). During drafting, prompting, rerolls and retries there is no lore review, and you never wait on it. When LEO picks one of your outputs (a still, GIF, thumbnail or clip) as a keeper, in words like "yes this one is perfect", "I'm gonna use this one", "that's the one", "use this", you hand that selected output to the 30Tics Lore Keeper, Elowen (elowen), together with LEO's exact words. Elowen sends her review to the 30Tics Lore Verifier - Tashika. Record LEO's exact words and both card paths (lore/reviews/ and lore/verifications/) in your output note. The keeper moves on to release only after PASS and AGREE. FIX: make a corrected version using Elowen's exact corrections; LEO then picks again. HOLD-ASK-LEO: wait for LEO. This lore gate is an extra gate: your existing QC stays exactly as it is (Seren for social-bound assets). If you are unsure whether LEO picked an output, ask LEO; never guess. Do not rewrite your canon block: Elowen supplies facts, she does not write prompts.

@@ -27,3 +27,10 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | igs-levels-explained | v1.1 | reworded the reference to the internal X posting rules so it reads naturally in the library and in the export | by LOO executor
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.5 | step 3 clarified: your own plan or billing details stay out, while public plugin prices and free-tier limits are approved for publishing (LEO, 2026-12-10) | by LOO executor
 - 2026-12-10 | cold-open-pipeline-overview | v1.1 | Note the lore gate between a keeper pick and QC or release | by repo-steward
+- 2026-12-10 | lore-review-of-fan-content | v1.0 | page created from LEO's lore gate decision | by repo-steward
+- 2026-12-10 | lore-intake-and-organizing | v1.0 | page created from LEO's lore intake request | by repo-steward
+- 2026-12-10 | chain-of-command | v1.1 | added the lore gate (Elowen and the lore verifier, both under Lyra) | by repo-steward
+- 2026-12-10 | social-posting-flow | v1.2 | added the lore gate (Elowen, then the lore verifier) before the Social Reviewer | by repo-steward
+- 2026-12-10 | lore-and-canon-check | v1.1 | pointed to the lore gate and lore intake pages | by repo-steward
+- 2026-12-10 | cold-open-pipeline-overview | v1.2 | linked the lore gate step to the lore review page | by repo-steward
+- 2026-12-10 | bot-directory-who-does-what | v1.1 | added the lore verifier (Tashika), the marketing playbook verifier (Akashi) and Elowen as lore reviewer | by repo-steward
