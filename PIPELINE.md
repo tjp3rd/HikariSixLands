@@ -40,6 +40,8 @@ An image generation agent works in tandem with the video pipeline. It is used fo
 
 The image and video agents communicate so that strong stills move directly into video generation when relevant.
 
+**Lore Protection Agent:** Once a piece is selected for use, the Lore Protection Agent checks it against the story’s canon for contradictions, accidental new lore, and reveals that come too early. A separate verifier agent then double-checks the review before anything is released.
+
 ## Music Video Process
 
 Music video creation is integrated into the same pipeline. Images are uploaded for use in music video generation and lip-sync duties as needed. An agent generates and reviews prompts to develop the strongest version, following the same refinement process used for video and image. The music video process works in tandem with the image and video agents so all creative elements of Hikari Six Lands remain interconnected and move seamlessly between formats.
@@ -60,4 +62,4 @@ The pipeline is intended to become a standard part of Episode 1 and subsequent e
 
 Supporting techniques used with Grok Imagine include modeling characters in Character Creator 4 (3D) then refining them in Grok Imagine for final 2D character sheets, dedicated 360° background character sheets to maintain spatial consistency, and character sheets for key props when needed. Grok is also used for audio cleanup (clicks, pops, etc.).
 
-Once the production pipeline and Fan Agent tools are built and proven, they will be released publicly for anyone to use.
+The production pipeline and Fan Agent tools will be open source.
