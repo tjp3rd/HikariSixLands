@@ -66,7 +66,7 @@ The layout that is here is a sensible project page: a pitch (README.md), a metho
 
 ## Package preflight (before copy)
 
-The staged package was 151 text files (no media, no binary). Roster check: 29 prompt files, 29 slugs in configs/agents.yaml, `python3 scripts/validate_agents.py` reported 0 problems with PyYAML and with the built-in reader. Relative links inside the package resolved when its README sat at the package root (0 broken). `python3 -m py_compile` on the Python scripts succeeded. gitleaks 8.30.0 reported no leaks. A text scan found no email addresses, no UUIDs, no `/home/` paths and no `/workspace` paths. Splice scripts write generic `/tmp/roll*.mp4` outputs. Those are temp paths, not home directories.
+The staged package was 151 text files (no media, no binary). Roster check: 29 prompt files, 29 slugs in configs/agents.yaml, `python3 scripts/validate_agents.py` reported 0 problems with PyYAML and with the built-in reader. Relative links inside the package resolved when its README sat at the package root (0 broken). `python3 -m py_compile` on the Python scripts succeeded. gitleaks 8.30.0 reported no leaks. A text scan found no email addresses, no UUIDs, and no absolute home-directory or workspace paths. Splice scripts write generic `/tmp/roll*.mp4` outputs. Those are temp paths, not home directories.
 
 shellcheck 0.9.0 on the 15 shell scripts: 8 errors, all SC1087 on `$V[a]` ffmpeg pad labels (the `[a]` is a filter label, not a Bash array); 8 warnings, all SC2164 on `cd` without `|| exit`; 14 info, SC2086 on unquoted expansions. Warnings stay non-blocking in CI. The SC1087 errors are fixed in a later commit by writing `${V}[a]`, which expands the same way.
 

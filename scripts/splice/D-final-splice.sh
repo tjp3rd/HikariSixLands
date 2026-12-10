@@ -7,7 +7,7 @@
 cd "$(dirname "$0")"
 V="fps=24,format=yuv420p,settb=1/24"
 ffmpeg -v error -y -i 2026-12-07-rollD1-full15s.mp4 -i 2026-12-07-rollD2-section-4-7s.mp4 -i 2026-12-07-rollD3-section-7.5-11.5s.mp4 -filter_complex \
-"[0:v:0]trim=end_frame=99,setpts=PTS-STARTPTS,$V[a];[1:v:0]setpts=PTS-STARTPTS,$V[b];[0:v:0]trim=start_frame=165:end_frame=183,setpts=PTS-STARTPTS,$V[c];[2:v:0]setpts=PTS-STARTPTS,$V[d];[0:v:0]trim=start_frame=273,setpts=PTS-STARTPTS,$V,tpad=stop_mode=clone:stop=4[e];\
+"[0:v:0]trim=end_frame=99,setpts=PTS-STARTPTS,${V}[a];[1:v:0]setpts=PTS-STARTPTS,${V}[b];[0:v:0]trim=start_frame=165:end_frame=183,setpts=PTS-STARTPTS,${V}[c];[2:v:0]setpts=PTS-STARTPTS,${V}[d];[0:v:0]trim=start_frame=273,setpts=PTS-STARTPTS,$V,tpad=stop_mode=clone:stop=4[e];\
 [a][b]xfade=transition=fade:duration=0.125:offset=4.0[ab];[ab][c]xfade=transition=fade:duration=0.125:offset=6.875[abc];[abc][d]xfade=transition=fade:duration=0.125:offset=7.5[abcd];[abcd][e]xfade=transition=fade:duration=0.125:offset=11.375,trim=end_frame=361,setpts=PTS-STARTPTS[v]" \
 -map "[v]" -frames:v 361 -c:v libx264 -crf 16 -pix_fmt yuv420p -an /tmp/rollD-v.mp4
 ffmpeg -v error -y -i 2026-12-07-rollD1-full15s.mp4 -i 2026-12-07-rollD3-section-7.5-11.5s.mp4 -filter_complex \

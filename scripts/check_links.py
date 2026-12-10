@@ -10,7 +10,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FENCE = chr(96) * 3
 bad = 0
 for d, _, fs in os.walk(ROOT):
-    if ".git" in d: continue
+    # A substring test would also skip .github, so match the .git component only.
+    if any(part == ".git" for part in d.split(os.sep)):
+        continue
     for f in fs:
         if not f.endswith(".md"): continue
         p = os.path.join(d, f)
