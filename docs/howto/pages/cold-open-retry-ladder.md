@@ -17,7 +17,7 @@ owner: cold open generator (Selene) and reviewer (Vesper)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [log-a-generation-in-spend-ledger]
+related: [cold-open-generate-review-loop, qc-video-reviewer-routine, log-a-generation-in-spend-ledger]
 ---
 
 ## Purpose

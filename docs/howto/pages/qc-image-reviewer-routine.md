@@ -15,7 +15,7 @@ owner: image reviewer (Mirelle)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [make-an-image-or-character-sheet, learnings-ledgers]
+related: [make-an-image-or-character-sheet, learnings-ledgers, qc-video-reviewer-routine]
 ---
 
 ## Purpose

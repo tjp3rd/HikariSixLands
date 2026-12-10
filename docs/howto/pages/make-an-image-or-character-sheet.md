@@ -16,7 +16,7 @@ owner: image generator (Kotoha)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [qc-image-reviewer-routine, learnings-ledgers, art-director-style-guide-and-audits]
+related: [qc-image-reviewer-routine, learnings-ledgers, write-the-cold-open-prompt, art-director-style-guide-and-audits]
 ---
 
 ## Purpose

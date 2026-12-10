@@ -18,7 +18,7 @@ owner: video edit desk (Tsuzuri), QC Cadence
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [export-sizes-per-platform, make-subtitles-locally]
+related: [export-sizes-per-platform, make-subtitles-locally, qc-music-video-and-edit-review]
 ---
 
 ## Purpose

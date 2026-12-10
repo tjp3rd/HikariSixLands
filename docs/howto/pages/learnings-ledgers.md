@@ -16,7 +16,7 @@ owner: generators and reviewers (Selene, Vesper, Kotoha, Mirelle)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [log-likes-and-dislikes]
+related: [write-the-cold-open-prompt, qc-video-reviewer-routine, log-likes-and-dislikes]
 ---
 
 ## Purpose

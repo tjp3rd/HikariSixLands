@@ -16,7 +16,7 @@ owner: coordinator (Orin)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [igs-levels-explained, ask-dont-guess]
+related: [igs-levels-explained, ask-dont-guess, plugin-use-and-free-only-rule]
 ---
 
 ## Purpose
@@ -34,7 +34,7 @@ One list of the rules that sit in every bot's profile.
 5. Naming rule (LEO, 2026-12-04): each bot keeps its title and picks its own personal name, shown as "<title> - <name>".
 6. Save outputs as files and give the path (see save-bot-outputs); tell Quill when work is completed.
 7. Anything once sent to The Secretary now goes to Orin.
-8. Free-only plugin rule applies (see an internal page that is not published).
+8. Free-only plugin rule applies (see plugin-use-and-free-only-rule).
 
 ## Checks
 - Your output cites a path and, where needed, an IGS grade.

@@ -16,7 +16,7 @@ owner: music video and lip-sync generator (Kanade), QC Cadence
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [log-a-generation-in-spend-ledger]
+related: [qc-music-video-and-edit-review, key-frame-pins, log-a-generation-in-spend-ledger]
 ---
 
 ## Purpose
@@ -38,7 +38,7 @@ Work in a fixed order so a wrong first frame is fixed in the picture, not in wor
 - Cadence's pixel diff shows the video starts on the approved first frame.
 
 ## Gotchas
-- Tool free limits apply (see an internal page that is not published); free video models are drafts only.
+- Tool free limits apply (see plugin-use-and-free-only-rule); free video models are drafts only.
 - Voice-over source and rights need clearing before use.
 
 ## Change log

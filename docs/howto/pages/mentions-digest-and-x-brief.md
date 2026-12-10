@@ -15,7 +15,7 @@ owner: mentions digest (Echo), X brief (Nagi)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [fan-replies-and-recruiting]
+related: [research-requests-x-and-youtube, fan-replies-and-recruiting]
 ---
 
 ## Purpose

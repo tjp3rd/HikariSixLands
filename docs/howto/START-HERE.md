@@ -25,7 +25,7 @@ Words like how to, how do I, directions, instructions, steps, guide, procedure, 
 5. [Save a bot output](pages/save-bot-outputs.md) and [Find a file](pages/find-a-file.md)
 6. [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md)
 7. [Social posting flow: draft to published](pages/social-posting-flow.md)
-8. Use a plugin under the free-only rule. That page is coming soon.
+8. [Use a plugin under the free-only rule](pages/plugin-use-and-free-only-rule.md)
 9. [Log a like or dislike](pages/log-likes-and-dislikes.md)
 10. [How the GitHub repo and pull requests work](pages/github-repo-and-pull-request-flow.md)
 

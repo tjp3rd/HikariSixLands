@@ -16,7 +16,7 @@ owner: fan agent (Wren), QC Seren
 status: draft
 version: 1.0
 updated: 2026-12-10
-related: [social-posting-flow, mentions-digest-and-x-brief]
+related: [social-voice-and-safety-rules, social-posting-flow, mentions-digest-and-x-brief]
 ---
 
 ## Purpose

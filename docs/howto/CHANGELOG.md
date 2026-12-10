@@ -8,9 +8,9 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | log-likes-and-dislikes | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | preference-sessions-save-new-switch | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | nightly-github-repo-sync | v1.0 | page created from existing files (see its source field) | by howto builder
-- 2026-12-10 | an internal page that is not published | v1.0 | page created from existing files (see its source field) | by howto builder
+- 2026-12-10 | plugin-use-and-free-only-rule | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | log-a-generation-in-spend-ledger | v1.0 | page created from existing files (see its source field) | by howto builder
-- 2026-12-10 | an internal page that is not published | v1.0 | page created from existing files (see its source field) | by howto builder
+- 2026-12-10 | cold-open-generate-review-loop | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | get-approval-from-leo | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | validate-repo-scripts | v1.0 | page created from existing files (see its source field) | by howto builder
@@ -19,3 +19,10 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.3 | Confirmed by LEO 2026-12-10; added owner decisions (dark epic fantasy tone, MIT for code/docs, all rights reserved for story/art, sessions private) and marked scene text, names, LEO quotes, prices and vendor names as ask LEO builder | by howto
 - 2026-12-10 | nightly-github-repo-sync | v1.1 | Confirmed by LEO 2026-12-10 builder | by howto
 - 2026-12-10 | rights-clearance-check | v1.1 | added aliases for who-is-in-charge phrasing builder | by howto
+- 2026-12-10 | social-voice-and-safety-rules | v1.1 | tone set to dark epic fantasy per LEO (2026-12-10, yes all should say dark epic fantasy), which covers the social voice; page stays draft because voice rules v0 is still unconfirmed | by LOO executor
+- 2026-12-10 | log-likes-and-dislikes | v1.1 | added: a creative bot that hears LEO's feedback in its own chat logs it itself with his exact words (LEO, 2026-12-10, yes that bot can log it); publishing: the repo carries the preference scripts and templates only, sessions stay private (LEO, 2026-12-10, yes) | by LOO executor
+- 2026-12-10 | log-likes-and-dislikes | v1.2 | style tags grow freely: any bot may create a tag when logging; Iroha merges duplicates and near-synonyms into one canonical tag in preferences/TAGS.md (glossary + alias map); merges never rewrite old entries, prefs.py stats counts aliases under the canonical tag (LEO, 2026-12-10) | by LOO executor
+- 2026-12-10 | publish-to-github-scrub-checklist | v1.4 | removed the ASK LEO items; recorded LEO's 2026-12-10 approvals to publish the scene line, the character names The Entity, Chaos, Madeline and Olaris, LEO's approval quotes, plugin prices and free-tier limits, and vendor names including Filmora, Canva and Suno | by LOO executor
+- 2026-12-10 | social-posting-flow | v1.1 | reworded the reference to the internal X posting rules so it reads naturally in the library and in the export | by LOO executor
+- 2026-12-10 | igs-levels-explained | v1.1 | reworded the reference to the internal X posting rules so it reads naturally in the library and in the export | by LOO executor
+- 2026-12-10 | publish-to-github-scrub-checklist | v1.5 | step 3 clarified: your own plan or billing details stay out, while public plugin prices and free-tier limits are approved for publishing (LEO, 2026-12-10) | by LOO executor

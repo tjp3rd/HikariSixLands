@@ -17,6 +17,7 @@ status: active
 version: 1.0
 updated: 2026-12-10
 related: [standing-rules-every-bot-follows, how-to-ask-a-bot-for-something]
+source: LEO, 2026-12-10: "yes have bots just ask but never guess"
 ---
 
 ## Purpose
