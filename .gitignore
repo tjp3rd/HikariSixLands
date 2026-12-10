@@ -1,0 +1,26 @@
+# media is not published (rights are not cleared)
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.mp3
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webm
+# The six stills already on main (801bb82) stay publishable.
+# The *.png rule above would hide them from a later add.
+!stills/*.png
+# raw transcription output
+*.raw
+*.words.tsv
+# python
+__pycache__/
+*.pyc
+.venv/
+whisper-venv/
+# local
+.DS_Store
+.env
+*.log

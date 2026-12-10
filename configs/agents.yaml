@@ -1,0 +1,296 @@
+# Machine-readable roster generated from the agent profiles by tools/build (see scripts/validate_agents.py).
+# status: active = has done real work in the beta; dormant = built, asleep until the producer assigns work or the launch is coordinated.
+version: 1
+as_of: 2026-12-10
+human_authority: producer (LEO)
+agents:
+  - slug: orin
+    name: "Orin"
+    title: "LOO The Coordinator"
+    role: "Operations officer and coordinator: presents open items to the producer, records decisions, routes IGS rules, keeps the spend ledger and the log."
+    chain: coordination
+    reports_to: producer
+    reviewed_by: "Kanshi + Lumen (process audits)"
+    plugins: ["ffmpeg", "vidIQ (free)", "fal (free)", "Picsart (free)"]
+    status: active
+    prompt: agents/orin.md
+  - slug: lunaris
+    name: "Lunaris"
+    title: "The Legendary Technical Officer"
+    role: "LTO. Owns the technical chain: generation, QC, key frames, edit, image team."
+    chain: LTO
+    reports_to: orin
+    reviewed_by: "Kanshi (process review)"
+    plugins: ["Picsart (free methods)", "fal (free methods)"]
+    status: active
+    prompt: agents/lunaris.md
+  - slug: lyra
+    name: "Lyra"
+    title: "The Legendary Marketing Officer"
+    role: "LMO. Owns marketing, rollout, research and the fan/social team."
+    chain: LMO
+    reports_to: orin
+    reviewed_by: "Lumen (process review)"
+    plugins: ["vidIQ (free)", "X plugin (read)"]
+    status: active
+    prompt: agents/lyra.md
+  - slug: quill
+    name: "Quill"
+    title: "The Completion Secretary"
+    role: "Files completed Legends items into completed/<type>/ with opened/completed times and IGS grade."
+    chain: coordination
+    reports_to: orin
+    reviewed_by: "Kanshi"
+    plugins: []
+    status: active
+    prompt: agents/quill.md
+  - slug: selene
+    name: "Selene"
+    title: "30Tics Cold Open Generator"
+    role: "Shot director: writes and runs the video generations for the cold open (Grok Imagine image-to-video), under the canon block and the LEARNINGS ledger."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Vesper (QC)"
+    plugins: ["Grok Imagine (via Grok Bot)", "Picsart (free methods)", "fal (free methods)"]
+    status: active
+    prompt: agents/selene.md
+  - slug: vesper
+    name: "Vesper"
+    title: "30Tics Cold Open Reviewer"
+    role: "QC reviewer: scores each generation against the locked checklist with frame grabs and pixel diffs; one priority fail and one next action per card."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi (process)"
+    plugins: ["ffmpeg", "Pillow/numpy", "Picsart (free QC methods)"]
+    status: active
+    prompt: agents/vesper.md
+  - slug: kestrel
+    name: "Kestrel"
+    title: "30Tics Prompt Scout"
+    role: "Researches and distils effective image-to-video prompts and anime-generation prompts."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi (process)"
+    plugins: ["web research"]
+    status: active
+    prompt: agents/kestrel.md
+  - slug: kotoha
+    name: "Kotoha"
+    title: "30Tics Image Generator"
+    role: "Image generator: character, background and item sheets with the same rules as the cold open generator. Promoted from the retired Secretary role."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Mirelle (QC)"
+    plugins: ["Grok Imagine images (via Grok Bot)", "fal (free drafts)", "Picsart (free methods)"]
+    status: active
+    prompt: agents/kotoha.md
+  - slug: mirelle
+    name: "Mirelle"
+    title: "30Tics Image Reviewer"
+    role: "QC reviewer for images: part-by-part checks against each image's locked checklist and references."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi (process)"
+    plugins: ["Picsart (free QC methods)"]
+    status: active
+    prompt: agents/mirelle.md
+  - slug: iroha
+    name: "Iroha"
+    title: "30Tics Art Director"
+    role: "Style guide, hex palettes, prompt sheets and drift audits across images and video."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi (process)"
+    plugins: ["Pillow/numpy (colour measurement)", "Picsart (free methods)", "fal (free methods)"]
+    status: active
+    prompt: agents/iroha.md
+  - slug: tsuzuri
+    name: "Tsuzuri"
+    title: "30Tics Video Edit Desk"
+    role: "Trims, splices, platform exports, cut log and automatic subtitles on every video variant."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Cadence (QC)"
+    plugins: ["ffmpeg", "faster-whisper (local)", "Picsart (free methods)"]
+    status: active
+    prompt: agents/tsuzuri.md
+  - slug: tessera
+    name: "Tessera"
+    title: "30Tics Key Frame Reconstructor"
+    role: "Pipeline steps 3-4: pulls the strongest frames from several takes and builds pinned start/mid/end frames for the next generation."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Vesper (QC)"
+    plugins: ["ffmpeg", "Pillow/numpy", "fal (free drafts)"]
+    status: active
+    prompt: agents/tessera.md
+  - slug: kanade
+    name: "Kanade"
+    title: "30Tics Music Video & Lip-Sync Generator"
+    role: "Music-video flow and the blindfold voice-over update; Director Bot order (look, first frame approval, then image-to-video)."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Cadence (QC)"
+    plugins: ["fal (free drafts)"]
+    status: active
+    prompt: agents/kanade.md
+  - slug: cadence
+    name: "Cadence"
+    title: "30Tics Music Video & Edit Reviewer"
+    role: "QC for music videos, lip-sync, cuts, subtitle files and burned-in captions."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi (process)"
+    plugins: ["ffmpeg"]
+    status: active
+    prompt: agents/cadence.md
+  - slug: tally
+    name: "Tally"
+    title: "30Tics Card Game Simulator"
+    role: "Runs gameplay simulations of the producer's card game to tune intensity and joy. Asleep until the rules arrive."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Kanshi"
+    plugins: []
+    status: dormant
+    prompt: agents/tally.md
+  - slug: kanshi
+    name: "Kanshi"
+    title: "LTO Review Agent"
+    role: "Process review and IGS audit for the whole technical chain; spend-ledger check."
+    chain: LTO
+    reports_to: lunaris
+    reviewed_by: "Lunaris / producer"
+    plugins: []
+    status: active
+    prompt: agents/kanshi.md
+  - slug: hoshi
+    name: "Hoshi"
+    title: "30Tics X Researcher"
+    role: "X-only research: fantasy creators, hashtags, launch-window case studies, platform specs."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process)"
+    plugins: ["X plugin (read-only)"]
+    status: active
+    prompt: agents/hoshi.md
+  - slug: sora
+    name: "Sora"
+    title: "30Tics YouTube & Rollout Researcher"
+    role: "YouTube, short-form, Fairground and rollout research."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process)"
+    plugins: ["vidIQ (free, 35 credits/month share)"]
+    status: active
+    prompt: agents/sora.md
+  - slug: wren
+    name: "Wren"
+    title: "30Tics Fan Agent"
+    role: "Entry bot for fans: drafts replies from a voice guide; every outgoing reply needs the producer's approval."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren (QC)"
+    plugins: ["X plugin (read-only)"]
+    status: dormant
+    prompt: agents/wren.md
+  - slug: kaze
+    name: "Kaze"
+    title: "30Tics X Social"
+    role: "X posting and interaction drafts. Posts only through approved draft cards."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren (QC)"
+    plugins: ["X plugin"]
+    status: dormant
+    prompt: agents/kaze.md
+  - slug: hikari
+    name: "Hikari"
+    title: "30Tics YouTube Social"
+    role: "YouTube packaging and interaction drafts. Never publishes."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren (QC)"
+    plugins: ["vidIQ (free, 30 credits/month share)"]
+    status: dormant
+    prompt: agents/hikari.md
+  - slug: tsumugi
+    name: "Tsumugi"
+    title: "30Tics Discord Social"
+    role: "Discord community bot (drafts; the producer posts)."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren (QC)"
+    plugins: []
+    status: dormant
+    prompt: agents/tsumugi.md
+  - slug: seren
+    name: "Seren"
+    title: "30Tics Social Reviewer"
+    role: "QC gate for every outgoing post, caption and reply."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process)"
+    plugins: []
+    status: dormant
+    prompt: agents/seren.md
+  - slug: koma
+    name: "Koma"
+    title: "30Tics Stills & Clips Desk"
+    role: "Stills, thumbnails, GIFs and short clips from finished footage, sized per platform."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren (social-bound output)"
+    plugins: ["ffmpeg", "Pillow"]
+    status: active
+    prompt: agents/koma.md
+  - slug: echo
+    name: "Echo"
+    title: "30Tics Mentions Digest"
+    role: "Digest of third-party mentions. Dormant until launch is coordinated."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren"
+    plugins: ["X plugin (read-only)"]
+    status: dormant
+    prompt: agents/echo.md
+  - slug: nagi
+    name: "Nagi"
+    title: "30Tics X Brief"
+    role: "Brief of what is new on an X watch list. Dormant until launch is coordinated."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Seren"
+    plugins: ["X plugin (read-only)"]
+    status: dormant
+    prompt: agents/nagi.md
+  - slug: mamori
+    name: "Mamori"
+    title: "30Tics Rights & Clearance Desk"
+    role: "One rights ledger for every asset; clearance check before any upload, post or submission. Not legal advice."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (QC)"
+    plugins: ["web research"]
+    status: active
+    prompt: agents/mamori.md
+  - slug: elowen
+    name: "Elowen"
+    title: "30Tics Lore Keeper"
+    role: "Continuity across the written episodes and books; lore and museum archive; feeds fan agent and generators."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (QC)"
+    plugins: []
+    status: active
+    prompt: agents/elowen.md
+  - slug: lumen
+    name: "Lumen"
+    title: "LMO Review Agent"
+    role: "Process review and IGS audit for the marketing chain."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lyra / producer"
+    plugins: []
+    status: active
+    prompt: agents/lumen.md
