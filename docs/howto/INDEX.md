@@ -52,7 +52,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
 | [Nightly GitHub repo sync](pages/nightly-github-repo-sync.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | how does the nightly sync work; github update every night; nightly pull request; sign off github update; repo sync routine; what happens at 3 AM ... |
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.1 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
 | [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | draft | 1.2 | 2026-12-10 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
 
 ## governance
@@ -136,7 +136,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.1 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
 
 ## spend
 
@@ -149,4 +149,4 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.1 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |

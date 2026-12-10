@@ -16,3 +16,4 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | validate-repo-scripts | v1.0 | page created from existing files (see its source field) | by howto builder
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.1 | reworded step 4 and 2 so the page itself passes the scrub scan builder | by howto
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.2 | step 4 no longer lists credential words literally builder | by howto
+- 2026-12-10 | validate-repo-scripts | v1.1 | CI verify workflow now runs howto lint with the other repo checks | by repo-steward
