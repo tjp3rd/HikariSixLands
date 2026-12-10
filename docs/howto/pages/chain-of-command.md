@@ -1,0 +1,46 @@
+---
+title: Who reports to whom (chain of command)
+aliases:
+  - who is in charge
+  - who do I report to
+  - org chart
+  - who is the boss
+  - who answers to LEO
+  - who are the legends
+  - what is LTO and LMO
+  - who does what level
+  - hierarchy of the bots
+  - who is Orin
+  - who checks the work
+  - reporting line
+tags: [governance, team]
+owner: coordinator (Orin)
+status: active
+version: 1.0
+updated: 2026-12-10
+related: [bot-directory-who-does-what, igs-levels-explained, how-to-ask-a-bot-for-something]
+---
+
+## Purpose
+Show who decides, who coordinates, and which chain each bot sits in.
+
+## When to use
+- You need to know who a bot answers to or who reviews its work.
+- You are deciding where a request should go.
+
+## Steps
+1. Final authority: LEO (the human producer). Only his own words approve anything.
+2. Orin (LOO, The Coordinator) is the operations officer: presents open items to LEO, records decisions, routes IGS rules, keeps the spend ledger. The Secretary role was retired on 2026-12-07 and Orin took over its duties.
+3. Two Legends report to Orin: Lunaris (LTO, the technical chain: generation, QC, key frames, edit, images) and Lyra (LMO, marketing, rollout, research, social, rights, lore).
+4. Review agents check process and IGS grades: Kanshi for the LTO chain, Lumen for the LMO chain. Quill (Completion Secretary) files finished work.
+5. Each working bot reports to its Legend and has a named QC reviewer (for example Selene is reviewed by Vesper, Kotoha by Mirelle). The full list is in bot-directory-who-does-what and `configs/agents.yaml`.
+
+## Checks
+- The bot you picked appears in `configs/agents.yaml` with a `reports_to` and `reviewed_by`.
+
+## Gotchas
+- Older org charts name The Secretary; that role is retired.
+- A Legend may approve only IGS Level 2 items; everything else goes to LEO.
+
+## Change log
+- 2026-12-10 v1.0: page created from existing files (source in front matter).

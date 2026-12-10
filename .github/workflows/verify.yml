@@ -1,0 +1,54 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate agent roster
+        run: python3 scripts/validate_agents.py
+
+      - name: Check relative Markdown links
+        run: python3 scripts/check_links.py
+
+      - name: Lint how-to library
+        run: python3 scripts/howto.py lint
+
+      - name: Byte-compile Python scripts
+        run: |
+          mapfile -d '' files < <(find scripts preferences -name '*.py' -print0 | sort -z)
+          python3 -m py_compile "${files[@]}"
+
+      - name: Preference system self-test
+        run: bash preferences/scripts/selftest.sh
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y shellcheck
+
+      - name: Shellcheck
+        run: |
+          # Print every finding so warnings stay visible.
+          # Only error severity fails the job. Warnings, info and style are
+          # allowed so work-in-progress production scripts do not turn CI red.
+          mapfile -d '' files < <(find scripts -name '*.sh' -print0 | sort -z)
+          shellcheck -f gcc "${files[@]}" || true
+          shellcheck -S error "${files[@]}"
+
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install -m 755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Secret scan
+        run: gitleaks detect --source . --redact --verbose

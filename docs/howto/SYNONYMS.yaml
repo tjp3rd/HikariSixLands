@@ -1,0 +1,48 @@
+# Synonym groups for howto.py search. Each "- " line is one group of interchangeable words or phrases.
+# Add a group when a search with natural wording misses the right page.
+- save, store, put, file, filing, write, output, outputs, download, folder, location, where
+- post, posting, publish, publishing, upload, send, tweet, share, submit, release
+- approve, approval, permission, authorize, authorisation, allowed, ok, signoff, sign off, decision, decide, igs
+- like, likes, love, yes, thumbs up, approve of
+- dislike, dislikes, reject, rejection, no, thumbs down, hate, not working
+- feedback, preference, preferences, taste, profile, opinion
+- log, record, track, note, capture, register, entry
+- spend, spending, paid, cost, budget, money, pay, credits, ledger
+- plugin, plugins, tool, tools, connector, vidiq, fal, picsart, postiz
+- free, free tier, free plan, free-only, dormant
+- evolve, evolving, change, update, edit, revise, maintain, keep current, living, real time
+- instruction, instructions, direction, directions, guide, how to, howto, procedure, process, steps, walkthrough, tutorial, playbook
+- github, repo, repository, pull request, pr, sync, nightly, commit, push
+- scrub, sanitize, redact, remove private, privacy, secrets
+- cold open, blindfold, roll, take, clip, generation, generate, video
+- review, qc, score, scorecard, check, verify, validate, lint
+- retry, reroll, redo, again, regenerate
+- search, find, look up, lookup, locate, discover
+- routine, schedule, scheduled, cron, recurring, daily
+- session, sessions, snapshot, archive, reset, fresh, clean
+- legends, legend, request, requests, authorization, blocker
+# Domain terms added 2026-12-10 (video/image/bot/approve/post groups and more)
+- video, videos, clip, clips, footage, shot, shots, take, takes, roll, rolls, render, cut, movie, film, reel, short, shorts
+- image, images, still, stills, picture, pictures, art, artwork, photo, illustration, frame, frames, sheet, character sheet
+- bot, bots, agent, agents, assistant, assistants, helper, teammate, team member, persona, who, officer, legend
+- tweet, post on x, x post, x posting, twitter
+- approve, approval, sign off, signoff, ok, okay, green light, go ahead, permission, authorize, yes from leo, clearance
+- spend, spending, money, cost, price, pay, paid, buy, purchase, budget
+- music, song, score, track, soundtrack, audio, lip sync, lipsync, voice, voice over, voiceover, sound
+- subtitle, subtitles, caption, captions, srt, transcript, transcribe, transcription
+- export, exports, size, sizes, resolution, aspect ratio, format, specs, spec, dimensions, limit, limits
+- research, researcher, study, investigate, analysis, report, reports
+- rights, copyright, licence, license, clearance, cleared, legal, ownership
+- lore, canon, continuity, backstory, characters, character, spoiler, spoilers, story
+- reply, replies, respond, response, answer, comment, comments, fans, fan, community
+- youtube, yt, shorts, thumbnail, thumbnails, cover, channel
+- discord, server, channel, community
+- mistake, error, bug, fail, failure, problem, wrong, broken, issue, fix, fixing
+- ask, question, unsure, not sure, dont know, unknown, guess, guessing, missing
+- start, begin, kick off, launch, setup, set up, create, make, build, new
+- decision, decisions, decide, ruling, verdict, answer from leo
+- folder, folders, directory, path, paths, location, file, files, find, locate, where
+- level 1, level 2, igs, grade, grading, importance
+- who, whom, owner, responsible, in charge, handles, handled by
+- quality, qc, quality control, review, reviewer, scorecard, score, check, checklist
+- pull request, pr, merge, branch, commit, github, repo, repository, ci
