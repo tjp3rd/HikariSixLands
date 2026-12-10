@@ -12,6 +12,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - docs/architecture.md: roles, handoffs, the file-based message bus.
 - docs/REPO-AUDIT.md: inventory of main on 2026-12-10, before this package.
 - docs/howto/START-HERE.md: living how-to pages. Search with `python3 scripts/howto.py search "<question>"`.
+- docs/lore-gate.md: reusable lore keeper and verifier stage, between a keeper pick and QC or release. Empty scaffold in lore/.
 - preferences/: taste-memory scripts, templates and an empty TAGS.md. No sessions are published. Run `bash preferences/scripts/selftest.sh`.
 - agents/: one prompt file per agent (scrubbed).
 - configs/agents.yaml: roster (slug, role, reports_to, status, prompt file).

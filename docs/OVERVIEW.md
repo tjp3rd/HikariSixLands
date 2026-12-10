@@ -98,7 +98,7 @@ flowchart LR
   SD --> HA{{"10. Human approval (LEO): spend, canon, posting"}}
 ```
 
-The pipeline loops until QC passes. Every arrow that leaves the system (posting, uploading, submitting, spending money) stops at the human approval gate. Details: [architecture.md](architecture.md).
+The pipeline loops until QC passes. When the creator picks a keeper, the [lore gate](lore-gate.md) reviews that selection before QC or release. Drafts and rerolls skip it. Every arrow that leaves the system (posting, uploading, submitting, spending money) stops at the human approval gate. Details: [architecture.md](architecture.md).
 
 ## How governance works (IGS)
 
@@ -149,6 +149,8 @@ The team is **token-constrained**. That shapes the design: the sleep rule, free-
 | [runs/](../runs/) | A curated sample of real run notes, prompt diffs and QC cards |
 | [scripts/](../scripts/) | The real scripts the agents ran, plus a runnable roster validator and link checker |
 | [howto/START-HERE.md](howto/START-HERE.md) | Living how-to pages. Search with `python3 scripts/howto.py` |
+| [lore-gate.md](lore-gate.md) | Reusable lore keeper and verifier stage, between a keeper pick and QC or release |
+| [../lore/](../lore/) | Empty canon scaffold for that gate |
 | [../preferences/](../preferences/) | Creative preference system: scripts, templates and an empty tag glossary. No sessions are published |
 | [architecture.md](architecture.md) | Roles, handoffs, the file-based message bus, review chains, the approval flow |
 

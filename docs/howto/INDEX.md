@@ -32,7 +32,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [Build key-frame pins for the next generation](pages/key-frame-pins.md) | active | 1.0 | 2026-12-10 | key frame reconstructor (Tessera), QC Vesper | what is a pin frame; start middle end frames; fix the picture not the words; pinned frames; Tessera method; build an end pin ... |
 | [Cold open generate, review, retry loop](pages/cold-open-generate-review-loop.md) | active | 1.0 | 2026-12-10 | technical officer (LTO), generator (Selene), reviewer (Vesper) | how do we make a cold open roll; generate and review a take; QC scorecard format; retry rules for video generation; reroll or edit the prompt; blindfold scene workflow ... |
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.0 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.1 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
 | [Retry ladder for the 15-second take](pages/cold-open-retry-ladder.md) | active | 1.0 | 2026-12-10 | cold open generator (Selene) and reviewer (Vesper) | what to change after a failed roll; which retry next; reroll or change the prompt; retry rung; fix background drift; fix hair drift ... |
 | [Review a generated video (reviewer routine)](pages/qc-video-reviewer-routine.md) | active | 1.0 | 2026-12-10 | cold open reviewer (Vesper) | how to score a clip; QC checklist for video; what does Vesper check; review a roll; frame grabs and pixel diff; check the camera is locked ... |
 | [Write or edit a cold open prompt](pages/write-the-cold-open-prompt.md) | active | 1.0 | 2026-12-10 | cold open generator (Selene) with prompt scout (Kestrel) | how do I write a video prompt; prompt structure for generation; canon block; canon v2 prompt; paste the canon verbatim; no negative prompt ... |
@@ -201,7 +201,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.0 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.1 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
 
 ## platforms
 
@@ -373,7 +373,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
 | [Build key-frame pins for the next generation](pages/key-frame-pins.md) | active | 1.0 | 2026-12-10 | key frame reconstructor (Tessera), QC Vesper | what is a pin frame; start middle end frames; fix the picture not the words; pinned frames; Tessera method; build an end pin ... |
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.0 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.1 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
 | [Director Bot order for music video and lip-sync](pages/director-bot-order.md) | active | 1.0 | 2026-12-10 | music video and lip-sync generator (Kanade), QC Cadence | how are music videos made; lip sync workflow; set the look first; approve the first frame; image to video order; Kanade flow ... |
 | [Export sizes and limits per platform](pages/export-sizes-per-platform.md) | active | 1.0 | 2026-12-10 | marketing officer (Lyra) | what size for X; YouTube Shorts size; Discord file limit; video specs; aspect ratio for each platform; 720p or 1080p ... |
 | [Make stills, thumbnails, GIFs and short clips](pages/stills-clips-and-gifs.md) | active | 1.0 | 2026-12-10 | stills and clips desk (Koma) | how does Koma work; make a thumbnail; cut a short clip; make a GIF; still from a video; timecode naming for exports ... |

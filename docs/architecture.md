@@ -50,14 +50,15 @@ See [workflows/governance-IGS.md](../workflows/governance-IGS.md) and [workflows
 
 1. **Prompt** (Selene): a locked "canon block" is pasted verbatim into every prompt, plus a camera line and one beat. Positive phrasing only (the generator has no negative-prompt field). Rules for retries: change one variable at a time; after a third miss, change method rather than prose. See [workflows/cold-open-workflow.md](../workflows/cold-open-workflow.md) and [workflows/canon-v2-and-approved-prompts.md](../workflows/canon-v2-and-approved-prompts.md).
 2. **Generation** (Selene): image-to-video from a still, in whole takes or section redos. Output and a run note go to `generator-runs/`.
-3. **QC scoring** (Vesper): a scorecard per generation from the agent's own ffmpeg frame grabs and pixel diffs, against a locked checklist; one priority failure and one next action. Examples: [runs/](../runs/).
-4. **Key-frame extraction** (Tessera): pull the strongest frame per element from many takes.
-5. **Pinned-frame reconstruction** (Tessera): build start/mid/end pins from real pixels (composite only the corrected zone onto a real frame). Scripts: [scripts/pins/](../scripts/pins/). Method note: [workflows/key-frame-pins-roll-G.md](../workflows/key-frame-pins-roll-G.md).
-6. **Rebuild generation** (Selene) from the pins, then back to QC. This is the loop.
-7. **Edit and subtitles** (Tsuzuri; QC Cadence): splices with crossfades, platform exports, automatic subtitles from a local transcriber. Scripts: [scripts/splice/](../scripts/splice/), [scripts/subtitles/](../scripts/subtitles/).
-8. **Rights check** (Mamori; QC Lumen): a ledger and a clearance check per cut before any upload or submission. She is not a lawyer and marks assets cleared, not cleared or unknown.
-9. **Social drafts** (Kaze, Hikari, Wren, Tsumugi; QC Seren): drafts only; the social team stays dormant until the launch is coordinated.
-10. **Human approval** (LEO): spend, canon, posting.
+3. **Lore gate** (when the creator picks a keeper, and before QC or release): the Lore Keeper reviews that selection and the Lore Verifier checks the review. Drafts, prompts and rerolls skip this stage. Fan-facing posts and shares go through it every time. See [lore-gate.md](lore-gate.md).
+4. **QC scoring** (Vesper): a scorecard per generation from the agent's own ffmpeg frame grabs and pixel diffs, against a locked checklist; one priority failure and one next action. Examples: [runs/](../runs/).
+5. **Key-frame extraction** (Tessera): pull the strongest frame per element from many takes.
+6. **Pinned-frame reconstruction** (Tessera): build start/mid/end pins from real pixels (composite only the corrected zone onto a real frame). Scripts: [scripts/pins/](../scripts/pins/). Method note: [workflows/key-frame-pins-roll-G.md](../workflows/key-frame-pins-roll-G.md).
+7. **Rebuild generation** (Selene) from the pins, then back to QC. This is the loop.
+8. **Edit and subtitles** (Tsuzuri; QC Cadence): splices with crossfades, platform exports, automatic subtitles from a local transcriber. Scripts: [scripts/splice/](../scripts/splice/), [scripts/subtitles/](../scripts/subtitles/).
+9. **Rights check** (Mamori; QC Lumen): a ledger and a clearance check per cut before any upload or submission. She is not a lawyer and marks assets cleared, not cleared or unknown.
+10. **Social drafts** (Kaze, Hikari, Wren, Tsumugi; QC Seren): drafts only; the social team stays dormant until the launch is coordinated.
+11. **Human approval** (LEO): spend, canon, posting.
 
 The Director Bot method (set the look, approve the first frame, then image-to-video) is borrowed for the generators; see [workflows/director-bot-method.md](../workflows/director-bot-method.md).
 

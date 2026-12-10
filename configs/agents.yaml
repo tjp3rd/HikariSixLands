@@ -294,3 +294,24 @@ agents:
     plugins: []
     status: active
     prompt: agents/lumen.md
+
+  - slug: lore-keeper
+    name: "Lore Keeper"
+    title: "Lore Keeper and Lore Reviewer"
+    role: "Takes in the author's episodes and lore, keeps the canon library, and reviews public, fan-facing and creative content for lore before it goes out."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process review)"
+    plugins: []
+    status: dormant
+    prompt: agents/lore-keeper.md
+  - slug: lore-verifier
+    name: "Lore Review Verifier"
+    title: "Lore Review Verifier"
+    role: "Independently re-checks every Lore Keeper review against the canon files; agrees or disagrees with a reason; never rewrites content."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process review)"
+    plugins: []
+    status: dormant
+    prompt: agents/lore-verifier.md
