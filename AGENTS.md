@@ -11,6 +11,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - docs/OVERVIEW.md: live beta status, team map, token constraint, repo map.
 - docs/architecture.md: roles, handoffs, the file-based message bus.
 - docs/REPO-AUDIT.md: inventory of main on 2026-12-10, before this package.
+- docs/howto/: living how-to pages. Search with `python3 scripts/howto.py search "<question>"`.
 - agents/: one prompt file per agent (scrubbed).
 - configs/agents.yaml: roster (slug, role, reports_to, status, prompt file).
 - workflows/: governance, LEARNINGS ledgers, decision-record samples.
@@ -32,10 +33,12 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - To undo a merged change, open a PR with git revert <sha>.
 - Merging needs the producer's approval.
 - Do not delete or overwrite README.md, PIPELINE.md or stills/. Add to the README; do not replace it.
+- When you change how something is done, update its how-to page in the same pull request: `python3 scripts/howto.py update <slug> "<what changed>" --by <name>`.
 
 ## Verify (run from the repo root before opening a PR)
 - python3 scripts/validate_agents.py
 - python3 scripts/check_links.py
+- python3 scripts/howto.py lint
 - python3 -m py_compile on every scripts/**/*.py file
 - shellcheck -S error on scripts/**/*.sh (warnings, info and style do not fail CI)
 - gitleaks detect --source . --redact
@@ -61,6 +64,7 @@ A change is verified by an agent that did not write it whenever one is available
 | No secrets, tokens, emails or internal ids in new files | gitleaks in `.github/workflows/verify.yml` |
 | Roster entries point to real prompt files | scripts/validate_agents.py |
 | Relative Markdown links resolve | scripts/check_links.py |
+| How-to pages stay in the library format | scripts/howto.py lint |
 | Python scripts compile | python3 -m py_compile in CI |
 | Shell errors are caught; warnings are allowed on WIP scripts | shellcheck -S error |
 | Published stills stay; new media stays out | `.gitignore` (`*.png` with `!stills/*.png`) |

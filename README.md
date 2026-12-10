@@ -185,6 +185,7 @@ The sections above are the project page. The rest of this repository is the live
 - **Run notes and QC cards:** [runs/](runs/)
 - **Scripts:** [scripts/](scripts/)
 - **Instructions for agents working in this repo:** [AGENTS.md](AGENTS.md)
+- **How-to library** (searchable procedures): [docs/howto/](docs/howto/)
 - **Licence:** [LICENSE-NOTE.md](LICENSE-NOTE.md) (all rights reserved until the owner chooses one)
 
 Media beyond the six stills is not in this repository. Rights for further media are not cleared.

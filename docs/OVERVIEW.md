@@ -146,6 +146,7 @@ The team is **token-constrained**. That shapes the design: the sleep rule, free-
 | [workflows/](../workflows/) | Governance, cold-open workflow, canon, image flow, learnings ledgers, plugin plan, spend-ledger template, decision-record samples |
 | [runs/](../runs/) | A curated sample of real run notes, prompt diffs and QC cards |
 | [scripts/](../scripts/) | The real scripts the agents ran, plus a runnable roster validator and link checker |
+| [howto/](howto/) | Living how-to pages. Search with `python3 scripts/howto.py` |
 | [architecture.md](architecture.md) | Roles, handoffs, the file-based message bus, review chains, the approval flow |
 
 Try it: `python3 scripts/validate_agents.py --mermaid` validates the roster and prints an org chart.
