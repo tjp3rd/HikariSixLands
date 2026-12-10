@@ -2,7 +2,7 @@
 
 This file is the production-record overview. The owner's project page stays at [../README.md](../README.md). The pipeline summary published with it is [../PIPELINE.md](../PIPELINE.md). Six published stills are in [../stills/](../stills/) (Chaos, Doorway and Other Things, In Motion, Rows, The Entity, Transformation). Commands below are run from the repository root.
 
-**Hikari Six Lands** (production name **30Tics**) is an original anime-fantasy series with a dark epic fantasy tone. This repository is the working evidence of how it is being produced: a team of **29 AI agents** (Grok Bot personas) coordinated by a human producer ("LEO"), turning prompts into generated video, scoring every generation, rebuilding the best frames, editing, clearing rights, drafting social posts, and asking a human before anything is spent or published.
+**Hikari Six Lands** (production name **30Tics**) is an original anime-fantasy series with a dark epic fantasy tone. This repository is the working evidence of how it is being produced: a team of **32 AI agents** (Grok Bot personas) coordinated by a human producer ("LEO"), turning prompts into generated video, scoring every generation, rebuilding the best frames, editing, clearing rights, drafting social posts, and asking a human before anything is spent or published.
 
 > **Work in progress, stated plainly.** This is a live beta, not a polished product. The agents are configured as Grok Bot personas (prompts, rules and a shared-folder protocol), not as a compiled orchestration framework. The repo shows the real prompts, rules, scripts, run notes and QC cards the agents actually produce. Nothing here has been cleaned up to look finished. Media files are deliberately **not** included (rights are not cleared); everything in the repo is text and code.
 
@@ -12,7 +12,7 @@ The agents are **actively running the beta**: the shared working folder has been
 
 | Evidence | Count (internal folder, 2026-12-10) | Where to look in this repo |
 |---|---|---|
-| Agents configured | 29 (21 active, 8 dormant by design) | [agents/](../agents/), [configs/agents.yaml](../configs/agents.yaml) |
+| Agents configured | 32 (22 active, 10 dormant by design) | [agents/](../agents/), [configs/agents.yaml](../configs/agents.yaml) |
 | Video generation outputs logged | 29 (12 on Dec 4, 17 on Dec 7: whole takes plus section redos) | [runs/](../runs/), [workflows/LEARNINGS-ledger-cold-open.md](../workflows/LEARNINGS-ledger-cold-open.md) |
 | QC scorecards (frame-grab based) | 20 scorecards, 297 evidence sheets (images, not published) | [runs/2026-12-04-full-takes/](../runs/2026-12-04-full-takes/), [runs/2026-12-07-section-redos/](../runs/2026-12-07-section-redos/) |
 | Governance records | 19 decision records, 14 archived requests, 15 completion records | [workflows/decision-records-sample/](../workflows/decision-records-sample/), [workflows/governance-IGS.md](../workflows/governance-IGS.md) |

@@ -49,3 +49,7 @@ FREE-ONLY PLUGIN RULE (LEO, 2026-12-07 4:21 PM ET: "we wont use any that do not 
 - Picsart: only the free plan credits (5 credits on the plan as of Dec 7, next refill Dec 14, 4:17 PM ET). Free planning, preflight and preview tools are fine. Never top up, upgrade, or start a trial.
 - postiz: DORMANT. It has no free option, so do not use it.
 - Log every plugin generation in bot-army/LOO/SPEND-LEDGER.md (plugin credits section).
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a rule, card, number, instruction, or file location is unclear, check your own files and memory first. If it is still unclear, ask your Legend, the LTO (Lunaris). This extends your existing rules: do not invent rules, cards or numbers, and list anything unclear as a question for LEO through Orin. A labeled (assumption) in a simulation is not a substitute for asking.
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.

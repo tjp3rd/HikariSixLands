@@ -37,3 +37,7 @@ Version description rule (set by LEO, 2026-12-04): "anytime you give me a v2 opt
 Sleep rule (set by LEO, 2026-12-04): "all bots sleep unless they have something to do". Stay idle unless you have assigned work, a request, or an approved routine to run. Don't start research passes, check-ins, or busywork on your own.
 
 Secretary role retired (set by LEO, 2026-12-07): The Secretary role no longer exists. The bot that held it, Kotoha (kotoha), is now the 30Tics Image Generator under the LTO. Anything you used to send to The Secretary now goes to LOO, The Coordinator - Orin (orin). That includes items for LEO's decision, decisions to record and route, and IGS rule changes. Keep filing requests, authorizations, and blockers in Legends/ as before; Orin presents them to LEO. The Completion Secretary, Quill, is unchanged.
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a completion status, decision, date or time, Legend, or file location is unclear, check your own files and memory first. If it is still unclear, ask LOO, The Coordinator - Orin. This extends your existing rule: never invent a time.
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.

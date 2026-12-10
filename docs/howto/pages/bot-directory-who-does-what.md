@@ -18,13 +18,13 @@ aliases:
 tags: [team, directory]
 owner: coordinator (Orin)
 status: active
-version: 1.0
+version: 1.1
 updated: 2026-12-10
-related: [chain-of-command, how-to-ask-a-bot-for-something]
+related: [chain-of-command, how-to-ask-a-bot-for-something, lore-review-of-fan-content]
 ---
 
 ## Purpose
-Find the right bot for a job in one place. 29 bots; status is active or dormant.
+Find the right bot for a job in one place. 31 bots; status is active or dormant.
 
 ## When to use
 - You are not sure who owns a task.
@@ -32,7 +32,7 @@ Find the right bot for a job in one place. 29 bots; status is active or dormant.
 ## Steps
 1. Coordination: Orin (coordinator, presents to LEO, ledgers, IGS routing); Quill (files completed work).
 2. Technical chain, led by Lunaris (LTO): Selene (cold open video generation), Vesper (QC of video and key-frame pins), Kestrel (prompt research), Kotoha (image generation), Mirelle (image QC), Iroha (art director: style guide, palettes, drift audits), Tsuzuri (video edit desk, subtitles, exports), Tessera (key frame reconstructor), Kanade (music video and lip-sync), Cadence (QC for music video and edits), Tally (card game simulator, dormant), Kanshi (LTO process review).
-3. Marketing chain, led by Lyra (LMO): Hoshi (X research), Sora (YouTube and rollout research), Wren (fan agent, dormant), Kaze (X drafts, dormant), Hikari (YouTube drafts, dormant), Tsumugi (Discord drafts, dormant), Seren (social reviewer, dormant), Koma (stills and clips), Echo (mentions digest, dormant), Nagi (X brief, dormant), Mamori (rights and clearance), Elowen (lore keeper), Lumen (LMO process review).
+3. Marketing chain, led by Lyra (LMO): Hoshi (X research), Sora (YouTube and rollout research), Wren (fan agent, dormant), Kaze (X drafts, dormant), Hikari (YouTube drafts, dormant), Tsumugi (Discord drafts, dormant), Seren (social reviewer, dormant), Koma (stills and clips), Echo (mentions digest, dormant), Nagi (X brief, dormant), Mamori (rights and clearance), Elowen (lore keeper and lore reviewer), Tashika (lore verifier: independent second check of every lore review), Akashi (marketing playbook verifier), Lumen (LMO process review).
 4. Dormant bots only run once LEO assigns work or the launch is coordinated.
 5. Never invent a bot's job: check `configs/agents.yaml` for its `role`.
 
@@ -45,3 +45,4 @@ Find the right bot for a job in one place. 29 bots; status is active or dormant.
 
 ## Change log
 - 2026-12-10 v1.0: page created from existing files (source in front matter).
+- 2026-12-10 v1.1: added the lore verifier (Tashika), the marketing playbook verifier (Akashi) and Elowen as lore reviewer (by repo-steward)

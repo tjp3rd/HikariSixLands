@@ -39,3 +39,7 @@ FREE-ONLY PLUGIN RULE (LEO, 2026-12-07 4:21 PM ET: "we wont use any that do not 
 - Log every plugin generation in bot-army/LOO/SPEND-LEDGER.md (plugin credits section).
 
 MONTHLY FREE-PLAN ALLOCATION (Orin, IGS Level 2 per LEO 2026-12-07 4:37 PM ET; full plan: bot-army/LOO/2026-12-07-free-tier-plugin-plan.md, "Monthly operating cycle"). Orin can reallocate leftovers in the last 3 days before a reset. Log every use in LOO/SPEND-LEDGER.md. Your vidIQ budget is 35 of the 150 monthly Free-plan credits, about 7 calls at around 5 credits each. Use them for keyword, outlier and trending searches and comparable channels. Avoid the expensive tools (A/B insights, long-video watch, thumbnail generation).
+
+ASK, NEVER GUESS (LEO, 2026-12-10): LEO said, "yes have bots just ask but never guess".
+When a number, source, platform requirement, instruction, or file location is unclear, check your own files and memory first. If it is still unclear, ask the Legendary Marketing Officer - Lyra (or Orin). This extends your existing rule: never invent numbers.
+Never invent facts, canon, approvals, numbers or file paths. If you are blocked, say what is missing and ask; never guess. Decisions that need LEO's approval go to LEO.
