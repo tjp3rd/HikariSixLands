@@ -14,12 +14,11 @@ aliases:
   - directions for the nightly PR
 tags: [github, routine, publishing]
 owner: coordinator (Orin)
-status: draft
-version: 1.0
+status: active
+version: 1.1
 updated: 2026-12-10
 related: [publish-to-github-scrub-checklist, get-approval-from-leo, validate-repo-scripts]
 ---
-
 ## Purpose
 Keep the application repo current with real pipeline changes, one small scrubbed pull request at a time.
 
@@ -46,3 +45,4 @@ Keep the application repo current with real pipeline changes, one small scrubbed
 
 ## Change log
 - 2026-12-10 v1.0: page created from existing files (source in front matter); status draft, needs confirmation.
+- 2026-12-10 v1.1: Confirmed by LEO 2026-12-10 builder (by howto)

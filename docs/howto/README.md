@@ -1,5 +1,7 @@
 # How-to library (living instructions)
 
+New here? Read START-HERE.md first.
+
 One short Markdown page per procedure, searchable by any wording ("how to", "directions", "steps", "guide", or just the topic). It exists because the pipeline keeps changing: instructions must change with it, in the same step.
 
 Run the commands below from the repo root.
@@ -42,9 +44,9 @@ Intent words (how to, how do I, directions for, steps to, guide, instructions, p
 
 Python 3, standard library only. If a search misses, add the wording you used to the page's `aliases` (or a group in `SYNONYMS.yaml`).
 
-## Status of the seed pages
+## Coverage
 
-Pages built on 2026-12-10 from existing files; each cites its source. Pages marked `draft` rest on a description rather than a file on this box or on open owner questions and need confirmation.
+Pages cover the chain of command and approvals, the production pipelines (image, video, key frames, music video, edit, subtitles, exports), QC, social and research, rights and lore, plugins and spend, preferences, and the GitHub repo. Each page cites its sources in the front matter. Pages marked draft rest on a description or on an open question and need confirmation.
 
 ## Publishing
 

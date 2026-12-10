@@ -16,7 +16,7 @@ owner: coordinator (Orin)
 status: active
 version: 1.0
 updated: 2026-12-10
-related: [plugin-use-and-free-only-rule, cold-open-generate-review-loop, get-approval-from-leo]
+related: [get-approval-from-leo]
 ---
 
 ## Purpose

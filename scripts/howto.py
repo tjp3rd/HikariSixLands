@@ -169,6 +169,10 @@ INTENT = [
     r"where (?:do|can|should|does|is|are|would) (?:i|we|you|they|the|a|bots?)?",
     r"(?:i|we) (?:need|want) (?:to|a|the)?",
     r"(?:can|could|should|would|must) (?:i|we|you|the|a|bots?)?",
+    r"who (?:does|do|is|are|handles?|owns?|makes?|runs?|checks?|writes?|approves?|should|can|will)(?: the| a| an)?",
+    r"which (?:bot|agent|assistant|person|team|one)(?: does| handles| should| is| can)?",
+    r"what (?:do|should|must|can) (?:i|we|you|the bots?) do(?: if| when| about)?",
+    r"(?:is there|do we have|do you have|are there|i(?:'m| am) looking for|looking for|find me|need help|i need to know|let me know|tell me about|about)",
     r"(?:please|pls|tell me|show me|explain|learn|teach me|way to|ways to|tips? (?:for|on)|rules? (?:for|on|about))",
 ]
 STOP = set("a an the to of for on in at by is are was were be do does did i we you it its my our your and or with from as into this that these those if then so can how what where when which who whom there their they them me us not".split())
@@ -241,17 +245,23 @@ def page_index(pages):
     return idx
 
 
+ORIGMAP = {}
+
+
 def expand(query_norm, vocab, groups):
     """Return {stem: weight} for the query terms, synonyms and typo fixes."""
     qs = stems(query_norm)
     weights = {}
+    origmap = {}
     for s in qs:
         weights[s] = max(weights.get(s, 0), 1.0)
+        origmap[s] = [s]
     # typo fixes for stems not in vocabulary
     for s in list(qs):
         if s not in vocab and len(s) >= 3:
             for m in difflib.get_close_matches(s, vocab, n=2, cutoff=0.78):
-                weights[m] = max(weights.get(m, 0), 0.8)
+                weights[m] = max(weights.get(m, 0), 0.95)
+                origmap[s].append(m)
     # synonym groups (single words and phrases)
     qjoin = " " + " ".join(words(query_norm)) + " "
     for g in groups:
@@ -268,7 +278,9 @@ def expand(query_norm, vocab, groups):
         if hit:
             for term in g:
                 for s in stems(term):
-                    weights[s] = max(weights.get(s, 0), 0.55)
+                    weights[s] = max(weights.get(s, 0), 0.4)
+    ORIGMAP.clear()
+    ORIGMAP.update(origmap)
     return weights
 
 
@@ -283,6 +295,17 @@ def search(query, limit=8):
     vocab = sorted({s for e in idx for s in (e["title"] | e["aliases"] | e["tags"] | set(e["body"]))})
     weights = expand(norm, vocab, load_synonyms())
     qstems = [s for s in stems(norm)]
+    n_pages = len(idx)
+    df = {}
+    for e in idx:
+        for t in (e["title"] | e["aliases"] | e["tags"] | set(e["body"])):
+            df[t] = df.get(t, 0) + 1
+
+    def rarity(t):  # common words (in nearly every page) count less
+        import math
+        return 0.4 + math.log((n_pages + 1) / (df.get(t, 0) + 0.5)) / math.log(n_pages + 1)
+
+    who_q = bool(re.match(r"\s*(who|which (?:bot|agent|assistant))\b", q.lower()))
     scored = []
     for e in idx:
         p = e["page"]
@@ -291,7 +314,7 @@ def search(query, limit=8):
         for s, w in weights.items():
             f = 0.0
             if s in e["title"]:
-                f = max(f, 5)
+                f = max(f, 6)
             if s in e["aliases"]:
                 f = max(f, 4)
             if s in e["tags"]:
@@ -301,7 +324,9 @@ def search(query, limit=8):
                 f = max(f, min(1.0 + 0.25 * (n - 1), 2.0))
             if f:
                 matched.add(s)
-            score += f * w
+            score += f * w * rarity(s)
+        if who_q and ("directory" in p.tags or "team" in p.tags):
+            score += 12
         phrase = " ".join(qstems)
         if phrase:
             for a in e["alias_text"]:
@@ -313,7 +338,7 @@ def search(query, limit=8):
                 score += 6
         core = [s for s in qstems if s]
         if core:
-            cov = sum(1 for s in core if s in matched) / len(core)
+            cov = sum(1 for s in core if any(c in matched for c in ORIGMAP.get(s, [s]))) / len(core)
             score *= (0.5 + cov)
         if p.status == "superseded":
             score *= 0.4
