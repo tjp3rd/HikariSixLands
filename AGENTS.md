@@ -12,6 +12,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - docs/architecture.md: roles, handoffs, the file-based message bus.
 - docs/REPO-AUDIT.md: inventory of main on 2026-12-10, before this package.
 - docs/howto/START-HERE.md: living how-to pages. Search with `python3 scripts/howto.py search "<question>"`.
+- preferences/: taste-memory scripts, templates and an empty TAGS.md. No sessions are published. Run `bash preferences/scripts/selftest.sh`.
 - agents/: one prompt file per agent (scrubbed).
 - configs/agents.yaml: roster (slug, role, reports_to, status, prompt file).
 - workflows/: governance, LEARNINGS ledgers, decision-record samples.
@@ -39,6 +40,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - python3 scripts/validate_agents.py
 - python3 scripts/check_links.py
 - python3 scripts/howto.py lint
+- bash preferences/scripts/selftest.sh
 - python3 -m py_compile on every scripts/**/*.py file
 - shellcheck -S error on scripts/**/*.sh (warnings, info and style do not fail CI)
 - gitleaks detect --source . --redact

@@ -115,6 +115,8 @@ The **Importance Grading System** ([workflows/governance-IGS.md](../workflows/go
 - **ffmpeg / ffprobe, Python (Pillow, numpy, OpenCV in places)** for splices, frame grabs, composites and QC measurements: see [scripts/](../scripts/).
 - **faster-whisper** (local, CPU) for automatic subtitle timing: [workflows/subtitles-local-transcriber.md](../workflows/subtitles-local-transcriber.md).
 - **X, vidIQ, fal and Picsart plugins, on free tiers only** (postiz dormant): [workflows/free-tier-plugin-plan.md](../workflows/free-tier-plugin-plan.md). A monthly cycle allocates the free credits so nothing is spent without the producer's approval.
+- **Filmora, Canva and Suno**, used by the producer alongside the bots: Filmora for the finished edit, Canva for design and supporting assets, and Suno for original music (lyrics written in-house).
+- **Official accounts:** [X @HikariSixLands](https://x.com/HikariSixLands) and the [YouTube channel](https://www.youtube.com/@HikariSixLands-ht1og).
 
 ## Constraints, and why Ultra would help
 
@@ -147,6 +149,7 @@ The team is **token-constrained**. That shapes the design: the sleep rule, free-
 | [runs/](../runs/) | A curated sample of real run notes, prompt diffs and QC cards |
 | [scripts/](../scripts/) | The real scripts the agents ran, plus a runnable roster validator and link checker |
 | [howto/START-HERE.md](howto/START-HERE.md) | Living how-to pages. Search with `python3 scripts/howto.py` |
+| [../preferences/](../preferences/) | Creative preference system: scripts, templates and an empty tag glossary. No sessions are published |
 | [architecture.md](architecture.md) | Roles, handoffs, the file-based message bus, review chains, the approval flow |
 
 Try it: `python3 scripts/validate_agents.py --mermaid` validates the roster and prints an org chart.

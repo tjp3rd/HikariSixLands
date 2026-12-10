@@ -24,8 +24,11 @@ jobs:
 
       - name: Byte-compile Python scripts
         run: |
-          mapfile -d '' files < <(find scripts -name '*.py' -print0 | sort -z)
+          mapfile -d '' files < <(find scripts preferences -name '*.py' -print0 | sort -z)
           python3 -m py_compile "${files[@]}"
+
+      - name: Preference system self-test
+        run: bash preferences/scripts/selftest.sh
 
       - name: Install shellcheck
         run: sudo apt-get update -qq && sudo apt-get install -y shellcheck
