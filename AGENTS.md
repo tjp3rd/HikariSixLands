@@ -11,7 +11,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - docs/OVERVIEW.md: live beta status, team map, token constraint, repo map.
 - docs/architecture.md: roles, handoffs, the file-based message bus.
 - docs/REPO-AUDIT.md: inventory of main on 2026-12-10, before this package.
-- docs/howto/: living how-to pages. Search with `python3 scripts/howto.py search "<question>"`.
+- docs/howto/START-HERE.md: living how-to pages. Search with `python3 scripts/howto.py search "<question>"`.
 - agents/: one prompt file per agent (scrubbed).
 - configs/agents.yaml: roster (slug, role, reports_to, status, prompt file).
 - workflows/: governance, LEARNINGS ledgers, decision-record samples.
