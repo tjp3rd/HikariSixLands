@@ -189,6 +189,7 @@ The sections above are the project page. The rest of this repository is the live
 - **Scripts:** [scripts/](scripts/)
 - **Instructions for agents working in this repo:** [AGENTS.md](AGENTS.md)
 - **How-to library** (searchable procedures): [docs/howto/START-HERE.md](docs/howto/START-HERE.md)
+- **Lore Protection Agent** (lore keeper and verifier, between a keeper pick and QC or release): [docs/lore-gate.md](docs/lore-gate.md)
 - **Preference system** (scripts and templates, no saved sessions): [preferences/](preferences/)
 - **Official accounts:** [X @HikariSixLands](https://x.com/HikariSixLands) and the [YouTube channel](https://www.youtube.com/@HikariSixLands-ht1og)
 - **License:** [MIT](LICENSE) for code, scripts, configs and docs. Story, characters, names, artwork, [stills/](stills/) and generated media stay All Rights Reserved ([LICENSE-NOTE.md](LICENSE-NOTE.md)).
