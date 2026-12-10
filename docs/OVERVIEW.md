@@ -151,6 +151,10 @@ The team is **token-constrained**. That shapes the design: the sleep rule, free-
 
 Try it: `python3 scripts/validate_agents.py --mermaid` validates the roster and prints an org chart.
 
+## License
+
+Code, scripts, configs and docs are under the [MIT License](../LICENSE) (copyright 2026 tjp3rd). The story, characters, names, artwork, and everything in [stills/](../stills/) and in any generated media remain All Rights Reserved and are not covered by MIT. Details: [../LICENSE-NOTE.md](../LICENSE-NOTE.md).
+
 ## Scope of what is published
 
 Unpublished story material (lore archive, episode and book text, scripts), the fan-reply library, media files, raw transcripts, personal accounts and spend figures tied to accounts are intentionally left out and only described. Run notes include the cold-open scene description and one line of dialogue because the production loop cannot be shown without them.

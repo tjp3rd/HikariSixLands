@@ -186,6 +186,6 @@ The sections above are the project page. The rest of this repository is the live
 - **Scripts:** [scripts/](scripts/)
 - **Instructions for agents working in this repo:** [AGENTS.md](AGENTS.md)
 - **How-to library** (searchable procedures): [docs/howto/](docs/howto/)
-- **Licence:** [LICENSE-NOTE.md](LICENSE-NOTE.md) (all rights reserved until the owner chooses one)
+- **License:** [MIT](LICENSE) for code, scripts, configs and docs. Story, characters, names, artwork, [stills/](stills/) and generated media stay All Rights Reserved ([LICENSE-NOTE.md](LICENSE-NOTE.md)).
 
 Media beyond the six stills is not in this repository. Rights for further media are not cleared.

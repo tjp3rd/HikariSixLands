@@ -17,7 +17,7 @@ run notes, scripts and docs. It is a work in progress. Agents are actively runni
 - workflows/: governance, LEARNINGS ledgers, decision-record samples.
 - runs/: dated run notes and prompt diffs.
 - scripts/: scripts the agents ran, plus repo checks (validate_agents.py, check_links.py).
-- LICENSE-NOTE.md: no licence chosen yet. All rights reserved.
+- LICENSE: MIT for code, scripts, configs and docs (copyright 2026 tjp3rd). Story, characters, names, artwork, stills and generated media stay All Rights Reserved (LICENSE-NOTE.md).
 - .github/workflows/verify.yml: CI for the checks below.
 
 ## Before you change anything

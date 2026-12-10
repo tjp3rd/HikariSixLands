@@ -1,3 +1,5 @@
 # License note
 
-No license has been chosen yet. Until the owner adds one, all rights are reserved for the text, prompts and scripts in this repository. The story, characters and world (Hikari Six Lands / 30Tics) are original works of the owner. No media files are included.
+Code, scripts, configs and docs in this repository are under the [MIT License](LICENSE). Copyright 2026 tjp3rd.
+
+The story, characters, names, artwork, and everything in [stills/](stills/) and in any generated media remain All Rights Reserved. They are not covered by the MIT License.
