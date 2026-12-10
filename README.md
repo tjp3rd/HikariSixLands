@@ -20,7 +20,7 @@ The production uses Grok extensively for both creative direction and technical g
 
 ## Production Pipeline (Currently in Testing)
 
-A Grok Build agent system is being designed to dramatically reduce the iteration cost of both video and image generation. An image generation agent works in tandem with the video pipeline.
+A Grok Build agent system is being designed to dramatically reduce the iteration cost of video, image, and music video generation. It learns a creator’s preferences over time so the pipeline aligns more closely with their creative taste and includes a Lore Protection Agent.
 
 **Video core flow:**
 1. Agents generate and refine high-quality prompts tailored to the exact visual and emotional requirements of a shot.
@@ -42,9 +42,11 @@ A Grok Build agent system is being designed to dramatically reduce the iteration
 
 This image system is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image. The image, video, and music video agents communicate so that strong stills and elements move directly between formats when relevant.
 
+**Lore Protection Agent:** Once a piece is selected for use, the Lore Protection Agent checks it against the story’s canon for contradictions, accidental new lore, and reveals that come too early. A separate verifier agent then double-checks the review before anything is released.
+
 This approach has already shown the potential to cut total production time on difficult shots by up to 70%. Agents are also being trained on what works, what fails, and why, so prompt quality improves over time rather than remaining static.
 
-Once the production pipeline and Fan Agent tools are built and proven, they will be released publicly for anyone to use.
+The production pipeline and Fan Agent tools will be open source.
 
 **Current status:** The pipeline is being tested on the blindfold removal scene (the final piece of the cold open). The cold open is designed with its own natural stopping place for the current version. When the next scene is added, the title credits will be shortened (by roughly a minute) so the music can fade directly into the following sequence.
 
@@ -60,6 +62,7 @@ A Grok Build Fan Agent is in development to support the longer-term ecosystem:
 - Solana-based land purchase
 - In-game tables for Hikari card game tournaments (standard play, casual, or high-stakes “for blood” variants)
 - Music videos created with Grok Build featuring series characters, released alongside new songs that are part of the story when episodes or clips drop
+- Every post, GIF, or clip the Fan Agent picks or creates goes through the Lore Protection Agent before it is shared
 - Museum / lore archive
 - On-chain DAO (designed with Grok) that transfers full ownership of the Hikari franchise to the fans — all characters, all stories, and the broader ecosystem — once all three books are completed for animation.
 
@@ -76,12 +79,12 @@ This is being built as an extension of the animation production rather than a se
   - Important props and items also receive character sheets when consistency is difficult.
 - **Audio cleanup** — Grok is used to clean clicks, pops, and other audio artifacts, and to generate some sound effects.
 - **Grok as Editor** — Multi-year iterative critique of the first five episodes; used to identify and resolve structural, character, and emotional issues until the writing reached the required level.
-- **Grok Build Agents** — Prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant.
+- **Grok Build Agents** — Prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant, plus a Lore Protection Agent and verifier that keep canon consistent.
 - **Python automation** — Supporting production pipeline for Episode 1.
 - **Critique loops** — Ongoing visual, pacing, and consistency refinement.
 - **Supporting tools** — Filmora for final video editing, Audacity for audio editing, Canva for design and supporting assets, Suno for original music (lyrics written in-house), Fantasy+ for additional music and sound effects, Fish.audio for voice-overs, and Dipsec (Fiverr) for specific sound effects (rowboat, water, chains, chain whispers).
 
-Once the production pipeline and Fan Agent tools are built and proven, they will be released publicly for anyone to use.
+The production pipeline and Fan Agent tools will be open source.
 
 ---
 
@@ -165,29 +168,3 @@ MVP portions of the builds are planned to launch alongside the cold open. The Fa
 - Fan Agent / Agent Land: design complete, implementation in progress
 
 **Next:** Finish the final cold open scene with the new pipeline, then begin expanding the surrounding production and ecosystem tools.
-
----
-
-## Multi-agent production record
-
-The sections above are the project page. The rest of this repository is the live, incomplete record of the Grok Build agent pipeline that is producing the cold open: the prompts, the roster, the workflows, the run notes, and the scripts those agents ran.
-
-- **Live beta status and team map:** [docs/OVERVIEW.md](docs/OVERVIEW.md)
-- **Token constraint, and why more generation headroom helps:** [docs/OVERVIEW.md](docs/OVERVIEW.md#constraints-and-why-ultra-would-help)
-- **Architecture** (roles, handoffs, the file-based message bus): [docs/architecture.md](docs/architecture.md)
-- **Pipeline summary:** [PIPELINE.md](PIPELINE.md)
-- **Published stills:** [stills/](stills/) (Chaos, Doorway and Other Things, In Motion, Rows, The Entity, Transformation)
-- **Repo map:** [docs/OVERVIEW.md](docs/OVERVIEW.md#what-is-in-this-repo)
-- **Audit of main before this package (2026-12-10):** [docs/REPO-AUDIT.md](docs/REPO-AUDIT.md)
-- **Agent prompts:** [agents/](agents/)
-- **Roster:** [configs/agents.yaml](configs/agents.yaml)
-- **Workflows:** [workflows/](workflows/)
-- **Run notes and QC cards:** [runs/](runs/)
-- **Scripts:** [scripts/](scripts/)
-- **Instructions for agents working in this repo:** [AGENTS.md](AGENTS.md)
-- **How-to library** (searchable procedures): [docs/howto/START-HERE.md](docs/howto/START-HERE.md)
-- **Preference system** (scripts and templates, no saved sessions): [preferences/](preferences/)
-- **Official accounts:** [X @HikariSixLands](https://x.com/HikariSixLands) and the [YouTube channel](https://www.youtube.com/@HikariSixLands-ht1og)
-- **License:** [MIT](LICENSE) for code, scripts, configs and docs. Story, characters, names, artwork, [stills/](stills/) and generated media stay All Rights Reserved ([LICENSE-NOTE.md](LICENSE-NOTE.md)).
-
-Media beyond the six stills is not in this repository. Rights for further media are not cleared.
