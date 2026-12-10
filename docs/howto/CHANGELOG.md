@@ -26,3 +26,4 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | social-posting-flow | v1.1 | reworded the reference to the internal X posting rules so it reads naturally in the library and in the export | by LOO executor
 - 2026-12-10 | igs-levels-explained | v1.1 | reworded the reference to the internal X posting rules so it reads naturally in the library and in the export | by LOO executor
 - 2026-12-10 | publish-to-github-scrub-checklist | v1.5 | step 3 clarified: your own plan or billing details stay out, while public plugin prices and free-tier limits are approved for publishing (LEO, 2026-12-10) | by LOO executor
+- 2026-12-10 | cold-open-pipeline-overview | v1.1 | Note the lore gate between a keeper pick and QC or release | by repo-steward
