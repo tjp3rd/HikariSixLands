@@ -13,6 +13,7 @@ Real scripts that agents ran on the box during the beta. Each has a header comme
 | [extracted-from-run-notes/](extracted-from-run-notes/) | ffmpeg commands recorded in run notes and docs, re-assembled into small documented scripts (labelled as extracted) | Selene, Vesper, Tsuzuri, Koma |
 | [validate_agents.py](validate_agents.py) | **Runnable**: validates configs/agents.yaml and prints a Mermaid org chart | any |
 | [check_links.py](check_links.py) | **Runnable**: checks relative Markdown links in the repo | any |
+| [howto.py](howto.py) | **Runnable**: search and lint the living how-to library in [docs/howto/](../docs/howto/) | any |
 
 Run the runnable ones from the repo root:
 
@@ -20,4 +21,6 @@ Run the runnable ones from the repo root:
 python3 scripts/validate_agents.py            # validates the roster
 python3 scripts/validate_agents.py --mermaid  # prints an org chart
 python3 scripts/check_links.py                # checks relative links
+python3 scripts/howto.py lint             # checks the how-to library
+python3 scripts/howto.py search "how to"  # finds a how-to page
 ```
