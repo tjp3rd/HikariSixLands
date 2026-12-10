@@ -315,3 +315,14 @@ agents:
     plugins: []
     status: dormant
     prompt: agents/lore-verifier.md
+
+  - slug: akashi
+    name: "Akashi"
+    title: "30Tics Marketing Playbook Verifier"
+    role: "Independently checks the social engagement playbook and the per-bot rule sets Lyra writes, claim by claim: verifiable, true, tested previously with high-gravity results, top 8% only, useful, safe and consistent."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process review)"
+    plugins: ["vidIQ (free)", "X plugin (read)"]
+    status: active
+    prompt: agents/akashi.md

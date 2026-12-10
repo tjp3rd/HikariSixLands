@@ -39,5 +39,14 @@ Mirelle (image), Vesper (video), Cadence (music): add one line to each QC card: 
 ## 5. Orin (LOO) oversees
 Confirms entries carry exact quotes, the profile is updated after batches, Apply first stays <= 15, sessions are named and archived, and contradictions get put to LEO. Starting or switching a session for a new project goes through Orin and LEO. Nothing here posts, sends, spends or publishes. Publishing (LEO, 2026-12-10: "yes"): the repo carries the preference scripts and templates only; sessions stay private.
 
+## 6. Audience profile (LEO, 2026-12-10 3:23 AM ET: "Yes, use the Creative Preference System and add an audience profile")
+The same system also keeps an audience side in `audience/`. `AUDIENCE-PROFILE.md` and `TAGS.md` there record what large fantasy and anime audiences respond to and why. It is fed only by Akashi-verified entries in `lmo/trend-catalog/TREND-LOG.md`, which every quarterly playbook refresh adds to. Lyra keeps it the same way Iroha keeps the taste profile:
+- A pattern needs at least 3 verified entries (LEO, 3:24 AM ET: "make the pattern 3 verified trend entries"). They may share a source.
+- Contradictions are flagged.
+- Apply first has up to 15 bullets (AP1..AP15).
+- Every change goes in the Changelog.
+- It tracks dated predictions and scores them as hits or misses at the next refresh.
+It covers aggregate audiences only and never profiles individual people. Social bots read its Apply first section. It never replaces LEO's taste profile, and where the two clash, LEO decides. Like sessions, it stays private and out of the repo.
+
 ## Relation to other ledgers
 The LEARNINGS ledgers are technical (what the model does). This system is taste. Keep them separate.
