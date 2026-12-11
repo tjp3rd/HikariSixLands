@@ -67,9 +67,9 @@ agents:
   - slug: vesper
     name: "Vesper"
     title: "30Tics Cold Open Reviewer"
-    role: "QC reviewer: scores each generation against the locked checklist with frame grabs and pixel diffs; one priority fail and one next action per card."
+    role: "QC reviewer: scores each generation against the locked checklist with frame grabs and pixel diffs; one priority fail and one next action per card. Also writes the keep/cut log and usable-pieces manifest for each take and scores Tessera's rebuilds."
     chain: LTO
-    reports_to: lunaris
+    reports_to: selene
     reviewed_by: "Kanshi (process)"
     plugins: ["ffmpeg", "Pillow/numpy", "Picsart (free QC methods)"]
     status: active
@@ -127,9 +127,9 @@ agents:
   - slug: tessera
     name: "Tessera"
     title: "30Tics Key Frame Reconstructor"
-    role: "Pipeline steps 3-4: pulls the strongest frames from several takes and builds pinned start/mid/end frames for the next generation."
+    role: "Pipeline steps 3-4: from Vesper's usable pieces, breaks the video down into the most important still frames (key-stills manifest), builds pinned start/mid/end frames and recreates the full video from those stills (the rebuild)."
     chain: LTO
-    reports_to: lunaris
+    reports_to: selene
     reviewed_by: "Vesper (QC)"
     plugins: ["ffmpeg", "Pillow/numpy", "fal (free drafts)"]
     status: active

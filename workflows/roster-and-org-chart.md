@@ -7,7 +7,7 @@ This folder is the single official channel for anything that needs LEO (the huma
 ## Hierarchy
 - **LEO** — the user. Final authority.
 - **LOO** — The Coordinator - Orin (id orin). Operations officer; also a specialized technical analyst under the LTO.
-- **LTO** — Legendary Technical Officer (id lunaris). Oversees 30Tics Cold Open Generator, 30Tics Cold Open Reviewer, 30Tics Prompt Scout.
+- **LTO** — Legendary Technical Officer (id lunaris). Oversees 30Tics Cold Open Generator (Selene, head of the cold open video part; the Cold Open Reviewer and the Key Frame Reconstructor report to Selene since LEO, 2026-12-11), 30Tics Prompt Scout.
 - **LMO** — Legendary Marketing Officer (id lyra). Oversees 30Tics X Researcher, 30Tics YouTube & Rollout Researcher.
 - **LOO, The Coordinator - Orin** (id orin) — presents open items to LEO, records and routes decisions, and implements IGS rules. This took over from The Secretary role, which LEO retired on 2026-12-07.
 - **30Tics Image Generator - Kotoha** (id kotoha) and **30Tics Image Reviewer** (id mirelle) — the image team under the LTO. Kotoha works directly with Orin.
@@ -99,7 +99,7 @@ Under LOO (Orin):
 |---|---|---|---|
 | 30Tics Art Director | iroha | LTO Lunaris | Kanshi (process) |
 | 30Tics Video Edit Desk | tsuzuri | LTO | Music Video & Edit Reviewer |
-| 30Tics Key Frame Reconstructor | tessera | LTO | Vesper |
+| 30Tics Key Frame Reconstructor | tessera | Selene (LTO chain, since 2026-12-11) | Vesper |
 | 30Tics Music Video & Lip-Sync Generator | kanade | LTO | Music Video & Edit Reviewer |
 | 30Tics Music Video & Edit Reviewer | cadence | LTO | Kanshi (process) |
 | 30Tics Card Game Simulator | tally | LTO | Kanshi |
@@ -120,8 +120,9 @@ LEO (user) — final authority
 ├── The Secretary (kotoha) — communication hub: presents Legends items to LEO, files decisions, routes answers
 └── LOO — The Coordinator - Orin (orin) — operations; reviews Legends folder; technical analyst on call for LTO
     ├── LTO — Legendary Technical Officer (lunaris)
-    │   ├── 30Tics Cold Open Generator (selene)
-    │   ├── 30Tics Cold Open Reviewer (vesper)
+    │   ├── 30Tics Cold Open Generator (selene) — head of the cold open video part (LEO, 2026-12-11)
+    │   │   ├── 30Tics Cold Open Reviewer (vesper)
+    │   │   └── 30Tics Key Frame Reconstructor (tessera)
     │   └── 30Tics Prompt Scout (kestrel)
     └── LMO — Legendary Marketing Officer (lyra)
         ├── Research

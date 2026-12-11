@@ -45,3 +45,6 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-11 | bot-directory-who-does-what | v1.3 | added the LOO Review Agent (Tadashi); count is 32 bots plus 2 lore templates (34 roster entries) | by LOO executor
 - 2026-12-11 | chain-of-command | v1.3 | added the LOO Review Agent (Tadashi) as the check on Orin's own work | by LOO executor
 - 2026-12-11 | validate-repo-scripts | v1.2 | roster count updated to 34 entries | by LOO executor
+- 2026-12-11 | chain-of-command | v1.4 | Vesper and Tessera now report to Selene (head of the cold open video part), who reports to Lunaris (LEO, 2026-12-11) | by LOO executor
+- 2026-12-11 | bot-directory-who-does-what | v1.4 | Vesper and Tessera listed as reporting to Selene (LEO, 2026-12-11) | by LOO executor
+- 2026-12-11 | publish-to-github-scrub-checklist | v1.6 | step 1: repo tone is now Epic Dark Fantasy (LEO, 2026-12-11) | by LOO executor

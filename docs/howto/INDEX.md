@@ -55,7 +55,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
+| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.4 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
 
 ## discord
 
@@ -116,7 +116,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | [How the GitHub repo and pull requests work](pages/github-repo-and-pull-request-flow.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | how do we update the repo; open a pull request; who merges; can the bot push to main; HikariSixLands repo workflow; repo rules ... |
 | [Nightly GitHub repo sync](pages/nightly-github-repo-sync.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | how does the nightly sync work; github update every night; nightly pull request; sign off github update; repo sync routine; what happens at 3 AM ... |
 | [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.2 | 2026-12-11 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
-| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.5 | 2026-12-10 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
+| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.6 | 2026-12-11 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
 
 ## governance
 
@@ -130,7 +130,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | [Monthly process review and IGS audit](pages/monthly-process-review-and-igs-audit.md) | draft | 1.0 | 2026-12-10 | review agents (Kanshi, Lumen) | what do the review agents do; monthly review; audit IGS grades; who checks the process; review tree; process review schedule ... |
 | [Standing rules every bot follows](pages/standing-rules-every-bot-follows.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | rules for all bots; what are the shared rules; sleep rule; naming rule; version description rule; never post send spend ... |
 | [What IGS Level 1 and Level 2 mean](pages/igs-levels-explained.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | what is IGS; importance grading system; level 1 or level 2; who can approve this; does LEO need to approve; what can a Legend say yes to ... |
-| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
+| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.4 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
 
 ## howto-library
 
@@ -243,7 +243,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.5 | 2026-12-10 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
+| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.6 | 2026-12-11 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
 
 ## prompts
 
@@ -259,7 +259,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | [How the GitHub repo and pull requests work](pages/github-repo-and-pull-request-flow.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | how do we update the repo; open a pull request; who merges; can the bot push to main; HikariSixLands repo workflow; repo rules ... |
 | [Nightly GitHub repo sync](pages/nightly-github-repo-sync.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | how does the nightly sync work; github update every night; nightly pull request; sign off github update; repo sync routine; what happens at 3 AM ... |
 | [Rights ledger and clearance check before anything goes out](pages/rights-clearance-check.md) | active | 1.1 | 2026-12-10 | rights and clearance desk (Mamori), QC Lumen | is this cleared; can we use this music; rights ledger; copyright check; Fairground music rights; AI label requirement ... |
-| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.5 | 2026-12-10 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
+| [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.6 | 2026-12-11 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
 
 ## qc
 
@@ -369,8 +369,8 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [Add a new bot to the team](pages/add-a-new-bot.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | create a bot; how do we make a new bot; add a helper bot; bot creation approval; new teammate; set up a new agent ... |
 | [Ask a bot for something (and who to route it through)](pages/how-to-ask-a-bot-for-something.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | how do I request work; assign a task to a bot; ask the image bot; give a bot an assignment; who do I message; submit a request ... |
-| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
-| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
+| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.4 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
+| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.4 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
 
 ## tools
 

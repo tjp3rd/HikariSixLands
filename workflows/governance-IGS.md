@@ -117,7 +117,7 @@ LEO: "yes have bots just ask but never guess".
 - The how-to library (docs/howto/) is mainly for humans. Record: Legends/decisions/2026-12-10-DECISION-ask-never-guess-and-howto.md.
 
 ## Series tone and publishing (LEO, 2026-12-10 1:19-1:27 AM ET)
-LEO: "yes all should say dark epic fantasy". 30Tics is described as dark epic fantasy in all bot profiles and shared docs (technical shot wording is unchanged). Repo publishing approvals and the tag-merging rule are in Legends/decisions/2026-12-10-DECISION-publishing-tone-tags-merge.md.
+LEO: "yes all should say dark epic fantasy". On 2026-12-11 (3:07 AM ET) LEO changed the wording: "lets actually change it in all places to Epic Dark Fantasy". 30Tics is now described as "an Epic Dark Fantasy anime series" in all bot profiles and shared docs (technical shot wording is unchanged). Repo publishing approvals and the tag-merging rule are in Legends/decisions/2026-12-10-DECISION-publishing-tone-tags-merge.md.
 
 ## Lore gate (LEO, 2026-12-10, from 1:39 AM ET)
 LEO asked for a lore reviewer, Elowen, "that reviews what the fan agent creates for quality and that new lore isn't accidentally being put out there or if the lore is being used properly", and for a verifier bot "that double checks the lore review" (Tashika). On when Elowen runs, LEO said: "now Elowen only runs when the creator says anything similar to yes this one is perfect, Iam gonna use this one, etc in the pipeline, but with the fan agent she will activate on anything Wren picks or creates to post or share".

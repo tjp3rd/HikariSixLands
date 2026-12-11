@@ -23,7 +23,7 @@ This keeps the system inspectable: every decision, prompt, roll, score and appro
 |---|---|---|
 | Authority | LEO (human) | Final say on spend, canon and publishing |
 | Coordination | Orin (LOO), Quill, plus review agent Tadashi | Orin presents open items to the producer, records decisions in the producer's exact words, routes IGS rule changes, keeps the spend ledger. Quill files completed work into `completed/<type>/`. Tadashi is Orin's own second, independent check, read-only |
-| Technical chain (LTO, Lunaris) | Selene, Vesper, Tessera, Tsuzuri, Kotoha, Mirelle, Iroha, Kestrel, Kanade, Cadence, Tally, plus review agent Kanshi | Generation, QC, key frames, edit, images, music video |
+| Technical chain (LTO, Lunaris) | Selene (head of the cold open video part; Vesper and Tessera report to her), Vesper, Tessera, Tsuzuri, Kotoha, Mirelle, Iroha, Kestrel, Kanade, Cadence, Tally, plus review agent Kanshi | Generation, QC, key frames, edit, images, music video |
 | Marketing chain (LMO, Lyra) | Hoshi, Sora, Mamori, Elowen, Koma, Wren, Kaze, Hikari, Tsumugi, Seren, Echo, Nagi, plus review agent Lumen | Research, rights, lore, stills, social drafts |
 
 Design rules that came from the producer, visible in the prompts:

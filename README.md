@@ -1,6 +1,6 @@
 # 30Tics — Hikari Six Lands
 
-Independent dark epic fantasy animation series.  
+Independent Epic Dark Fantasy animation series.  
 Episode 1 cold open is fully assembled (editing, music, sound design, and voice-over complete); the blindfold removal scene is the final piece requiring a video and voice-over update.
 
 **Watch the cold open (Unlisted):**  
@@ -12,7 +12,7 @@ https://youtu.be/Ee5_rM8Ua24
 
 ## What This Is
 
-30Tics is a human-led production of an original dark epic fantasy series. The world (Hikari Six Lands) is fully written for the first five episodes. The cold open is the foundational showcase. The full sequence is assembled with editing, music, sound design, and voice-over complete; the blindfold removal scene is the final piece requiring a video and voice-over update.
+30Tics is a human-led production of an original Epic Dark Fantasy series. The world (Hikari Six Lands) is fully written for the first five episodes. The cold open is the foundational showcase. The full sequence is assembled with editing, music, sound design, and voice-over complete; the blindfold removal scene is the final piece requiring a video and voice-over update.
 
 The production uses Grok extensively for both creative direction and technical generation. A custom Grok Build agent pipeline is being developed specifically to solve the consistency and quality problems that appear when generating high-stakes cinematic video.
 
