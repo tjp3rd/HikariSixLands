@@ -1,7 +1,7 @@
 # Machine-readable roster generated from the agent profiles by tools/build (see scripts/validate_agents.py).
 # status: active = has done real work in the beta; dormant = built, asleep until the producer assigns work or the launch is coordinated.
 version: 1
-as_of: 2026-12-10
+as_of: 2026-12-11
 human_authority: producer (LEO)
 agents:
   - slug: orin
@@ -44,6 +44,16 @@ agents:
     plugins: []
     status: active
     prompt: agents/quill.md
+  - slug: tadashi
+    name: "Tadashi"
+    title: "LOO Review Agent"
+    role: "Orin's second, independent check: verifies Orin's finished work against the sources and the producer's exact words (PASS, FIX or ASK-LEO). Read-only."
+    chain: coordination
+    reports_to: orin
+    reviewed_by: "Orin / producer"
+    plugins: []
+    status: active
+    prompt: agents/tadashi.md
   - slug: selene
     name: "Selene"
     title: "30Tics Cold Open Generator"
@@ -57,9 +67,9 @@ agents:
   - slug: vesper
     name: "Vesper"
     title: "30Tics Cold Open Reviewer"
-    role: "QC reviewer: scores each generation against the locked checklist with frame grabs and pixel diffs; one priority fail and one next action per card."
+    role: "QC reviewer: scores each generation against the locked checklist with frame grabs and pixel diffs; one priority fail and one next action per card. Also writes the keep/cut log and usable-pieces manifest for each take and scores Tessera's rebuilds."
     chain: LTO
-    reports_to: lunaris
+    reports_to: selene
     reviewed_by: "Kanshi (process)"
     plugins: ["ffmpeg", "Pillow/numpy", "Picsart (free QC methods)"]
     status: active
@@ -117,9 +127,9 @@ agents:
   - slug: tessera
     name: "Tessera"
     title: "30Tics Key Frame Reconstructor"
-    role: "Pipeline steps 3-4: pulls the strongest frames from several takes and builds pinned start/mid/end frames for the next generation."
+    role: "Pipeline steps 3-4: from Vesper's usable pieces, breaks the video down into the most important still frames (key-stills manifest), builds pinned start/mid/end frames and recreates the full video from those stills (the rebuild)."
     chain: LTO
-    reports_to: lunaris
+    reports_to: selene
     reviewed_by: "Vesper (QC)"
     plugins: ["ffmpeg", "Pillow/numpy", "fal (free drafts)"]
     status: active
@@ -276,14 +286,24 @@ agents:
     prompt: agents/mamori.md
   - slug: elowen
     name: "Elowen"
-    title: "30Tics Lore Keeper"
-    role: "Continuity across the written episodes and books; lore and museum archive; feeds fan agent and generators."
+    title: "30Tics The Lore Protection Agent"
+    role: "Protects the lore: continuity across the written episodes and books, the lore and museum archive, lore review of fan-facing and creative content (the lore gate), and lore intake; feeds the fan agent and generators."
     chain: LMO
     reports_to: lyra
     reviewed_by: "Lumen (QC)"
     plugins: []
     status: active
     prompt: agents/elowen.md
+  - slug: tashika
+    name: "Tashika"
+    title: "30Tics Lore Verifier"
+    role: "Independently re-checks every lore review by Elowen against the canon files: AGREE or DISAGREE with a reason; never rewrites content."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process review)"
+    plugins: []
+    status: active
+    prompt: agents/tashika.md
   - slug: lumen
     name: "Lumen"
     title: "LMO Review Agent"

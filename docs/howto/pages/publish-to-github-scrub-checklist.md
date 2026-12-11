@@ -14,8 +14,8 @@ aliases:
 tags: [github, publishing, privacy]
 owner: coordinator (Orin)
 status: active
-version: 1.5
-updated: 2026-12-10
+version: 1.6
+updated: 2026-12-11
 related: [nightly-github-repo-sync, validate-repo-scripts, get-approval-from-leo]
 ---
 ## Purpose
@@ -25,7 +25,7 @@ Make sure nothing private reaches the public repository.
 - Preparing any file, script, prompt or page for the HikariSixLands repository (by hand or by the nightly sync).
 
 ## Steps
-1. Owner decisions in force (LEO, 2026-12-10): the repo tone is "dark epic fantasy". Licence: MIT for code, scripts, configs and docs. The story, characters, names, artwork, stills and generated media stay All Rights Reserved. Preference sessions stay private.
+1. Owner decisions in force (LEO, 2026-12-10): the repo tone is "Epic Dark Fantasy" (LEO changed it from "dark epic fantasy" on 2026-12-11). Licence: MIT for code, scripts, configs and docs. The story, characters, names, artwork, stills and generated media stay All Rights Reserved. Preference sessions stay private.
 2. Replace agent ids with slugs; keep any id map outside the package.
 3. Remove or replace: links, emails, social handles, account names and balances, your own plan or billing details (public plugin prices and free-tier limits are approved, see step 5), personal tool names, chat-turn ids, box and store paths (use `bot-army/` and `work/` placeholders).
 4. Leave out all media (video, images, audio), raw transcripts, lore and episode text, fan replies, full research reports, rights ledgers, the spend ledger (template only) and preference sessions.
@@ -48,3 +48,4 @@ Make sure nothing private reaches the public repository.
 - 2026-12-10 v1.3: Confirmed by LEO 2026-12-10; added owner decisions (dark epic fantasy tone, MIT for code/docs, all rights reserved for story/art, sessions private) and marked scene text, names, LEO quotes, prices and vendor names as ask LEO builder (by howto)
 - 2026-12-10 v1.4: removed the ASK LEO items; recorded LEO's 2026-12-10 approvals to publish the scene line, the character names The Entity, Chaos, Madeline and Olaris, LEO's approval quotes, plugin prices and free-tier limits, and vendor names including Filmora, Canva and Suno (by LOO executor)
 - 2026-12-10 v1.5: step 3 clarified: your own plan or billing details stay out, while public plugin prices and free-tier limits are approved for publishing (LEO, 2026-12-10) (by LOO executor)
+- 2026-12-11 v1.6: step 1: repo tone is now Epic Dark Fantasy (LEO, 2026-12-11) (by LOO executor)

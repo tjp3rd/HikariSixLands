@@ -1,0 +1,165 @@
+{
+ "version": 1,
+ "thresholds": {
+  "figure_scale_warn": 1.12,
+  "edge_fraction_warn": 0.05,
+  "constraint_warn": {
+   "chin_level": 2,
+   "gaze_level": 3,
+   "lips_together": 6,
+   "clean_dry_matte_smooth": 16,
+   "time_beats": 9,
+   "words": 1280,
+   "freeze_score": 10
+  },
+  "aspect": 1.7777777777777777,
+  "aspect_tol": 0.01,
+  "video_height": 480,
+  "still_max_height_warn": 480,
+  "seam_diff_warn": 8,
+  "motion_energy_min_head": 3,
+  "crossfade_frames": 3,
+  "chunk_seconds": 5,
+  "chunk_margin_s": 0.25,
+  "camera_best_shift_px": 6,
+  "camera_residual_warn": 9
+ },
+ "lint": [
+  {
+   "id": "L-removal",
+   "severity": "BLOCK",
+   "regex": "\\b(remov\\w*|vanish\\w*|disappear\\w*|erase\\w*|dissolv\\w*)\\b",
+   "reason": "Removal words make the model delete the prop instead of moving it to a place; the prop then vanishes in a fist or mid-air. Say where it goes (\"lifts up and away behind him\") and keep it visible to the end of its path.",
+   "ledger": "standing rule \u00a71.5; F9, F42, F10",
+   "instead": "a positive verb plus a destination"
+  },
+  {
+   "id": "L-tears",
+   "severity": "BLOCK",
+   "regex": "\\b(tears?|teary|tearful|tear\\w*|cry\\w*|crying|weep\\w*|sob\\w*|wet|moist|damp|voice catching|catching)\\b",
+   "reason": "Tear/wet-eye words produce tears or glossy eyes (LEO: \"there shouldnt be tears\").",
+   "ledger": "F4, F16, W21; LEO nonnegotiable 7",
+   "instead": "dry, clear, matte cel-shaded eyes"
+  },
+  {
+   "id": "L-grief",
+   "severity": "BLOCK",
+   "regex": "\\b(grief|griev\\w*|sad\\w*|sorrow\\w*|tragedy|tragic|trembl\\w*|quiver\\w*|mourn\\w*)\\b",
+   "reason": "Grief/tremble cues bring tear droplets and glossy eyes even in a happy scene (roll B).",
+   "ledger": "F16",
+   "instead": "\"a perfect, peaceful, happy moment\""
+  },
+  {
+   "id": "L-sparkle",
+   "severity": "BLOCK",
+   "regex": "\\b(sparkl\\w*|twinkl\\w*|glint\\w*|glisten\\w*|glisten\\w*|shimmer\\w*|shining|shine|catchlights?|starry|glitter\\w*|gleam\\w*)\\b",
+   "reason": "Sparkle words add four-point star glints on and under the eyes (LEO: \"weird star like effect\").",
+   "ledger": "F1, W20, F16; LEO nonnegotiable 6",
+   "instead": "\"natural, soft moonlight lies on her face\", \"flat clean skin shading\""
+  },
+  {
+   "id": "L-nearkiss",
+   "severity": "BLOCK",
+   "regex": "\\b(lean\\w*|blink\\w*)\\b",
+   "reason": "A lean closes the distance and a blink closes the eyes: near-kiss with closed eyes at the end.",
+   "ledger": "F17",
+   "instead": "\"both pairs of eyes open... the space between their faces the same as at 13 seconds\" + an eyes-open end pin"
+  },
+  {
+   "id": "L-freeze",
+   "severity": "BLOCK",
+   "regex": "\\b(still|stills|hold|holds|holding|held|freez\\w*|frozen|motionless|statue\\w*|rigid|stiff)\\b",
+   "reason": "Freeze words literally ask for stillness: stiff, robotic acting (LEO roll 8; roll G).",
+   "ledger": "F2, roll G diagnosis",
+   "instead": "\"gentle, continuous and natural... breathes softly the whole time\"; use \"grips\" for a hand on a prop"
+  },
+  {
+   "id": "L-negation",
+   "severity": "BLOCK",
+   "regex": "\\b(no|not|never|without|none|nothing|nobody|neither|nor|don't|doesn't|isn't|aren't|cannot|can't|won't|avoid\\w*|stop\\w*|unmoving)\\b",
+   "reason": "Negations put the unwanted thing into the prompt and the model draws it. Standing rule: no negations (the canon's own \"no pan or orbit\" is the only exception and is outside the linted body).",
+   "ledger": "standing rule \u00a71.5",
+   "instead": "state the wanted thing positively"
+  },
+  {
+   "id": "L-teeth",
+   "severity": "BLOCK",
+   "regex": "\\b(teeth|toothy|tooth|fangs?)\\b",
+   "reason": "Naming teeth invites them; teeth hints appeared in every roll that spoke on camera. Cap the mouth with a narrow-sliver wording instead.",
+   "ledger": "F5, F27, F35, F43, O1",
+   "instead": "\"opening only a narrow sliver around each word\""
+  },
+  {
+   "id": "L-camera-motion",
+   "severity": "WARN",
+   "regex": "\\b(zoom\\w*|push\\w*|dolly|pan|pans|orbit\\w*|closer|close-up|closeup|moves? in|approach\\w*|rack focus|handheld|tracking shot)\\b",
+   "reason": "Camera-motion words (or figures moving 'closer') produced push-ins; the camera must be stated locked and the last frame framed like the first.",
+   "ledger": "F18, F39, W11",
+   "instead": "the camera lock block + end pin at frame-0 figure scale"
+  },
+  {
+   "id": "L-prop-path",
+   "severity": "WARN",
+   "regex": "\b(over (?:her|his|their|the) (?:left |right )?(?:shoulder|head|neck|face|hair|chest|arm)|across (?:her|his|their) |drapw*|slides? (?:down|over)|sweeps? (?:over|across)|past (?:her|his|their) (?:left |right )?(?:head|face|neck|shoulder|shoulders)|behind (?:her|his|their) (?:head|neck))",
+   "reason": "A prop path that goes over/past/behind a character's body lands on that character (neck loops, cloth across chest/face/shoulder). LEO: any contact with the character in front is a deal breaker.",
+   "ledger": "F8, F45, F46, O11",
+   "instead": "a path through empty space, plus a keyframe showing the prop clear of every body at the closest pass"
+  },
+  {
+   "id": "L-offscreen",
+   "severity": "WARN",
+   "regex": "\\b(out of (?:frame|sight|view)|off-?screen|leaves? the frame|exits? the frame|hidden)\\b",
+   "reason": "Props written out of sight/out of frame vanish or exit the frame instead of ending somewhere visible.",
+   "ledger": "F9, F10, F42",
+   "instead": "give the prop a visible end state"
+  },
+  {
+   "id": "L-slow-by-text",
+   "severity": "WARN",
+   "regex": "\\b(over a long, unhurried|over (?:a|an) (?:long|slow) (?:second|\\w+ and a half)|take (?:your|her) time)",
+   "reason": "Slowing a beat by text duration alone is compressed by the model (eye-open took 0.3-0.5 s however it was written).",
+   "ledger": "F24, F36, W25",
+   "instead": "a short pinned section or a half-open keyframe for that beat"
+  },
+  {
+   "id": "L-sweep-text",
+   "severity": "WARN",
+   "regex": "\\b(side to side|sweeps?|slowly back across|degrees toward|thirty degrees|looks? around)\\b",
+   "reason": "A look-around written only as text failed 5 times; the model gives half a sweep or none.",
+   "ledger": "F25, F31, F41, O5",
+   "instead": "a real keyframe of the head turned each way (or a short section for the sweep only)"
+  },
+  {
+   "id": "L-kiss",
+   "severity": "WARN",
+   "regex": "\\b(kiss\\w*|lips? meet\\w*|embrace\\w*)\\b",
+   "reason": "The ending is eye contact, not a kiss; the word itself pulls the pair together.",
+   "ledger": "F17",
+   "instead": "describe the gaze and the fixed distance"
+  },
+  {
+   "id": "L-fist-at-side",
+   "severity": "WARN",
+   "regex": "\\b(rests? low at his side|hanging from his fist|lowers? to (?:his|her) sides?|at his side behind her)\\b",
+   "reason": "A gripping fist lowered at the side swallows the prop (vanish, F9/F62).",
+   "ledger": "F9, F62, W56",
+   "instead": "the fist carries it down and out through a named frame edge, the prop trailing the whole way"
+  },
+  {
+   "id": "L-lift-over-head",
+   "severity": "WARN",
+   "regex": "\\b(straight up|up and over the top of|over (?:her|his) head)\\b",
+   "reason": "An upward lift crosses the face of the character standing behind (6/6 takes, F63).",
+   "ledger": "F63",
+   "instead": "a mid keyframe/still of the prop lifted forward and up below his chin (Tessera), or a still rebuild of the beat"
+  }
+ ],
+ "constraint_patterns": {
+  "chin_level": "chin level|chin is level",
+  "gaze_level": "gaze is level|straight ahead|straight out ahead|gaze rests|gaze stays level|eyes level",
+  "lips_together": "together|closed-lip|nearly closed|barely moving",
+  "clean_dry_matte_smooth": "clean|dry|matte|smooth",
+  "time_beats": "\\n\\d+(\\.\\d+)?-\\d+(\\.\\d+)?s:"
+ },
+ "constraint_note": "G1 (the robotic roll) had chin 4, gaze 5, lips 8, clean 16, 10 beats, 1290 words; roll 9/D/H2 had chin 0-1, gaze 0-1, lips 3-5, 8-15, 8 beats, 1016-1264 words."
+}

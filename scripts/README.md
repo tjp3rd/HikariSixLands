@@ -11,6 +11,7 @@ Real scripts that agents ran on the box during the beta. Each has a header comme
 | [subtitles/](subtitles/) | Local faster-whisper transcriber producing SRT, word timings and JSON | Tsuzuri |
 | [lmo/](lmo/) | Weighted platform-scoring helpers for the third-platform evaluation | Lyra's research team |
 | [extracted-from-run-notes/](extracted-from-run-notes/) | ffmpeg commands recorded in run notes and docs, re-assembled into small documented scripts (labelled as extracted) | Selene, Vesper, Tsuzuri, Koma |
+| [video-toolkit/](video-toolkit/) | The cold open video toolkit: [PLAYBOOK.md](video-toolkit/PLAYBOOK.md) (the single process document), the hard order gate (roll, select, rebuild, deliver), prompt lint and checks, pin and join builders, the usable-pieces handoff validator and the rules learned from the ledger. Scene canon and per-scene state are not published. | Selene, Vesper, Tessera, Tsuzuri |
 | [validate_agents.py](validate_agents.py) | **Runnable**: validates configs/agents.yaml and prints a Mermaid org chart | any |
 | [check_links.py](check_links.py) | **Runnable**: checks relative Markdown links in the repo | any |
 | [howto.py](howto.py) | **Runnable**: search and lint the living how-to library in [docs/howto/](../docs/howto/) | any |

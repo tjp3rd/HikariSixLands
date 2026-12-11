@@ -41,7 +41,7 @@ Confirms entries carry exact quotes, the profile is updated after batches, Apply
 
 ## 6. Audience profile (LEO, 2026-12-10 3:23 AM ET: "Yes, use the Creative Preference System and add an audience profile")
 The same system also keeps an audience side in `audience/`. `AUDIENCE-PROFILE.md` and `TAGS.md` there record what large fantasy and anime audiences respond to and why. It is fed only by Akashi-verified entries in `lmo/trend-catalog/TREND-LOG.md`, which every quarterly playbook refresh adds to. Lyra keeps it the same way Iroha keeps the taste profile:
-- A pattern needs at least 3 verified entries (LEO, 3:24 AM ET: "make the pattern 3 verified trend entries"). They may share a source.
+- A pattern needs at least 3 verified entries (LEO, 3:24 AM ET: "make the pattern 3 verified trend entries"). They may share a source, and each pattern shows "distinct sources: N" so readers can see how broad its evidence is.
 - Contradictions are flagged.
 - Apply first has up to 15 bullets (AP1..AP15).
 - Every change goes in the Changelog.

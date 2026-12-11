@@ -47,7 +47,7 @@ Commits are GitHub web edits by the HikariSixLands account. Subjects are the web
 
 - Three still filenames contain spaces: `Doorway and Other Things.png`, `In Motion.png`, `The Entity.png`. They were left as published in `801bb82`. Renaming them would touch the owner's files. Markdown links to those names have to be the directory `stills/`, because the link checker stops at whitespace.
 - stills/.gitkeep (`7f52f9a`) is only a newline, and it is redundant once the PNGs exist. It was not deleted.
-- README.md line 3 calls the series an independent dark epic fantasy. The production-record overview calls the tone warm, romantic and magical. Both sentences are kept. They are not reconciled here.
+- README.md line 3 calls the series an independent Epic Dark Fantasy animation series. The production-record overview calls the tone warm, romantic and magical. Both sentences are kept. They are not reconciled here.
 - The package overview had an HTML note asking for a public X account and a YouTube link. Both have been on README.md since `a75595f` (lines 6-9). The overview now points at that page instead of repeating the placeholder.
 - The package `.gitignore` ignores `*.png`. The six stills are already tracked, so Git would keep them, but a later add of a replacement still would be skipped. This package's `.gitignore` re-includes `stills/*.png` and leaves every other image ignored.
 

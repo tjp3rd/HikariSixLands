@@ -34,3 +34,17 @@ Newest last. One line per change; the same line is in the page's own Change log.
 - 2026-12-10 | lore-and-canon-check | v1.1 | pointed to the lore gate and lore intake pages | by repo-steward
 - 2026-12-10 | cold-open-pipeline-overview | v1.2 | linked the lore gate step to the lore review page | by repo-steward
 - 2026-12-10 | bot-directory-who-does-what | v1.1 | added the lore verifier (Tashika), the marketing playbook verifier (Akashi) and Elowen as lore reviewer | by repo-steward
+- 2026-12-10 | lore-review-of-fan-content | v1.1 | Kaze, Hikari and Tsumugi confirmed by LEO (2026-12-10 1:00 PM ET) as following the same lore gate as Wren; replaced the working-default wording; owner role renamed to lore protection agent | by LOO executor
+- 2026-12-10 | social-posting-flow | v1.3 | Lore gate step now names Wren, Kaze, Hikari and Tsumugi, confirmed by LEO on 2026-12-10, replacing the working-default wording | by LOO executor
+- 2026-12-10 | lore-and-canon-check | v1.2 | Owner and wording use Elowen's title, The Lore Protection Agent | by LOO executor
+- 2026-12-10 | lore-intake-and-organizing | v1.1 | Owner uses Elowen's title, The Lore Protection Agent | by LOO executor
+- 2026-12-10 | chain-of-command | v1.2 | Elowen is named by her title, The Lore Protection Agent | by LOO executor
+- 2026-12-10 | bot-directory-who-does-what | v1.2 | Count stated as 31 bots plus 2 reusable lore templates (33 roster entries); Elowen's title updated | by LOO executor
+- 2026-12-10 | validate-repo-scripts | v1.1 | Roster count updated to 33 entries | by LOO executor
+- 2026-12-11 | cold-open-pipeline-overview | v1.3 | steps follow the new fixed order roll (Selene), select (Vesper), rebuild (Tessera), then LEO's pick and the lore gate, with the code gate and a link to the toolkit playbook (LEO, 2026-12-11) | by LOO executor
+- 2026-12-11 | bot-directory-who-does-what | v1.3 | added the LOO Review Agent (Tadashi); count is 32 bots plus 2 lore templates (34 roster entries) | by LOO executor
+- 2026-12-11 | chain-of-command | v1.3 | added the LOO Review Agent (Tadashi) as the check on Orin's own work | by LOO executor
+- 2026-12-11 | validate-repo-scripts | v1.2 | roster count updated to 34 entries | by LOO executor
+- 2026-12-11 | chain-of-command | v1.4 | Vesper and Tessera now report to Selene (head of the cold open video part), who reports to Lunaris (LEO, 2026-12-11) | by LOO executor
+- 2026-12-11 | bot-directory-who-does-what | v1.4 | Vesper and Tessera listed as reporting to Selene (LEO, 2026-12-11) | by LOO executor
+- 2026-12-11 | publish-to-github-scrub-checklist | v1.6 | step 1: repo tone is now Epic Dark Fantasy (LEO, 2026-12-11) | by LOO executor

@@ -13,7 +13,7 @@ Source: `bot-army/Legends/2026-11-30-org-chart.md`, `bot-army/Legends/README.md`
 | 30Tics Cold Open Generator | selene | Grok Imagine (create_video) generation | LTO |
 | 30Tics Cold Open Reviewer | vesper | Scores clips, one next action | LTO |
 | 30Tics Prompt Scout | kestrel | Prompt research | LTO |
-| LOO — Video Fix Analyst (technical-analyst role only) | orin | Canon questions, fix analysis on call for LTO | LEO (LTO for this role's work) |
+| LOO — The Coordinator - Orin (technical-analyst role only) | orin | Canon questions, fix analysis on call for LTO | LEO (LTO for this role's work) |
 | LTO Review Agent (this bot) | kanshi | Monthly process review, IGS audit | LTO |
 
 Review assistants: none.

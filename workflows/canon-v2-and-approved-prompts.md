@@ -1,6 +1,6 @@
 <!-- Scrubbed copy of an internal working file. Paths are repo-generic (bot-army/ = the shared runtime folder the agents use); links, handles, account names, ids and chat-turn references removed. Media files are not included. -->
 
-# APPROVED CANON v2 (Video Fix Analyst, Nov 30 2026) - supersedes the canon in cold-open-workflow/30Tics-blindfold-workflow.md
+# APPROVED CANON v2 (The Coordinator - Orin, Nov 30 2026) - supersedes the canon in cold-open-workflow/30Tics-blindfold-workflow.md
 
 Coordinator decisions on Prompt Scout's 5 conflicts:
 1. Positive phrasing only (no 'no boat', 'no pan'); Grok Imagine has no negative field. ADOPTED.
@@ -129,7 +129,7 @@ These follow the workflow rules: change the beat, emotion, physics or continuity
 
 ## 5. Open risks and tips for the Generator
 - **Long canon versus motion.** Runway and the Grok Imagine model readme both say re-describing the image can reduce motion. If the lift comes out timid, the canon is not the problem. Make the BEAT verbs stronger and more specific.
-- **The blindfold sentence in Clips 2-3.** "The blindfold is one intact piece of solid black cloth" stays in the canon even after the cloth has left the frame. Watch for the blindfold reappearing over her eyes or in Olaris's hands. If it does, report it to Video Fix Analyst; don't edit the canon yourself.
+- **The blindfold sentence in Clips 2-3.** "The blindfold is one intact piece of solid black cloth" stays in the canon even after the cloth has left the frame. Watch for the blindfold reappearing over her eyes or in Olaris's hands. If it does, report it to The Coordinator - Orin; don't edit the canon yourself.
 - **Wrong character doing the action.** In a Grok Imagine side-by-side, a trait from one subject was given to another (Frieren "grows the fangs"). Check that Olaris's hands, not Madeline's, hold the cloth.
 - **Face drift across takes.** The Grok Imagine team reports occasional face drift even with a character prompt. Compare takes side by side.
 - **Extend versus fresh image-to-video.** Extend continues from the last frame without a seam, but it runs on the older grok-imagine-video at 720p max. Fresh 1.5 image-to-video from the last frame gives 1080p but can leave a seam. Pick one method and use it for all three clips.
@@ -155,7 +155,7 @@ See section 0 of the research file. In short:
 - The beat split differs from the brief.
 - The workflow canon adds a clothing line that is not in the profile.
 
-Video Fix Analyst should decide which canon is authoritative.
+The Coordinator - Orin should decide which canon is authoritative.
 
 ---
 
