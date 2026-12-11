@@ -137,7 +137,7 @@ Warm moonlight, subtle purple tint. Hand-drawn 2D anime, cel-shaded, matching th
 
 ## Development Story
 
-The first five episodes were written and rewritten over approximately five years while the writing craft was being developed to the level required for the series. SuperGrok access began around November 2025. Grok was used as a primary editorial collaborator with explicit parameters for the target quality of the work.
+The first five episodes were written and rewritten over approximately five years while the writing craft was being developed to the level required for the series. Grok use began around December 2024. Grok was used as a primary editorial collaborator with explicit parameters for the target quality of the work.
 
 By early 2026 the writing had reached the intended standard: rich, lived-in lore and characters designed to be cared about or actively opposed. Attention then shifted to animation. Advances in Grok Imagine made high-quality cinematic generation viable for a solo production. The cold open has been completed to the current state through continuous generation, critique, and refinement. The remaining work is the blindfold removal scene, which is also serving as the live test case for the new agent pipeline.
 
@@ -168,30 +168,3 @@ MVP portions of the builds are planned to launch alongside the cold open. The Fa
 - Fan Agent / Agent Land: design complete, implementation in progress
 
 **Next:** Finish the final cold open scene with the new pipeline, then begin expanding the surrounding production and ecosystem tools.
-
----
-
-## Multi-agent production record
-
-The sections above are the project page. The rest of this repository is the live, incomplete record of the Grok Build agent pipeline that is producing the cold open: the prompts, the roster, the workflows, the run notes, and the scripts those agents ran.
-
-- **Live beta status and team map:** [docs/OVERVIEW.md](docs/OVERVIEW.md)
-- **Token constraint, and why more generation headroom helps:** [docs/OVERVIEW.md](docs/OVERVIEW.md#constraints-and-why-ultra-would-help)
-- **Architecture** (roles, handoffs, the file-based message bus): [docs/architecture.md](docs/architecture.md)
-- **Pipeline summary:** [PIPELINE.md](PIPELINE.md)
-- **Published stills:** [stills/](stills/) (Chaos, Doorway and Other Things, In Motion, Rows, The Entity, Transformation)
-- **Repo map:** [docs/OVERVIEW.md](docs/OVERVIEW.md#what-is-in-this-repo)
-- **Audit of main before this package (2026-12-10):** [docs/REPO-AUDIT.md](docs/REPO-AUDIT.md)
-- **Agent prompts:** [agents/](agents/)
-- **Roster:** [configs/agents.yaml](configs/agents.yaml)
-- **Workflows:** [workflows/](workflows/)
-- **Run notes and QC cards:** [runs/](runs/)
-- **Scripts:** [scripts/](scripts/)
-- **Instructions for agents working in this repo:** [AGENTS.md](AGENTS.md)
-- **How-to library** (searchable procedures): [docs/howto/START-HERE.md](docs/howto/START-HERE.md)
-- **Lore Protection Agent** (lore keeper and verifier, between a keeper pick and QC or release): [docs/lore-gate.md](docs/lore-gate.md)
-- **Preference system** (scripts and templates, no saved sessions): [preferences/](preferences/)
-- **Official accounts:** [X @HikariSixLands](https://x.com/HikariSixLands) and the [YouTube channel](https://www.youtube.com/@HikariSixLands-ht1og)
-- **License:** [MIT](LICENSE) for code, scripts, configs and docs. Story, characters, names, artwork, [stills/](stills/) and generated media stay All Rights Reserved ([LICENSE-NOTE.md](LICENSE-NOTE.md)).
-
-Media beyond the six stills is not in this repository. Rights for further media are not cleared.
