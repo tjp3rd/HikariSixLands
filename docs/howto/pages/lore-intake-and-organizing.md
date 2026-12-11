@@ -14,9 +14,9 @@ aliases:
   - reshape lore folders
   - episode and lore handoff
 tags: [lore, intake]
-owner: lore keeper (Elowen)
+owner: lore protection agent (Elowen)
 status: active
-version: 1.0
+version: 1.1
 updated: 2026-12-10
 related: [lore-review-of-fan-content, lore-and-canon-check, ask-dont-guess, get-approval-from-leo, find-a-file, save-bot-outputs]
 source: LEO, 2026-12-10: "I will also give Elowen the 5 completed episodes and the current lore" and "Elowen can then ask me anything so that we can learn and be on the same page."
@@ -47,3 +47,4 @@ Take in the 5 completed episodes and the current lore, and organize them into a 
 
 ## Change log
 - 2026-12-10 v1.0: page created from LEO's lore intake request (by repo-steward)
+- 2026-12-10 v1.1: Owner uses Elowen's title, The Lore Protection Agent (by LOO executor)

@@ -14,11 +14,10 @@ aliases:
 tags: [github, scripts, verification]
 owner: technical officer (LTO)
 status: active
-version: 1.0
-updated: 2026-12-10
+version: 1.2
+updated: 2026-12-11
 related: [nightly-github-repo-sync, publish-to-github-scrub-checklist]
 ---
-
 ## Purpose
 Run the two small runnable tools that check the roster config and the Markdown links.
 
@@ -34,7 +33,7 @@ Run the two small runnable tools that check the roster config and the Markdown l
 5. Fix every problem; do not weaken a check to make it pass.
 
 ## Checks
-- Each command exits 0 with no problems (the package validated 29 agents with 0 problems at last check).
+- Each command exits 0 with no problems (the roster of 34 entries validated with 0 problems at last check).
 
 ## Gotchas
 - Most other scripts in `scripts/` are evidence of method, not one-command tools.
@@ -43,3 +42,5 @@ Run the two small runnable tools that check the roster config and the Markdown l
 
 ## Change log
 - 2026-12-10 v1.0: page created from existing files (source in front matter).
+- 2026-12-10 v1.1: Roster count updated to 33 entries (by LOO executor)
+- 2026-12-11 v1.2: roster count updated to 34 entries (by LOO executor)

@@ -1,7 +1,7 @@
 # Machine-readable roster generated from the agent profiles by tools/build (see scripts/validate_agents.py).
 # status: active = has done real work in the beta; dormant = built, asleep until the producer assigns work or the launch is coordinated.
 version: 1
-as_of: 2026-12-10
+as_of: 2026-12-11
 human_authority: producer (LEO)
 agents:
   - slug: orin
@@ -44,6 +44,16 @@ agents:
     plugins: []
     status: active
     prompt: agents/quill.md
+  - slug: tadashi
+    name: "Tadashi"
+    title: "LOO Review Agent"
+    role: "Orin's second, independent check: verifies Orin's finished work against the sources and the producer's exact words (PASS, FIX or ASK-LEO). Read-only."
+    chain: coordination
+    reports_to: orin
+    reviewed_by: "Orin / producer"
+    plugins: []
+    status: active
+    prompt: agents/tadashi.md
   - slug: selene
     name: "Selene"
     title: "30Tics Cold Open Generator"
@@ -276,14 +286,24 @@ agents:
     prompt: agents/mamori.md
   - slug: elowen
     name: "Elowen"
-    title: "30Tics Lore Keeper"
-    role: "Continuity across the written episodes and books; lore and museum archive; feeds fan agent and generators."
+    title: "30Tics The Lore Protection Agent"
+    role: "Protects the lore: continuity across the written episodes and books, the lore and museum archive, lore review of fan-facing and creative content (the lore gate), and lore intake; feeds the fan agent and generators."
     chain: LMO
     reports_to: lyra
     reviewed_by: "Lumen (QC)"
     plugins: []
     status: active
     prompt: agents/elowen.md
+  - slug: tashika
+    name: "Tashika"
+    title: "30Tics Lore Verifier"
+    role: "Independently re-checks every lore review by Elowen against the canon files: AGREE or DISAGREE with a reason; never rewrites content."
+    chain: LMO
+    reports_to: lyra
+    reviewed_by: "Lumen (process review)"
+    plugins: []
+    status: active
+    prompt: agents/tashika.md
   - slug: lumen
     name: "Lumen"
     title: "LMO Review Agent"

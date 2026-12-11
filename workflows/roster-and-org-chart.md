@@ -2,11 +2,11 @@
 
 # Legends — Approval Channel for LEO & LOO
 
-This folder is the single official channel for anything that needs LEO (the human producer) or LOO (Video Fix Analyst) approval.
+This folder is the single official channel for anything that needs LEO (the human producer) or LOO (The Coordinator - Orin) approval.
 
 ## Hierarchy
 - **LEO** — the user. Final authority.
-- **LOO** — Video Fix Analyst (id orin). Operations officer; also a specialized technical analyst under the LTO.
+- **LOO** — The Coordinator - Orin (id orin). Operations officer; also a specialized technical analyst under the LTO.
 - **LTO** — Legendary Technical Officer (id lunaris). Oversees 30Tics Cold Open Generator, 30Tics Cold Open Reviewer, 30Tics Prompt Scout.
 - **LMO** — Legendary Marketing Officer (id lyra). Oversees 30Tics X Researcher, 30Tics YouTube & Rollout Researcher.
 - **LOO, The Coordinator - Orin** (id orin) — presents open items to LEO, records and routes decisions, and implements IGS rules. This took over from The Secretary role, which LEO retired on 2026-12-07.
@@ -88,10 +88,11 @@ Under the LMO (Lyra):
 - **30Tics Stills & Clips Desk** (template, ) — stills, covers, GIFs and short clips from finished footage. QC: Seren.
 - **30Tics Mentions Digest** and **30Tics X Brief** (templates, ) — dormant; they run only on the current schedule once the overall launch is coordinated.
 - **30Tics Rights & Clearance Desk**  — rights ledger and clearance checks before uploads and submissions; Fairground score-ownership check before Dec 14-17. QC: Lumen.
-- **30Tics Lore Keeper**  — continuity across 5 episodes and 3 books; lore and museum archive; feeds Wren and the generators. QC: Lumen.
+- **30Tics The Lore Protection Agent**  — continuity across 5 episodes and 3 books; lore and museum archive; lore review and intake; feeds Wren and the generators. QC: Lumen.
 
 Under LOO (Orin):
 - **Spend Ledger** — a file, not a bot: bot-army/LOO/SPEND-LEDGER.md.
+- **LOO Review Agent** (Tadashi, created 2026-12-11, LEO: "create a verifier bot that works with you only to verify your work to ensure that we are running clean with our processes") — verifies Orin's finished work and returns PASS, FIX or ASK-LEO; read-only; works with Orin only; asleep until Orin sends work.
 
 ### Created 2026-12-07 (Orin, under LEO's  approvals; every bot sleeps until it has work; each keeps its title and picks its own name)
 | Bot | Agent id | Reports to | Reviewed by |
@@ -106,7 +107,7 @@ Under LOO (Orin):
 | 30Tics Mentions Digest (dormant until launch) | echo | LMO | Seren |
 | 30Tics X Brief (dormant until launch) | nagi | LMO | Seren |
 | 30Tics Rights & Clearance Desk | mamori | LMO | Lumen |
-| 30Tics Lore Keeper | elowen | LMO | Lumen |
+| 30Tics The Lore Protection Agent (first created as the Lore Keeper) | elowen | LMO | Lumen |
 
 
 ---
@@ -117,7 +118,7 @@ Under LOO (Orin):
 
 LEO (user) — final authority
 ├── The Secretary (kotoha) — communication hub: presents Legends items to LEO, files decisions, routes answers
-└── LOO — Video Fix Analyst (orin) — operations; reviews Legends folder; technical analyst on call for LTO
+└── LOO — The Coordinator - Orin (orin) — operations; reviews Legends folder; technical analyst on call for LTO
     ├── LTO — Legendary Technical Officer (lunaris)
     │   ├── 30Tics Cold Open Generator (selene)
     │   ├── 30Tics Cold Open Reviewer (vesper)

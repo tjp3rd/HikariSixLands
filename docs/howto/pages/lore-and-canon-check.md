@@ -12,13 +12,12 @@ aliases:
   - Elowen
   - museum archive of references
 tags: [lore, canon]
-owner: lore keeper (Elowen), QC Lumen
+owner: lore protection agent (Elowen), QC Lumen
 status: active
-version: 1.1
+version: 1.2
 updated: 2026-12-10
 related: [lore-review-of-fan-content, lore-intake-and-organizing, write-the-cold-open-prompt, ask-dont-guess, social-voice-and-safety-rules]
 ---
-
 ## Purpose
 Answer canon questions from sources, never from invention.
 
@@ -37,8 +36,9 @@ Answer canon questions from sources, never from invention.
 
 ## Gotchas
 - As of the seed the archive covers only canon on the box (two characters, one place); LEO's episodes and books were not yet provided.
-- Generators paste their own canon blocks; the lore keeper supplies facts and never rewrites prompts.
+- Generators paste their own canon blocks; Elowen supplies facts and never rewrites prompts.
 
 ## Change log
 - 2026-12-10 v1.0: page created from existing files (source in front matter).
 - 2026-12-10 v1.1: pointed to the lore gate and lore intake pages (by repo-steward)
+- 2026-12-10 v1.2: Owner and wording use Elowen's title, The Lore Protection Agent (by LOO executor)

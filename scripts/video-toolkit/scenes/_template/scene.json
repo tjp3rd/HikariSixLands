@@ -1,0 +1,138 @@
+{
+ "name": "my-new-scene",
+ "description": "One line: what the shot is.",
+ "canon_file": "canon.txt",
+ "canon_sha256": "",
+ "duration_s": 15,
+ "characters": {
+  "his": {
+   "name": "CharacterA",
+   "faces": "camera"
+  },
+  "her": {
+   "name": "CharacterB",
+   "faces": "camera"
+  }
+ },
+ "canon_only_words": [],
+ "allow_words": [],
+ "prop": {
+  "name": "",
+  "words": "",
+  "release_hand": "",
+  "carry_hand": "",
+  "note": ""
+ },
+ "edge_watch": {
+  "top": [
+   {
+    "name": "charA_head",
+    "x": [
+     0.1,
+     0.5
+    ]
+   }
+  ],
+  "rule": {
+   "min_r": 12,
+   "r_minus_b_min": -8
+  },
+  "strip_rows": 2
+ },
+ "camera_landmarks": {
+  "landmark1": {
+   "box": [
+    0.8,
+    0.0,
+    1.0,
+    0.3
+   ],
+   "size_bright": 150
+  }
+ },
+ "prop_contact": {
+  "prop_rgb_max": [
+   45,
+   45,
+   55
+  ],
+  "zones": {},
+  "fps": 12,
+  "t0": 0,
+  "t1": 6
+ },
+ "text_fail_beats": [],
+ "refs": {
+  "start_pin": "refs/start_pin.png",
+  "end_pin": "refs/end_pin.png"
+ },
+ "manual_checks": [
+  "List the checks only a human/Vesper can do for THIS scene"
+ ],
+ "notes": "Copy this folder to scenes/<your-scene>/, fill canon.txt (the verbatim block LEO gave) and run: python3 tools/set_canon_hash.py <your-scene>",
+ "motion_roi": [
+  0.3,
+  0.05,
+  0.75,
+  0.6
+ ],
+ "review_crops": {
+  "overview": {
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "times": "0:15:0.5",
+   "w": 212,
+   "cols": 8
+  },
+  "faces": {
+   "box": [
+    0.3,
+    0.1,
+    0.7,
+    0.6
+   ],
+   "times": "5:12:0.5",
+   "w": 170,
+   "cols": 8
+  }
+ },
+ "scale_refs": [
+  {
+   "name": "charA_face",
+   "char": "charA",
+   "image": "refs/start_pin.png",
+   "box": [
+    0.4,
+    0.1,
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "name": "charB_face",
+   "char": "charB",
+   "image": "refs/start_pin.png",
+   "box": [
+    0.5,
+    0.2,
+    0.6,
+    0.4
+   ]
+  }
+ ],
+ "pin_fit": {
+  "target_scale": 1.0,
+  "tol": 0.08,
+  "min_headroom_px": 24,
+  "headroom": {
+   "charA": [
+    0.1,
+    0.5
+   ]
+  }
+ }
+}

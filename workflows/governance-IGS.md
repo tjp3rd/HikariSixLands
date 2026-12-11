@@ -120,7 +120,8 @@ LEO: "yes have bots just ask but never guess".
 LEO: "yes all should say dark epic fantasy". 30Tics is described as dark epic fantasy in all bot profiles and shared docs (technical shot wording is unchanged). Repo publishing approvals and the tag-merging rule are in Legends/decisions/2026-12-10-DECISION-publishing-tone-tags-merge.md.
 
 ## Lore gate (LEO, 2026-12-10, from 1:39 AM ET)
-LEO: "now Elowen only runs when the creator says anything similar to yes this one is perfect, Iam gonna use this one, etc in the pipeline, but with the fan agent she will activate on anything Wren picks or creates to post or share".
-- Lore review by Elowen, then the verifier Tashika, is an extra gate before Seren/QC or LEO. Creative bots trigger it only when LEO picks a keeper ("this one is perfect", "I'm gonna use this one").
-- Wren (the fan agent) triggers it on everything it picks or creates to post or share. Kaze, Hikari and Tsumugi follow the same rule as a working default until LEO confirms; he named only Wren.
-- Details are in decisions/2026-12-10-DECISION-lore-gate.md.
+LEO asked for a lore reviewer, Elowen, "that reviews what the fan agent creates for quality and that new lore isn't accidentally being put out there or if the lore is being used properly", and for a verifier bot "that double checks the lore review" (Tashika). On when Elowen runs, LEO said: "now Elowen only runs when the creator says anything similar to yes this one is perfect, Iam gonna use this one, etc in the pipeline, but with the fan agent she will activate on anything Wren picks or creates to post or share".
+- Creative bots (LEO: "and all the creative agents image video music") hand Elowen an output only when LEO picks it as a keeper, for example "this one is perfect" or "I'm gonna use this one". Drafts, prompts and rerolls skip the gate.
+- Wren (the fan agent) sends Elowen everything it picks or creates to post or share, every time. Kaze, Hikari and Tsumugi follow the same rule. LEO, 2026-12-10, 1:00 PM ET: "yes Kaze, Hikari, and Tsumugi get the same lore check as wren".
+- How the team applies it (Orin): Elowen reviews, then Tashika re-checks, before Seren or LEO. Both report to Lyra, so the check stays independent. The gate is added on top of the existing QC reviewers and replaces none of them. Only LEO's own words approve.
+- Record: Legends/decisions/2026-12-10-DECISION-lore-gate.md (scrubbed copies of this and the other 2026-12-10 records are in workflows/decision-records-sample/).

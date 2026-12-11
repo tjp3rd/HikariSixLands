@@ -1,0 +1,663 @@
+{
+ "lessons": [
+  {
+   "id": "G-01",
+   "title": "Tear / wet-eye / grief words cause tears",
+   "text": "Words like teary, wet, voice catching, grief, tragedy, trembling make the model add tear droplets and glossy eyes, even in a happy scene. Use dry, clear, matte cel-shaded eyes.",
+   "ledger": "F4, F16, W21",
+   "tool": "prompt_lint L-tears, L-grief",
+   "status": "active"
+  },
+  {
+   "id": "G-02",
+   "title": "Sparkle / catchlight / glint words cause star glints",
+   "text": "Twinkle, glisten, shimmer, shining, catchlight, starry put four-point star glints on and under the eyes. Say 'natural, soft moonlight lies on her face'.",
+   "ledger": "F1, W20, F16",
+   "tool": "prompt_lint L-sparkle",
+   "status": "active"
+  },
+  {
+   "id": "G-03",
+   "title": "Freeze words cause robotic acting; so does piling on state-to-keep wording",
+   "text": "still, hold(s), held, frozen, motionless ask for stillness. Counting 'chin level', 'gaze level', 'lips together', 'clean/dry/matte/smooth' and micro-timed beats showed roll G (robotic) at 17 freeze points vs 4-7 for the warm rolls. Describe changes (breath, head travel, eyes leading) not states. Say each constraint once.",
+   "ledger": "F2, F6, roll G diagnosis, W36",
+   "tool": "prompt_lint L-freeze + constraint counters",
+   "status": "active"
+  },
+  {
+   "id": "G-04",
+   "title": "Lean / blink / kiss words at an ending cause a near-kiss",
+   "text": "A lean closes the distance, a blink closes the eyes. State the end as eyes open and the space between faces the same as at an earlier second, and pin an eyes-open end frame.",
+   "ledger": "F17, W10",
+   "tool": "prompt_lint L-nearkiss, L-kiss",
+   "status": "active"
+  },
+  {
+   "id": "G-05",
+   "title": "Removal words make a prop vanish",
+   "text": "remove / vanish / disappear / dissolve: the prop disappears instead of moving to a place. Give it a verb and a visible destination.",
+   "ledger": "standing rule, F9, F42",
+   "tool": "prompt_lint L-removal",
+   "status": "active"
+  },
+  {
+   "id": "G-06",
+   "title": "No negations",
+   "text": "Negations put the unwanted thing in the prompt. State what is wanted. Only the scene canon's own fixed phrase is exempt (it is outside the linted body).",
+   "ledger": "standing rule",
+   "tool": "prompt_lint L-negation",
+   "status": "active"
+  },
+  {
+   "id": "G-07",
+   "title": "Name an unwanted feature once, in the canon only",
+   "text": "A word (or reference art) that names a feature (e.g. 'braid', plaiting near the ear) seeds it where it is mentioned. Keep such words in the canon only and describe the other places as the wanted state ('one smooth sheet of hair'). Don't use reference crops that themselves show the unwanted feature.",
+   "ledger": "F14, W13, W32, O10",
+   "tool": "prompt_lint canon_only_words (scene.json)",
+   "status": "active"
+  },
+  {
+   "id": "G-08",
+   "title": "Teeth: don't name them, cap the mouth",
+   "text": "Speech on a front-facing smile shows teeth. 'Narrow sliver around each word' reduces but does not remove them. Open problem: needs a method change or LEO's call.",
+   "ledger": "F5, F27, F35, F43, W15, W26, O1",
+   "tool": "prompt_lint L-teeth; Vesper mouth crops (manual)",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-09",
+   "title": "The model mirrors left/right; write both the character side and the FRAME side, and check they agree",
+   "text": "Facing the camera, a character's right is FRAME LEFT. Prompt text that spec'd the 'wrong' hand was mirrored back in 5+ rolls. Always write 'his right hand (FRAME LEFT)'; the linter checks every pair. Text alone is not a fix after 3 misses (G-10). The old 'read hand words as screen sides' clause is retired with G-48; there is no such rule.",
+   "ledger": "F13, F44, O3, W14, W16, W41",
+   "tool": "prompt_lint left/right conflict; scene check (prop hand)",
+   "status": "active"
+  },
+  {
+   "id": "G-10",
+   "title": "Three text-only misses = change the method: pins over prose",
+   "text": "When wording fails the same way 3 times (hand side, look-around sweep, cloth exit, side plait, armor), stop re-wording. Build the wanted state as a pixel keyframe/pin (edit + real-pixel composite of only the needed region) or give the beat its own short section.",
+   "ledger": "F15, W5, F19, W9, F25, F31, F41, F44, W41",
+   "tool": "run_checks warns when a risky text-only beat has no keyframe",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-11",
+   "title": "End pin required, and at frame-0 figure scale",
+   "text": "No end pin => push-in and near-kiss. An end pin taken from a closer frame bakes the larger scale in (figures grow 1.2-1.4x). Build pins at frame-0 figure scale and measure it.",
+   "ledger": "F18, F20, F34, F39, W10, W37, O4",
+   "tool": "input_check, figure_scale --pair",
+   "status": "active"
+  },
+  {
+   "id": "G-12",
+   "title": "Confirm which images were really uploaded, and save the prompt next to the clip",
+   "text": "Roll G used old pins by mistake; G2/G3 prompts were lost. List the exact images in a roll manifest, hash them, save the prompt beside the clip before submitting.",
+   "ledger": "F34, Open (roll G)",
+   "tool": "input_check (roll manifest)",
+   "status": "active"
+  },
+  {
+   "id": "G-13",
+   "title": "Judge the camera from background-only crops, with calibration",
+   "text": "Figures leaning or growing are not camera motion. A raw moon-crop diff is invalid when the sky swirl animates: a LOCKED camera reads about 8-12 at 480p on that diff (Vesper roll I and assembly-v1 calibration: 8.8-12.6), so '4-6 = locked' is wrong. Use phase correlation on the moon+sky and the flower/rail boxes, shift in px, calibrated on known-locked takes (A5, B2 read 0,0): 3 px or less is locked. Compare with a known-locked take at the same resolution.",
+   "ledger": "W22, F21, Vesper roll H/I",
+   "tool": "camera_check",
+   "status": "active"
+  },
+  {
+   "id": "G-14",
+   "title": "Figure size is measured by a FACE/HEAD template (NCC), limit 1.12x; read the NCC",
+   "text": "Slide a face/head crop taken from a frame at the target scale over the target frame at template scales 0.6-1.9; the best NCC gives the scale. NCC >= 0.75 trusted, 0.55-0.75 rough, below a guess; a best scale at the search limit is no match. The crop must keep its pose, so keep several refs (front, profile, eyes open) and let the best NCC win. A WIDE box with background (registration, tracking) is unreliable while figures move (gave 1.01x/1.23x where faces gave 1.3x/1.6x on roll I2). The old hair-width blob said 1.12x vs ~1.3x true. Checked: roll I2 Olaris 5.0 s 1.31x (NCC 1.00 via measured ref) and Madeline 10.4 s 1.66x (NCC 0.81) agree with the manual 1.3 and 1.6-1.7; roll H splice Madeline 5.0->9.5 s 1.21x (NCC 0.77) vs Vesper's inter-iris 1.30x (it under-reads by ~0.09 when the head turns).",
+   "ledger": "F20, F34, F47, W43, O4, Vesper roll I",
+   "tool": "figure_scale, pin_fit",
+   "status": "active"
+  },
+  {
+   "id": "G-15",
+   "title": "Nothing may touch a frame edge: heads/crowns clipped at the top edge",
+   "text": "Keyframes cut from earlier takes carry their flaws (roll H: top-row hair 0.19-0.27 in H2 keyframes -> crown cropped 5.5-13.5 s). Check every pin and keyframe, and the output every 0.25 s; flag > 0.05.",
+   "ledger": "Vesper roll H checklist 12",
+   "tool": "edge_check",
+   "status": "active"
+  },
+  {
+   "id": "G-16",
+   "title": "480p and 16:9 on everything; no 1080 unless LEO converts the finished product",
+   "text": "Pass aspect_ratio explicitly (an image's own ratio drifts rolls to 3:2). Rolls, checks and previews stay 480p; the plain lanczos resize to 1920x1080 happens only on LEO's word.",
+   "ledger": "LEO",
+   "tool": "input_check",
+   "status": "active"
+  },
+  {
+   "id": "G-17",
+   "title": "Splice with a 3-frame crossfade on a shared pinned frame",
+   "text": "Two takes pinned to the same frame match there (diff ~3.6), so a 3-frame crossfade is invisible. A hard cut gave a one-frame snap. A scdet spike on the first frame of a select range is an artifact: confirm with consecutive-frame diffs.",
+   "ledger": "W4, W39, Vesper roll H",
+   "tool": "splice_xfade (prints seam diffs)",
+   "status": "active"
+  },
+  {
+   "id": "G-18",
+   "title": "Keep what works word for word; change only the failing lines",
+   "text": "Start from the last good prompt, diff against it, and check the diff touches only the lines tied to the failing items.",
+   "ledger": "LEO, ledger 1.2",
+   "tool": "prompt_diff",
+   "status": "active"
+  },
+  {
+   "id": "G-19",
+   "title": "Chunk long takes (~5 s), pin both ends, one figure scale from frame 0, joins on frames Vesper passed",
+   "text": "LEO approved 3 x 5 s chunks (2026-12-10 2:42 PM). Each chunk's start and end pin come from the best take, scale-matched to frame 0; join on frames inside Vesper-PASS ranges, with margin for the 3-frame crossfade; dialogue should not straddle a join; a failed range sets which chunk is rebuilt.",
+   "ledger": "LEO, W24, W25, W38, W39, F40, F20",
+   "tool": "chunk_plan, join_frame",
+   "status": "active"
+  },
+  {
+   "id": "G-20",
+   "title": "A prop must never touch a character: any contact is a deal breaker (zero duration allowance)",
+   "text": "Includes brushing a shoulder for a moment, and crossing the OTHER character's face. Pin a frame showing the prop clear of every body at its closest pass. Vesper's old 'brief brush under 0.5 s is not a fail' is retired. LEO's later rulings (2026-12-11) on what does and does not count as contact are scene-specific and are not published here. Contact still means the cloth RESTING on, DRAPING on, or CROSSING her face, shoulders, chest or neck, and crossing his face (LEO, 2026-12-10: a cloth landing on her shoulder is a deal breaker). She still can't be touched.",
+   "ledger": "F46, F8, F45, O11, LEO 2026-12-10 and 2026-12-11 (contact rulings; details omitted)",
+   "tool": "prompt_lint L-prop-path; prop_contact (flags candidates; a human/Vesper confirms)",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-21",
+   "title": "A prop needs a visible end state",
+   "text": "Props that exit the frame, hide against dark clothing or thin out in a fist read as 'vanished'. Give it a visible destination, in contrast to its surroundings. A keyframe that shows only a short end in the fist is itself read as 'gone': the model shrinks the prop into the hand (A-lx1, F55). Full-length hanging keyframes still lost it after the last keyframe (A-lx2 ~1.42 s): keep the full prop visible in every keyframe up to one that shows it half out of the frame edge, and end on a pin with the hand already out of frame.",
+   "ledger": "F9, F10, F42, F22, F55",
+   "tool": "prompt_lint L-offscreen; Vesper cloth crops (manual)",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-22",
+   "title": "Slow beats need a pin or a short section, not longer wording",
+   "text": "Eye-open written as 'a long unhurried second and a half' still took 0.3-0.5 s. Use a short pinned section or a half-open keyframe.",
+   "ledger": "F24, F36, W25, F26",
+   "tool": "prompt_lint L-slow-by-text",
+   "status": "active"
+  },
+  {
+   "id": "G-23",
+   "title": "Describe facial actions, not mood names; serene start; don't retime emotion beats in text",
+   "text": "Mood names barely change the face; a warm closed-eye start gives awe a base; retiming roll 9's beats lost the emotion.",
+   "ledger": "W1, W2, W3, F3, F6",
+   "tool": "motion_energy (numbers for 'robotic'); human",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-24",
+   "title": "Look-around / sweep text fails; give it a keyframe",
+   "text": "Five text-only sweeps gave half a sweep or none.",
+   "ledger": "F25, F31, F41, O5",
+   "tool": "prompt_lint L-sweep-text",
+   "status": "active"
+  },
+  {
+   "id": "G-25",
+   "title": "Costume details: warp the reference into the masked region of the pin; never a generative redraw",
+   "text": "Inner-plate-only perspective warp (polygon mask, colour match, 0.8 px feather) keeps shape, rim and fringe pixel-identical. A whole-shoulder generative edit reshaped the object and the model added forearm armor.",
+   "ledger": "W9, W23, W40, F19, F23",
+   "tool": "pin_plate_warp",
+   "status": "active"
+  },
+  {
+   "id": "G-26",
+   "title": "Skin-patch cleanup on pins: fill every pixel darker than skin between brow and lash, keep ink",
+   "text": "Fill with forehead skin median; protect ink lines (L < skin-85). Opening filters that kept medium-dark blobs left dashes.",
+   "ledger": "W29, F28",
+   "tool": "skin_patch_clean",
+   "status": "active"
+  },
+  {
+   "id": "G-27",
+   "title": "Pin edits: real-pixel composite of only the needed region",
+   "text": "Never use a generative full-frame edit as a pin; composite only the region (feathered box/polygon) onto the real frame.",
+   "ledger": "W5, W9, W41, F23",
+   "tool": "box_composite",
+   "status": "active"
+  },
+  {
+   "id": "G-28",
+   "title": "Review sampling that works",
+   "text": "Head crops every 0.125 s through any head turn; prop crops at 6-12 fps from the first lift; mouth crops 6 fps; eye crops with the reference crops first; recentre crops per time window (faces move up and grow); score from own frame grabs, not a video-description sub-agent.",
+   "ledger": "Vesper notes, roll I",
+   "tool": "quick_check; Vesper (manual)",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-29",
+   "title": "Carry fails over from reused frames; order is Vesper first, then keepers",
+   "text": "A splice inherits every earlier fail of the frames it reuses. Nobody picks keepers or calls a take best before Vesper's card exists.",
+   "ledger": "F21, LEO",
+   "tool": "chunk_plan reads Vesper keep/cut ranges; process rule in README",
+   "status": "active",
+   "automated": "partial"
+  },
+  {
+   "id": "G-30",
+   "title": "Pin gate: measure every candidate pin frame's figure size AND headroom before it is used",
+   "text": "Do not plan pins from a 'good' take without measuring them: the I2 take runs 1.0 (0 s), ~1.3 (5 s), ~1.55 (7 s), ~1.65 (10.4 s, crown on the edge), ~1.15-1.2 (15 s). A pin off target bakes growth in and shrink between chunks. pin_fit prints scale, headroom (px between the top edge and the head top; < 24 px = crown on/near the edge), and the rescale factor; OK / RESCALE / REJECT / UNVERIFIED. A frame off target needs join_frame.py (figure-only rescale over the background plate) or a different frame. UNVERIFIED (pose not covered by a trusted reference) must be measured by eye distance, then added as a scale_ref with its scale_vs_frame0.",
+   "ledger": "F47, W43, W44, F20, F34, G-15",
+   "tool": "pin_fit, join_frame, plate_build, input_check",
+   "status": "active"
+  },
+  {
+   "id": "G-31",
+   "title": "Background plate from many takes enables figure-only rescales (locked camera only)",
+   "text": "Per-pixel mode over many frames of takes with the same locked camera gives a clean background outside the figures' union plus a support mask. With it a figure matte (diff vs plate) can be rescaled to the target size and composited, with the start pin's lower bodies below a seam.",
+   "ledger": "W44, W30, F30",
+   "tool": "plate_build, join_frame",
+   "status": "active"
+  },
+  {
+   "id": "G-32",
+   "title": "Chunking is flexible per scene: build off what works, lock the split only once a combination passes",
+   "text": "LEO (2026-12-10 4:55 PM ET): 'be flexible in how you break up the chunks as this can differ from scene to scene. always build off of what is working and dump what is not... we need flow here and not regidity untill we have the perfect combo then we lock that in'. The chunk count, lengths and join times are NOT fixed (3 x 5 s was a starting point, G-19). Choose them per scene from the takes: keep chunks/joins that pass, re-split or merge where a chunk keeps failing, move joins to passed, measurable frames. Joins still sit on Vesper-passed frames, outside speech, at one shared figure scale. Once a combination passes Vesper and LEO picks it, record the split in the scene's roll manifest as LOCKED and reuse it until the scene is finished.",
+   "ledger": "LEO, G-19",
+   "tool": "chunk_plan (any --chunk length, uneven joins allowed); process rule in README",
+   "status": "active"
+  },
+  {
+   "id": "G-33",
+   "title": "Check the eyes around every join and keyframe frame",
+   "text": "A planned join at I2 8.153 s was mid-blink (8.167 eyes closed). Before choosing a join or keyframe frame, look at a +-0.125 s eye strip; move the join (G-32) off any blink or closed-eye frame.",
+   "ledger": "F49",
+   "tool": "manual (eye strip); chunk_plan proposes times only",
+   "status": "active"
+  },
+  {
+   "id": "G-34",
+   "title": "Shared-scale pins keep the size steady; an eyes-open keyframe keeps eyes open",
+   "text": "Chunks pinned at one shared figure scale (1.15x) stayed in 1.09-1.21x (I2 alone went 1.0 -> 1.6x). In the wonder beat, a keyframe with the eyes wide open stopped a 1 s closed-eye smile (B1 -> B2).",
+   "ledger": "W45, W46",
+   "tool": "join_frame --target-scale, figure_scale (limit = target + 0.12)",
+   "status": "active"
+  },
+  {
+   "id": "G-35",
+   "title": "A cloth lifted up from her eyes goes across his face (he stands right above her)",
+   "text": "Three chunk takes failed F46: with a raised-cloth keyframe the model dragged the cloth over his mouth/nose or back over her face; without one it lifted it straight over his face. An edited keyframe with the fist and short cloth out at FRAME LEFT at his shoulder height gives a clean 1.0-1.7 s. The first 0.5 s needs its own keyframe (cloth lifted forward, a gap to both faces) or a different staging (LEO's call).",
+   "ledger": "F48",
+   "tool": "manual; prop_contact candidates only",
+   "status": "active"
+  },
+  {
+   "id": "G-36",
+   "title": "Slow the lift: put the 'cloth held up' keyframe later (0.85 s, not 0.5 s)",
+   "text": "With the held-up keyframe at 0.5 s the cloth reached his mouth by 0.33 s and then crossed his face and her forehead (A4). At 0.85 s the lift stayed clear of both for 0-0.8 s (A5, A6).",
+   "ledger": "W47",
+   "tool": "manual (12 fps cloth sheet, scripts/cloth_sheet.py)",
+   "status": "active"
+  },
+  {
+   "id": "G-37",
+   "title": "A prop must not travel across a face: keyframes 0.35 s apart do not give it a path",
+   "text": "Moving the cloth from centred to the fist at FRAME LEFT crossed his face or neck in 6 of 6 chunk A takes, whether the fist ends high (A5) or low (A6). Do not retry with one more keyframe; use a denser keyframe path below chin height, a shorter chunk for the transfer, or reuse the accepted I2 span (see the run note).",
+   "ledger": "F50",
+   "tool": "prop_contact candidates + 12 fps look",
+   "status": "active"
+  },
+  {
+   "id": "G-38",
+   "title": "Check alignment of an edited keyframe against its source before using it",
+   "text": "A GenerateImage edit can move the other character (her head ~20 px lower, face diff 51). Compute the diff on the untouched character before using it; composite only the edited region if it is aligned, otherwise expect the model to follow the shifted pose.",
+   "ledger": "F51",
+   "tool": "manual diff; join_frame for rescales",
+   "status": "active"
+  },
+  {
+   "id": "G-39",
+   "title": "Keyframes land off their timestamp: measure the offset, and place keyframes on the 1/3 s grid",
+   "text": "GenerateVideo only takes keyframes on a 1/3 s grid, at least 1/3 s apart (a 400 error otherwise), so denser control needs shorter mini-chunks, not tighter spacing. The pose is not hit exactly at its timestamp: Vesper measured ~0.1-0.15 s EARLY in chunk A1-A6 (the model overshoots the gap pose; place the keyframe slightly later than the pose time you want), and NCC measured 0.04-0.125 s LATE in A-exit1. After every take, find the best-matching frame per keyframe by NCC and log the offset.",
+   "ledger": "F54",
+   "tool": "manual NCC per keyframe (cells in the 2026-12-10 run); candidate for a toolkit kf_timing tool",
+   "status": "active"
+  },
+  {
+   "id": "G-40",
+   "title": "A prop vanishing into a fist is a FAIL: keep a visible tail until it leaves the frame",
+   "text": "Vesper failed A2, A3, A5 and A6 for the cloth disappearing into his fist (~2.7-3.0 s), and A-exit2 did the same at 2.0-2.5 s. Pin or keyframe a visible cloth tail in the fist on every keyframe up to the exit, and make sure the end pin does not pull the empty hand back into frame.",
+   "ledger": "F53",
+   "tool": "quick_check prop sheet + Vesper",
+   "status": "active"
+  },
+  {
+   "id": "G-41",
+   "title": "Before choreographing a prop path, check that a gap-keeping 2-D path exists in the framing",
+   "text": "Measure the free space in the pins, e.g. his chin to her crown (~15 px here) against the prop's thickness (~15-20 px). If every route from pose A to pose B crosses a face, collar or hair, no keyframe density will fix it: escalate the method or choreography (occlusion behind a head, a cut, reframing) to the owner. Blindfold evidence: 12 of 12 chunk A takes (A1-A6, A-exit1-3, A-lx1-3). Also: lifting an object off a face always passes in front of the forehead in 2-D (4-6 frames at best), so a strict no-overlap rule makes that beat impossible without occlusion, a cut or an owner ruling.",
+   "ledger": "F52, F57, O13",
+   "tool": "manual measurement on pins",
+   "status": "active"
+  },
+  {
+   "id": "G-42",
+   "title": "One 1/3 s keyframe step is not a path: a compressed prop move takes the straight line",
+   "text": "Dropping the intermediate pose and asking for the whole move in one 1/3 s step (A-lx3: eyes -> fist out at FRAME LEFT) swept the cloth straight across the holder's mouth and nose (0.125-0.25 s) and spawned a duplicate prop. Shorter time does not create a path that the framing lacks (G-41).",
+   "ledger": "F56",
+   "tool": "manual 24 fps zoom sheet",
+   "status": "active"
+  },
+  {
+   "id": "G-43",
+   "title": "A fast first keyframe shortens an unavoidable overlap",
+   "text": "Putting the 'lifted' pose at the first legal keyframe (1/3 s) cut the cloth's pass in front of her forehead from ~0.6 s (A-lift1, no keyframe) to ~0.13-0.17 s (A-lx1, A-lx2) without hitting his face. Use it for a beat that must be quick; it does not fix a too-narrow resting slot.",
+   "ledger": "W49",
+   "tool": "manual 24 fps zoom sheet",
+   "status": "active"
+  },
+  {
+   "id": "G-44",
+   "title": "(Tool lesson, NOT the default path) Assemble from existing takes: measure seams, centre the crossfade",
+   "text": "Only when Tessera uses assemble_from_edl for a single-take trim or a measured seam: pick every cross-take seam with tools/find_join.py (lowest full/face diff) and centre the crossfade on the best pair (<=5.5 clean with 3 frames, 5.5-8 needs 6+, 10-15 = a ghosting dissolve, scored FAIL by Vesper, >15 pose pop). Takes that share a start pin and scale often meet at <=5 a few frames after it. The multi-take splice is NOT the default way to combine parts (G-52, F59: LEO rejected the v1 splice). Vesper's measured numbers: a normal 3-frame crossfade at a shared pin reads about 4.3-4.5 full frame / 6.1-6.7 face box; joins up to 5.04 / 7.18 passed (chunks summary, assembly v1 card).",
+   "ledger": "W50",
+   "tool": "tools/find_join.py, tools/assemble_from_edl.py",
+   "status": "active"
+  },
+  {
+   "id": "G-45",
+   "title": "Different pin families do not cross-join; same-pin takes diverge fast",
+   "text": "Takes started from different pins (e.g. a figure ~20 px lower) read 13-24 at every pair; takes from the same pin diverge within ~0.5 s once props or clothing move (17-21). Plan chunk end pins so the next take can be entered at a matching pose. A cross-pose dissolve is NOT watchable: Vesper scored assembly v1's 2.625-2.875 s dissolve FAIL (19.35 / 23.91, ghost of his cape edge and forearm, empty fist reappearing at his hip) and LEO has not ruled any dissolve acceptable. Join only at shared pins.",
+   "ledger": "F58",
+   "tool": "tools/find_join.py",
+   "status": "active"
+  },
+  {
+   "id": "G-47",
+   "title": "Soften a 2-3 frame snap with a short frame-blended retime",
+   "text": "assemble_from_edl retime {from,to,factor}: slowing only the snap frames 2x with blending makes an eye snap read gradual (+0.25 s); lids show a soft double edge. Only for short spans with little other motion.",
+   "ledger": "W52",
+   "tool": "tools/assemble_from_edl.py",
+   "status": "active"
+  },
+  {
+   "id": "G-49",
+   "title": "One continuous base take + local patches; don't splice many takes",
+   "text": "Splicing several takes into one shot reads as mismatched to the creator, even with measured seams (assembly v1, LEO: \"the video is all mismatched and not blending together\"). Pick the single best continuous take, keep its timeline and audio, and fix defects with small aligned masked patches from that take's own frames (tools/patch_region.py). Never pull material from rescaled pins or chunk takes, which can carry baked-in background fills. Since 2026-12-11 the default for combining the best parts is Tessera's still-based rebuild (G-52); one base take plus patches is a fallback she may use, gated.",
+   "ledger": "F59",
+   "tool": "patch_region.py",
+   "status": "active"
+  },
+  {
+   "id": "G-50",
+   "title": "(Tool lesson, NOT the default path) Paint out only transient contact; check how long the contact lasts first",
+   "text": "Before promising a code fix for a prop touching a character, make a 1 fps sheet of the contact region to the END of the take. If the prop leaves on its own within ~1 s, patch_region.py (ECC affine from a clean frame of the same take, near-black blob mask, subject polygon that excludes the face, feather 1-2 px, short ramp-out) removes it with no added flicker. If it settles and stays (I2: cloth on her shoulder 3-15 s under his hand), local patching ghosts once the figure scales or moves (ECC < ~0.6), swaps facial states if the mask reaches the face, and the prop pops back when the patch ends: report it as unfixable in code. For near-black props threshold on V (< ~32) only; their hue/saturation is noise at 480p.",
+   "ledger": "F60, W53",
+   "tool": "patch_region.py",
+   "status": "active"
+  },
+  {
+   "id": "G-51",
+   "title": "Every combine, assemble, patch or rebuild goes through Tessera, enforced by pipeline_gate (the actor is self-declared; Vesper audits)",
+   "text": "Selene never combines, assembles, patches or rebuilds cold open footage and never makes final pins (the 'never final pins' part is Selene's extension of LEO order that usable pieces go to Tessera). tools/pipeline_gate.py (stages roll | select | rebuild | deliver, state in scenes/<scene>/pipeline-state.json) refuses out-of-order work with exit 3; assemble_from_edl, patch_region, pin_plate_warp, box_composite, skin_patch_clean, seam_blend, join_frame, plate_build and splice_xfade call the same gate and refuse unless the actor is Tessera (Tsuzuri for splice_xfade at deliver). HONEST LIMIT: the gate is enforced by code, but --actor (or a claim in the state file) is self-declared, so it stops mistakes and leaves a log; it cannot stop a bot that types --actor tessera. The real control is Vesper's audit: every rebuild score starts with pipeline_gate.py audit --scene S. Every executor brief starts with the stage line and the gate command (briefs/EXECUTOR-BRIEF-TEMPLATE.md).",
+   "ledger": "F61, W54",
+   "tool": "tools/pipeline_gate.py, vtk/gate.py, tests/selftest_pipeline_gate.py",
+   "status": "active"
+  },
+  {
+   "id": "G-52",
+   "title": "Tessera's still-based rebuild is the default way to combine the best parts (LEO's directive; UNPROVEN until a rebuild passes)",
+   "text": "Combine the best parts by extracting key stills (start, mid, end per beat) from Vesper's usable pieces and recreating the full video image-to-video from those stills (first and last frame per segment, shared pins at the joins, one seam per join). The multi-take code splice (assemble_from_edl) and long-range code patching (patch_region) are NOT the default path; they remain gated tools for Tessera (single-take trims, transient contact). STATUS: LEO's directive, unproven. F59/F60 show that splicing and patching failed, not that a still rebuild works; and LEO's 'mismatched' came with a background patch, a ghosting dissolve and a teeth box, while 3-frame crossfades at shared pins measured clean (4.3-4.5 / 6.1-6.7). A rebuild must still pass the cloth geometry that 12 of 12 A takes failed (O13). It counts as the proven default only after Vesper scores all five checks PASS on a rebuild.",
+   "ledger": "F59, F60, W54",
+   "tool": "tools/usable_pieces.py, pipeline_gate",
+   "status": "active"
+  },
+  {
+   "id": "G-53",
+   "title": "The order is roll (Selene), select (Vesper), rebuild (Tessera), then pick, lore gate, export; work moves only by manifest",
+   "text": "Vesper's usable-pieces manifest (schema usable-pieces/1: file, in, out, what it is good for, her card, the readings assumed) must exist and validate before anything is used; Tessera's key-stills manifest (key-stills/1) records every still, the piece it came from and its fixes. Hybrid word + code prompts. A Vesper FAIL loops back with one variable changed. tools/usable_pieces.py validates the manifests and extracts the segments and candidate stills. 'Awesome' means the range passes the five checks (background, characters, braid, blindfold, wonder/gaze for the beats the piece contains) under the readings named in the manifest; the validator checks the manifest's form, not Vesper's PASS ranges. Register every roll before select: pipeline_gate.py roll --scene S --actor selene --add-roll FILE (state roll.rolls must not be empty).",
+   "ledger": "W54",
+   "tool": "tools/usable_pieces.py, pipeline_gate",
+   "status": "active"
+  },
+  {
+   "id": "G-54",
+   "title": "One source of truth: new lessons go to the ledger and lessons.json, PLAYBOOK.md is regenerated by script",
+   "text": "scripts/video-toolkit/PLAYBOOK.md is the only process document. New lessons go to the LEARNINGS ledger AND rules/lessons.json, scene facts to scenes/<scene>/state.json, then tools/build_playbook.py regenerates PLAYBOOK.md and rules/RULES.md. No process note is written anywhere else; older notes carry the header 'Superseded by scripts/video-toolkit/PLAYBOOK.md; history only' (playbook/superseded.json; build_playbook.py --audit fails when one is missing or a loose note appears). AUDIT SCOPE (what --audit checks): loose .md notes in scripts/video-toolkit/, every file in playbook/superseded.json, and the watch_globs in that file (cold-open-segments, cold-open-workflow, the cold open and Tessera/QC howto pages): a note there that is not stamped fails. Evidence sources stay live and are NOT process notes: the ledger (incl. Vesper's section 7), reviewer-reports/ cards and reviewer-reports/LEARNINGS-reviewer-notes-vesper.md. OWNER: Vesper does not edit toolkit files, so Selene copies Vesper's 'what failed / checks to keep' lessons into lessons.json after each card (then build_playbook.py).",
+   "ledger": "W54",
+   "tool": "tools/build_playbook.py",
+   "status": "active"
+  },
+  {
+   "id": "G-55",
+   "title": "(PROVISIONAL until Vesper's I4-I6 cards) Prop exits: send the gripping fist out through a frame edge; keep the prop visible until it leaves",
+   "text": "Scope: prose-only prompts and edge exits; rests on I4, I5, I6, which Vesper has not scored yet. A fist that lowers beside a character while gripping a prop made the prop vanish into the fist (F9, F62: I4, I5). Write the carry as the fist going down and out through a named frame edge with the prop trailing the whole way (W56: I6 exits the bottom edge at 3.9-4.2 s with no vanish). What fails is the prop disappearing before it leaves the frame. Never put the gripping hand on the other character (I2: the left hand on her shoulder put the cloth on her).",
+   "ledger": "F9, F62, W56, W55",
+   "tool": "prompt_lint L-fist-at-side",
+   "status": "active"
+  },
+  {
+   "id": "G-56",
+   "title": "(PROVISIONAL until Vesper's I4-I6 cards) In prose-only prompts an upward lift crosses the face of whoever stands behind; use a still, not prose",
+   "text": "Scope: prose-only lifts; 6/6 such takes crossed his face ('straight up', 'up and over the top of her head'). Not universal: A5 0-0.75 s is a Vesper-PASS two-handed lift with no face cross and W49 shows a fast first keyframe shortens the pass. When the back character's face sits right above the front character's head, change method: a mid keyframe or still of the prop lifted forward and up below his chin (Tessera builds it), or a still-based rebuild of that beat. Revisit after Vesper's I4-I6 cards.",
+   "ledger": "F63",
+   "tool": "prompt_lint L-lift-over-head",
+   "status": "active"
+  },
+  {
+   "id": "G-58",
+   "title": "Prompt and reference lessons from WORKS rows: keep Olaris solid, use full sheets, level-gaze anchor",
+   "text": "Name Olaris in every beat with 'solid and fully drawn throughout' and give him his own gaze action (W18, W19). Use full character sheets as identity references, never a tight bust crop, which made Olaris translucent (W17, F11, F12). Gaze: a level-gaze anchor with a forward-facing pin fixes the look-up, and naming the moon as a gaze target pulls her eyes up (W27, F32). A blink inside the 3/4 turn draws a grey shadow above the lid (F33).",
+   "ledger": "W17, W18, W19, F11, F12, W27, F32, F33",
+   "tool": "prompt_lint (partly); ledger section 3 read",
+   "status": "active"
+  },
+  {
+   "id": "G-59",
+   "title": "Tension words stretch the cloth; camera lock is a motion claim, not a last-frame claim; costume wording is whole-object",
+   "text": "Tension or pull words make the cloth stretch like spandex (F7; nonnegotiable 2 states the outcome, this is the cause). Write the camera lock as a statement about motion for the whole clip, not as a last-frame framing claim (W11). Describe costume as whole objects (W12, W31).",
+   "ledger": "F7, W11, W12, W31",
+   "tool": "prompt_lint (partly)",
+   "status": "active"
+  },
+  {
+   "id": "G-60",
+   "title": "Audio in a still-based rebuild: the base take's dialogue track, laid by Tessera, checked by Vesper",
+   "text": "The scene's spoken line exists only as a take's own audio (C1: about 7.92-9.45 and 9.74-11.36 s), and the voice drops when her face turns from the lens. In the rebuild the dialogue and the lift / eye-open sounds come from the base source take's audio track (I2's line unless Vesper's manifest names another), laid by Tessera at the join; Vesper checks sync and level in her rebuild score. Tsuzuri handles final export only.",
+   "ledger": "W57",
+   "tool": "Vesper audio check",
+   "status": "active"
+  }
+ ],
+ "retired": [
+  {
+   "id": "R-01",
+   "title": "Camera test = raw moon/sky diff vs frame 0 (check_take.py)",
+   "text": "Invalid when the sky swirl animates; reported 9-16 for a locked camera (Vesper roll H). Replaced by camera_check (best-shift alignment + landmark size).",
+   "ledger": "W22 caveat, Vesper roll H",
+   "tool": "camera_check",
+   "status": "retired"
+  },
+  {
+   "id": "R-02",
+   "title": "Figure scale = width of pale hair blob (scale_check.py)",
+   "text": "Reported 1.12x where the truth was ~1.3x: colour-mask noise and a base averaged over 0.1 s and 1 s while figures already grow by 1 s. Replaced by figure_scale.",
+   "ledger": "F20, Vesper roll I",
+   "tool": "figure_scale",
+   "status": "retired"
+  },
+  {
+   "id": "R-03",
+   "title": "armor-inner-warp.py v1 (reference quad included rim and background)",
+   "text": "Superseded by v2 whose source quad is only the silver plate inside the gold trim.",
+   "ledger": "W23, W40",
+   "tool": "pin_plate_warp",
+   "status": "retired"
+  },
+  {
+   "id": "R-04",
+   "title": "brow-clean.py (only medium-dark blobs, opening filter)",
+   "text": "Left dash marks LEO still saw in roll F.",
+   "ledger": "F28",
+   "tool": "skin_patch_clean",
+   "status": "retired"
+  },
+  {
+   "id": "R-05",
+   "title": "Iris shift inside the eye opening to fake a gaze change",
+   "text": "Tore iris highlights and sclera.",
+   "ledger": "F29",
+   "tool": "-",
+   "status": "retired"
+  },
+  {
+   "id": "R-06",
+   "title": "Generative whole-shoulder armor edit + box composite",
+   "text": "Reshaped the object, dropped the fringe.",
+   "ledger": "F23",
+   "tool": "pin_plate_warp",
+   "status": "retired"
+  },
+  {
+   "id": "R-07",
+   "title": "Diff matte alone over same-coloured clothing",
+   "text": "Start dress showed through the end pin chest; needs a forced torso core.",
+   "ledger": "F30",
+   "tool": "join_frame (uses an ROI paste, not a bare diff matte)",
+   "status": "retired"
+  },
+  {
+   "id": "R-08",
+   "title": "'A brief brush (<0.5 s) is not a fail on its own'",
+   "text": "Vesper's roll I rule. LEO: any touch is a deal breaker.",
+   "ledger": "F46",
+   "tool": "prop_contact",
+   "status": "retired"
+  },
+  {
+   "id": "R-09",
+   "title": "Hypothesis: fewer pins (start only) gives freer, more natural motion",
+   "text": "Roll H1: push-in to close-up and near-kiss.",
+   "ledger": "F39",
+   "tool": "input_check (end pin required)",
+   "status": "retired"
+  },
+  {
+   "id": "R-10",
+   "title": "build_prompt.py with the canon read from roll-D-prompt.txt and asserted against G1",
+   "text": "Scene facts hard-coded in the script. Canon now lives in scenes/<scene>/canon.txt with a recorded sha256.",
+   "ledger": "-",
+   "tool": "build_prompt",
+   "status": "retired"
+  },
+  {
+   "id": "R-11",
+   "title": "Fixed-box crops for face/mouth sheets",
+   "text": "Faces move up and grow over 0-6 s, so fixed crops missed the mouth (Vesper's own miss).",
+   "ledger": "Vesper roll I",
+   "tool": "quick_check --follow",
+   "status": "retired"
+  },
+  {
+   "id": "R-12",
+   "title": "cv2/SIFT recompose scripts",
+   "text": "cv2 is not installed on this box; Tessera's numpy re-compose (W30) replaced it.",
+   "ledger": "W30",
+   "tool": "join_frame",
+   "status": "retired"
+  },
+  {
+   "id": "R-13",
+   "title": "figure_scale 'track' and 'wide box registration' modes (toolkit v1, written 2026-12-10)",
+   "text": "Chained gradient-NCC tracking and a wide-box registration read 1.01x and 1.23x on roll I2 where face crops measure 1.3x and 1.6x (the ROI includes background and drifts as figures move). Replaced by face-template NCC.",
+   "ledger": "F47, W43",
+   "tool": "figure_scale (face template)",
+   "status": "retired"
+  },
+  {
+   "id": "R-14",
+   "title": "Director Bot 'frames before motion' read as: Selene builds the pins herself",
+   "text": "The step as copied into Selene's profile ('our pin-frame approach is this step: fix the actual picture') made her build start/end/final pins herself and skip Tessera (root cause 1, PLAYBOOK section 2). Replaced: Selene only CHECKS a pin against canon and the ledger before a paid roll; key stills and final pins are Tessera's (G-51, G-53).",
+   "ledger": "F61",
+   "tool": "G-51, pipeline_gate",
+   "status": "retired"
+  },
+  {
+   "id": "R-15",
+   "title": "Multi-take code splice (assemble_from_edl) as the default way to combine takes",
+   "text": "Selene assembled existing takes by code from 2026-12-11 and LEO rejected assembly v1: 'no the video is all mismatched and not blending together' (F59). Vesper's card found why: takes started from different start frames do not cross-join (pin families, F58), plus a baked-in background patch, a ghosting dissolve and a teeth box. Crossfades at a shared pin measured clean (4.3-4.5 / 6.1-6.7), so the splice per se is not what fails: combining across different start frames is. Long-range patching also fails (F60). Replaced as default: Tessera's still-based rebuild (G-52, unproven); the 3-frame crossfade at a shared pin stays the join method inside it (G-17); both tools stay, gated, for Tessera.",
+   "ledger": "F59, F60, F61",
+   "tool": "G-52, pipeline_gate",
+   "status": "retired"
+  },
+  {
+   "id": "R-16",
+   "title": "Code-only assembly ('completely replace the word prompts with code script') and 'blend first, list flaws' (old G-48)",
+   "text": "LEO (2026-12-11) asked for code instead of word prompts; later the same day (2026-12-11): 'lets go back to hybrid word and code script.' Old G-48 ('Samples exist: blend first, list flaws, no question loop') delivered a code blend as the first step. Replaced: hybrid word + code prompts, and the roll > select > rebuild sequence (G-53). What survives from G-48: no question loops; technical calls are Selene's; the executor brings finished work, not questions.",
+   "ledger": "F61, W54",
+   "tool": "G-53",
+   "status": "retired"
+  },
+  {
+   "id": "R-17",
+   "title": "Old hair wording in canon.txt (flowers on the right side, braid hanging behind her right shoulder, left side loose)",
+   "text": "Superseded by the 2026-12-04 corrected v2 wording (Legends/decisions/2026-12-04-LTO-L2-canon-v2-hair-per-start-image.md, basis LEO A4: positioning follows the start image): platinum-blonde hair, flowers on both sides, one braid forward over her LEFT shoulder (FRAME RIGHT), right side loose. canon.txt still carried the old wording until 2026-12-11 (Vesper's second check); corrected then. Any prompt that carries the old wording (the chunk prompts carry both) is wrong.",
+   "ledger": "F65",
+   "tool": "canon.txt, set_canon_hash",
+   "status": "retired"
+  },
+  {
+   "id": "R-18",
+   "title": "G-46: teeth recolour in code (assemble_from_edl fx teeth_suppress)",
+   "text": "FAILED on Vesper's card (assembly v1): specks at both mouth corners at 8.625-9.292 and 10.0-10.083 s, white upper-teeth bands at 9.333, 9.5, 9.708-9.75, 10.167-10.25 and 10.458 s, and a blocky dark rectangle on her lower lip at 9.583-9.75 and 9.958 s from the fixed box. The earlier 'removes most teeth' reading (W51, partial) was wrong. The fix needs a closed-lip take (O1), not a code recolour.",
+   "ledger": "W51 (corrected to FAIL), F66",
+   "tool": "closed-lip take (O1)",
+   "status": "retired"
+  }
+ ],
+ "tool_status": [
+  {
+   "tool": "prompt_lint, build_prompt, input_check, pin_fit, figure_scale, edge_check, camera_check, prop_contact, motion_energy, quick_check, run_checks, chunk_plan, find_join, prompt_diff",
+   "status": "DEFAULT (checks and measuring, never gated)",
+   "who": "anyone",
+   "note": "Selene's step 1 checks; Vesper's crops; Tessera's pin checks."
+  },
+  {
+   "tool": "usable_pieces.py",
+   "status": "DEFAULT handoff",
+   "who": "Vesper validates her manifest; Tessera extracts and validates her key stills",
+   "note": "Step 2 to 3 handoff."
+  },
+  {
+   "tool": "pipeline_gate.py",
+   "status": "DEFAULT, mandatory",
+   "who": "every role, each stage",
+   "note": "Start of every stage and every executor brief."
+  },
+  {
+   "tool": "build_playbook.py",
+   "status": "DEFAULT, mandatory after every lesson",
+   "who": "Selene",
+   "note": "Regenerates PLAYBOOK.md and RULES.md; --audit finds scattered notes."
+  },
+  {
+   "tool": "join_frame, pin_plate_warp, skin_patch_clean, box_composite, seam_blend, plate_build",
+   "status": "DEFAULT for pins, GATED",
+   "who": "Tessera only",
+   "note": "Final pins are Tessera's; Selene only checks pins."
+  },
+  {
+   "tool": "splice_xfade",
+   "status": "GATED",
+   "who": "Tessera (rebuild joins) or Tsuzuri (deliver)",
+   "note": "3-frame crossfade splice; export is Tsuzuri's."
+  },
+  {
+   "tool": "assemble_from_edl",
+   "status": "NOT the default path, GATED",
+   "who": "Tessera only",
+   "note": "Multi-take splice rejected by LEO (F59); single-take trims and retimes only."
+  },
+  {
+   "tool": "patch_region",
+   "status": "NOT the default path, GATED",
+   "who": "Tessera only",
+   "note": "Long-range patching fails (F60/G-50); transient contact in one take only."
+  }
+ ]
+}

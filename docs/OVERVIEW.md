@@ -12,7 +12,7 @@ The agents are **actively running the beta**: the shared working folder has been
 
 | Evidence | Count (internal folder, 2026-12-10) | Where to look in this repo |
 |---|---|---|
-| Agents configured | 32 (22 active, 10 dormant by design) | [agents/](../agents/), [configs/agents.yaml](../configs/agents.yaml) |
+| Agents configured | 32 working agents (24 active, 8 dormant by design) plus 2 reusable lore templates: 34 roster entries | [agents/](../agents/), [configs/agents.yaml](../configs/agents.yaml) |
 | Video generation outputs logged | 29 (12 on Dec 4, 17 on Dec 7: whole takes plus section redos) | [runs/](../runs/), [workflows/LEARNINGS-ledger-cold-open.md](../workflows/LEARNINGS-ledger-cold-open.md) |
 | QC scorecards (frame-grab based) | 20 scorecards, 297 evidence sheets (images, not published) | [runs/2026-12-04-full-takes/](../runs/2026-12-04-full-takes/), [runs/2026-12-07-section-redos/](../runs/2026-12-07-section-redos/) |
 | Governance records | 19 decision records, 14 archived requests, 15 completion records | [workflows/decision-records-sample/](../workflows/decision-records-sample/), [workflows/governance-IGS.md](../workflows/governance-IGS.md) |
@@ -33,8 +33,10 @@ flowchart TD
   LEO["LEO: human producer (final authority)"]
   LOO["LOO: Orin, coordinator"]
   QUILL["Quill: completion secretary"]
+  TAD["Tadashi: LOO review agent"]
   LEO --> LOO
   LOO --> QUILL
+  LOO --> TAD
   LOO --> LTO["LTO: Lunaris, technical chain"]
   LOO --> LMO["LMO: Lyra, marketing chain"]
 
@@ -57,7 +59,9 @@ flowchart TD
     HOS["Hoshi: X research"]
     SOR["Sora: YouTube + rollout research"]
     MAM["Mamori: rights and clearance"]
-    ELO["Elowen: lore keeper"]
+    ELO["Elowen: lore protection agent"]
+    TAS["Tashika: lore verifier"]
+    AKA["Akashi: marketing playbook verifier"]
     KOM["Koma: stills and clips"]
     WRE["Wren: fan agent (dormant)"]
     KAZ["Kaze: X social (dormant)"]
@@ -75,12 +79,15 @@ flowchart TD
   TSU -.QC.-> CAD
   KAD -.QC.-> CAD
   LMO --> LUM
-  LMO --> HOS & SOR & MAM & ELO & KOM & WRE & KAZ & HIK & TSM & ECH & NAG
+  LMO --> HOS & SOR & MAM & ELO & TAS & AKA & KOM & WRE & KAZ & HIK & TSM & ECH & NAG
   WRE -.QC.-> SER
   KAZ -.QC.-> SER
   HIK -.QC.-> SER
   MAM -.QC.-> LUM
   ELO -.QC.-> LUM
+  ELO -.verified by.-> TAS
+  TAS -.QC.-> LUM
+  AKA -.QC.-> LUM
 ```
 
 ```mermaid

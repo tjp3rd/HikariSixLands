@@ -10,7 +10,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [Get a decision recorded and filed](pages/get-a-decision-recorded.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | record LEO's answer; write a decision file; where do decisions go; how do I log a decision; file a completed item; completion record ... |
 | [Get approval from LEO (IGS levels, Legends files)](pages/get-approval-from-leo.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | directions for posting; how to post to X; can I publish this; who approves this; send an email or message; upload something ... |
-| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.2 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
+| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.3 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
 | [What IGS Level 1 and Level 2 mean](pages/igs-levels-explained.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | what is IGS; importance grading system; level 1 or level 2; who can approve this; does LEO need to approve; what can a Legend say yes to ... |
 
 ## art-direction
@@ -23,7 +23,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Check something against canon and lore](pages/lore-and-canon-check.md) | active | 1.1 | 2026-12-10 | lore keeper (Elowen), QC Lumen | is this consistent with canon; who is Madeline; what does canon say; lore archive; continuity check; spoiler or public ... |
+| [Check something against canon and lore](pages/lore-and-canon-check.md) | active | 1.2 | 2026-12-10 | lore protection agent (Elowen), QC Lumen | is this consistent with canon; who is Madeline; what does canon say; lore archive; continuity check; spoiler or public ... |
 | [Write or edit a cold open prompt](pages/write-the-cold-open-prompt.md) | active | 1.0 | 2026-12-10 | cold open generator (Selene) with prompt scout (Kestrel) | how do I write a video prompt; prompt structure for generation; canon block; canon v2 prompt; paste the canon verbatim; no negative prompt ... |
 
 ## cold-open
@@ -32,7 +32,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [Build key-frame pins for the next generation](pages/key-frame-pins.md) | active | 1.0 | 2026-12-10 | key frame reconstructor (Tessera), QC Vesper | what is a pin frame; start middle end frames; fix the picture not the words; pinned frames; Tessera method; build an end pin ... |
 | [Cold open generate, review, retry loop](pages/cold-open-generate-review-loop.md) | active | 1.0 | 2026-12-10 | technical officer (LTO), generator (Selene), reviewer (Vesper) | how do we make a cold open roll; generate and review a take; QC scorecard format; retry rules for video generation; reroll or edit the prompt; blindfold scene workflow ... |
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.2 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.3 | 2026-12-11 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
 | [Retry ladder for the 15-second take](pages/cold-open-retry-ladder.md) | active | 1.0 | 2026-12-10 | cold open generator (Selene) and reviewer (Vesper) | what to change after a failed roll; which retry next; reroll or change the prompt; retry rung; fix background drift; fix hair drift ... |
 | [Review a generated video (reviewer routine)](pages/qc-video-reviewer-routine.md) | active | 1.0 | 2026-12-10 | cold open reviewer (Vesper) | how to score a clip; QC checklist for video; what does Vesper check; review a roll; frame grabs and pixel diff; check the camera is locked ... |
 | [Write or edit a cold open prompt](pages/write-the-cold-open-prompt.md) | active | 1.0 | 2026-12-10 | cold open generator (Selene) with prompt scout (Kestrel) | how do I write a video prompt; prompt structure for generation; canon block; canon v2 prompt; paste the canon verbatim; no negative prompt ... |
@@ -55,7 +55,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
+| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
 
 ## discord
 
@@ -115,7 +115,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [How the GitHub repo and pull requests work](pages/github-repo-and-pull-request-flow.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | how do we update the repo; open a pull request; who merges; can the bot push to main; HikariSixLands repo workflow; repo rules ... |
 | [Nightly GitHub repo sync](pages/nightly-github-repo-sync.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | how does the nightly sync work; github update every night; nightly pull request; sign off github update; repo sync routine; what happens at 3 AM ... |
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.2 | 2026-12-11 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
 | [Scrub content before it goes to GitHub](pages/publish-to-github-scrub-checklist.md) | active | 1.5 | 2026-12-10 | coordinator (Orin) | what can we publish; remove private content from the repo; scrub the package; check for secrets before a pull request; repo privacy checklist; sanitize files for GitHub ... |
 
 ## governance
@@ -130,7 +130,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | [Monthly process review and IGS audit](pages/monthly-process-review-and-igs-audit.md) | draft | 1.0 | 2026-12-10 | review agents (Kanshi, Lumen) | what do the review agents do; monthly review; audit IGS grades; who checks the process; review tree; process review schedule ... |
 | [Standing rules every bot follows](pages/standing-rules-every-bot-follows.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | rules for all bots; what are the shared rules; sleep rule; naming rule; version description rule; never post send spend ... |
 | [What IGS Level 1 and Level 2 mean](pages/igs-levels-explained.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | what is IGS; importance grading system; level 1 or level 2; who can approve this; does LEO need to approve; what can a Legend say yes to ... |
-| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
+| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
 
 ## howto-library
 
@@ -152,7 +152,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Lore intake: take in LEO's episodes and organize the library](pages/lore-intake-and-organizing.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen) | lore intake; organize the lore; where do the episodes go; give Elowen the episodes; how does Elowen learn the story; lore folders ... |
+| [Lore intake: take in LEO's episodes and organize the library](pages/lore-intake-and-organizing.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen) | lore intake; organize the lore; where do the episodes go; give Elowen the episodes; how does Elowen learn the story; lore folders ... |
 
 ## key-frames
 
@@ -182,9 +182,9 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Check something against canon and lore](pages/lore-and-canon-check.md) | active | 1.1 | 2026-12-10 | lore keeper (Elowen), QC Lumen | is this consistent with canon; who is Madeline; what does canon say; lore archive; continuity check; spoiler or public ... |
-| [Lore intake: take in LEO's episodes and organize the library](pages/lore-intake-and-organizing.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen) | lore intake; organize the lore; where do the episodes go; give Elowen the episodes; how does Elowen learn the story; lore folders ... |
-| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
+| [Check something against canon and lore](pages/lore-and-canon-check.md) | active | 1.2 | 2026-12-10 | lore protection agent (Elowen), QC Lumen | is this consistent with canon; who is Madeline; what does canon say; lore archive; continuity check; spoiler or public ... |
+| [Lore intake: take in LEO's episodes and organize the library](pages/lore-intake-and-organizing.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen) | lore intake; organize the lore; where do the episodes go; give Elowen the episodes; how does Elowen learn the story; lore folders ... |
+| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
 
 ## meta
 
@@ -209,8 +209,8 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.2 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
-| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.3 | 2026-12-11 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
 
 ## platforms
 
@@ -230,7 +230,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
 | [Get approval from LEO (IGS levels, Legends files)](pages/get-approval-from-leo.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | directions for posting; how to post to X; can I publish this; who approves this; send an email or message; upload something ... |
-| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.2 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
+| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.3 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
 
 ## preferences
 
@@ -300,7 +300,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
+| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
 
 ## rights
 
@@ -332,7 +332,7 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.2 | 2026-12-11 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
 
 ## social
 
@@ -341,10 +341,10 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 | [Ask for X or YouTube research](pages/research-requests-x-and-youtube.md) | active | 1.0 | 2026-12-10 | X researcher (Hoshi), YouTube and rollout researcher (Sora) | how do we research creators; what did Hoshi find; what did Sora find; rollout research; hashtag research; best time to post research ... |
 | [Discord community rules and launch gates](pages/discord-community-rules.md) | draft | 1.0 | 2026-12-10 | Discord social (Tsumugi), marketing officer (Lyra) | who runs Discord; Discord server setup; can bots post in Discord; Tsumugi; Discord channels; Fan Art Friday ... |
 | [Draft fan replies and recruit fans](pages/fan-replies-and-recruiting.md) | draft | 1.0 | 2026-12-10 | fan agent (Wren), QC Seren | how do we reply to fans; reply library; Wren; thank you replies; recruit fans; fan agent rules ... |
-| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.0 | 2026-12-10 | lore keeper (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
+| [Lore review of fan and creative content (the lore gate)](pages/lore-review-of-fan-content.md) | active | 1.1 | 2026-12-10 | lore protection agent (Elowen), lore verifier (Tashika) | lore review; lore gate; check content for lore before it goes out; fan content lore check; lore verifier; who checks lore before posting ... |
 | [Make stills, thumbnails, GIFs and short clips](pages/stills-clips-and-gifs.md) | active | 1.0 | 2026-12-10 | stills and clips desk (Koma) | how does Koma work; make a thumbnail; cut a short clip; make a GIF; still from a video; timecode naming for exports ... |
 | [Mentions digest and X brief (dormant)](pages/mentions-digest-and-x-brief.md) | active | 1.0 | 2026-12-10 | mentions digest (Echo), X brief (Nagi) | what are Echo and Nagi; track mentions of 30Tics; daily digest; X watch list; seen log; brief of what is new on X ... |
-| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.2 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
+| [Social posting flow: draft to published](pages/social-posting-flow.md) | active | 1.3 | 2026-12-10 | marketing officer (Lyra) | how do posts get approved; post to X or YouTube; draft review approve post; who presses send; review queue; approved folder ... |
 | [Voice and safety rules for public replies and posts](pages/social-voice-and-safety-rules.md) | draft | 1.1 | 2026-12-10 | marketing officer (Lyra) | how should the bots sound; brand voice; what tone do we use; can we use hashtags; emoji rule; what must be escalated ... |
 | [YouTube packaging: titles, covers and uploads](pages/youtube-packaging-and-uploads.md) | active | 1.0 | 2026-12-10 | YouTube social (Hikari), marketing officer (Lyra) | how to package a YouTube video; thumbnail brief; Shorts cover; video description and chapters; upload a video to YouTube; who uploads to YouTube ... |
 
@@ -369,8 +369,8 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 |---|---|---|---|---|---|
 | [Add a new bot to the team](pages/add-a-new-bot.md) | draft | 1.0 | 2026-12-10 | coordinator (Orin) | create a bot; how do we make a new bot; add a helper bot; bot creation approval; new teammate; set up a new agent ... |
 | [Ask a bot for something (and who to route it through)](pages/how-to-ask-a-bot-for-something.md) | active | 1.0 | 2026-12-10 | coordinator (Orin) | how do I request work; assign a task to a bot; ask the image bot; give a bot an assignment; who do I message; submit a request ... |
-| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
-| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.1 | 2026-12-10 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
+| [Bot directory: which bot does what](pages/bot-directory-who-does-what.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who does image generation; who does video; who does subtitles; who does rights; who checks lore; who posts to X ... |
+| [Who reports to whom (chain of command)](pages/chain-of-command.md) | active | 1.3 | 2026-12-11 | coordinator (Orin) | who is in charge; who do I report to; org chart; who is the boss; who answers to LEO; who are the legends ... |
 
 ## tools
 
@@ -382,14 +382,14 @@ Legend: status draft = unverified or awaiting LEO; active = in use; superseded =
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
-| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.0 | 2026-12-10 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
+| [Run the repo's validation scripts](pages/validate-repo-scripts.md) | active | 1.2 | 2026-12-11 | technical officer (LTO) | validate the agent roster; check links in the repo; how to run validate_agents; print the org chart; check the pipeline config; run the repo checks ... |
 
 ## video
 
 | Page | Status | Ver | Updated | Owner | Also known as |
 |---|---|---|---|---|---|
 | [Build key-frame pins for the next generation](pages/key-frame-pins.md) | active | 1.0 | 2026-12-10 | key frame reconstructor (Tessera), QC Vesper | what is a pin frame; start middle end frames; fix the picture not the words; pinned frames; Tessera method; build an end pin ... |
-| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.2 | 2026-12-10 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
+| [Cold open pipeline from start to finish](pages/cold-open-pipeline-overview.md) | active | 1.3 | 2026-12-11 | technical officer (Lunaris) | how is the cold open made; video pipeline overview; from prompt to final clip; blindfold scene pipeline; video production steps; who does what in the video chain ... |
 | [Director Bot order for music video and lip-sync](pages/director-bot-order.md) | active | 1.0 | 2026-12-10 | music video and lip-sync generator (Kanade), QC Cadence | how are music videos made; lip sync workflow; set the look first; approve the first frame; image to video order; Kanade flow ... |
 | [Export sizes and limits per platform](pages/export-sizes-per-platform.md) | active | 1.0 | 2026-12-10 | marketing officer (Lyra) | what size for X; YouTube Shorts size; Discord file limit; video specs; aspect ratio for each platform; 720p or 1080p ... |
 | [Make stills, thumbnails, GIFs and short clips](pages/stills-clips-and-gifs.md) | active | 1.0 | 2026-12-10 | stills and clips desk (Koma) | how does Koma work; make a thumbnail; cut a short clip; make a GIF; still from a video; timecode naming for exports ... |
