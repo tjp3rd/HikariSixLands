@@ -2,32 +2,35 @@
 
 ## Purpose
 
-Video and image generation frequently produce results that are excellent except for one deal-breaker element. Traditional workflows require regenerating the entire asset. This pipeline is designed to extract and recombine the strongest elements across multiple generations so high-quality images and scenes can be assembled without restarting from zero.
+Video and image generation frequently produce results that are excellent except for one deal-breaker element. Traditional workflows require regenerating the entire asset. This pipeline is designed to make and approve the stills first, then produce the scene as one generation driven by those approved stills, so high-quality images and scenes can be assembled without restarting from zero.
 
 ## Video Process
 
-1. **Prompt Generation & Refinement**
-   - Agents analyze the shot requirements (emotion, lighting, character consistency, camera, motion).
+1. **Stills First (Source Material Only)**
+   - The stills are made before any video. For every new scene, the creator uploads the source images (for example the starting image, character sheets, and reference panels) and the instructions that come with them. The files are filed unchanged in that scene's own folder, and the instructions are saved word for word beside them. The image reviewer reads those images and instructions first and asks clarifying questions; the answers are saved with the instructions, and only then are the stills built.
+   - New stills and still fixes are made only from that uploaded source material and those instructions, never from old takes, rolled frames, or anything else. Each still records its sources, and a code gate refuses any still whose sources are not on the approved source list.
+   - Every still in the scene's sequence is reviewed and approved, including an anatomy check, and the approval is recorded against the still's file hash before any manifest is built and before any video is rolled. No still is dropped, excluded, or left out to save time, and a failed still is fixed. A code gate refuses any roll until every still in the sequence is included, approved, and unchanged since its approval.
+   - Anatomy check: every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show.
+   - Stills stay at 480p until the final set passes, then are upconverted to 720p.
+
+2. **Prompt Generation & Refinement**
+   - Once the stills are approved, agents analyze the shot requirements (emotion, lighting, character consistency, camera, motion).
    - Multiple prompt variants are produced and scored.
    - Agents retain and refine what works based on prior results.
+   - Prompts are built by code script from structured scene, canon, and rules files. Agents change the script inputs, never the prompt text by hand.
 
-2. **Multi-Generation**
-   - Several generations are run from the strongest prompts.
-
-3. **Key Frame Extraction**
-   - The system identifies the highest-quality still frames from the best generations.
-   - Frames are selected specifically for the elements that failed in other takes.
-
-4. **Reconstruction**
-   - Selected key frames are used as the foundation to rebuild the scene.
-   - The result preserves the strongest aspects of multiple generations while avoiding the individual failure points.
+3. **Reconstruction**
+   - The approved stills are used as the foundation to rebuild the scene.
+   - The result follows the approved stills in sequence, so a single broken element does not ruin the scene.
+   - The final video is one generation of the full scene, driven by all of the sequenced stills: the first frame and the last frame are pinned, and the remaining stills are supplied as up to 14 ordered reference images. The text prompt walks the stills in order and only fills the gaps between them. The scene is not assembled from spliced segments.
+   - Retries are capped (two fix rounds per still, and up to three rolls per generation, then escalate); after that the method changes (denser keyframes, a different model, or a pure stills sequence) instead of rewording the prompt.
 
 ## Image Process
 
 An image generation agent works in tandem with the video pipeline. It is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image.
 
 1. **Prompt Streamlining**
-   - Agents refine the prompt to the highest quality.
+   - Agents refine the prompt to the highest quality by adjusting the script inputs; the prompt itself is built by code script.
 
 2. **Five-Image Generation**
    - Five images are generated from the best prompt.
@@ -54,11 +57,11 @@ Music video creation is integrated into the same pipeline. Images are uploaded f
 
 ## Current Test Case
 
-The video pipeline is being tested on the blindfold removal scene, the final piece of the Episode 1 cold open. The full cold open is already assembled (editing, music, sound design, and voice-over complete). The image agent is being tested on character sheets and supporting assets.
+The video pipeline is being tested on the blindfold removal scene, the final piece of the Episode 1 cold open. The full cold open is already assembled (editing, music, sound design, and voice-over complete). The image agent is being tested on character sheets and supporting assets. The technical lead agent runs the pipeline, and the video generator agent focuses on the final video. The video flow is now stills first, with five key stills per five-second section made and reviewed for what works and why before any video is rolled, and the final video is one generation driven by all of the sequenced stills.
 
 ## Integration with Broader Production
 
-The pipeline is intended to become a standard part of Episode 1 and subsequent episode production. It is being built inside Grok Build so the agents can operate directly on the generation and review workflow.
+The pipeline is intended to become a standard part of Episode 1 and subsequent episode production. It is being built inside Grok Build so the agents can operate directly on the generation and review workflow. The system is headless, with no UI: the interface is whatever language model the creator works with, and the code is being built to run without the series’ lore. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks.
 
 Supporting techniques used with Grok Imagine include modeling characters in Character Creator 4 (3D) then refining them in Grok Imagine for final 2D character sheets, dedicated 360° background character sheets to maintain spatial consistency, and character sheets for key props when needed. Grok is also used for audio cleanup (clicks, pops, etc.).
 
