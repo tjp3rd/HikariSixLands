@@ -1,0 +1,34 @@
+# CHANGELOG (scripts/video-toolkit)
+
+Published copy for the 2026-12-17 sync, batch 2. It lists only the stills-gate changes (G-85 and G-86) from the working changelog. Names are replaced by roles, the owner's chat quotes are paraphrased, and scene-specific file names are made generic.
+
+## 2026-12-17 ~4:04 AM ET  G-86 take-name text lock (review agent re-check FIX 1, coordinator ruling per owner rule 3:42, no exception). 0 generations.
+- ~4:52 AM ET (technical officer): G-86 confusables hardening (review agent normalizer recheck FIX): the shared normalizer maps Cyrillic pe and soft sign, Greek eta and lambda, Latin small capitals and other look-alikes, and checks both readings of ambiguous rho, nu and Cyrillic el; combining marks (Mn) are stripped after NFD; any non-alphanumeric run between a letter and a digit, or before an r-number, is a separator. record_sources.py refuses a take name in --by at write time. tests/stills_gate_testharness.py and tests/record_sources_testharness.py add --probes with every probe from the recheck.
+- ~4:09 AM ET (technical officer): G-86 take-name normalizer (review agent recheck FIX): shared normalize_take_text/take_name_hit in tools/stills_gate.py (NFKC, Cf strip, Cyrillic/Greek confusables, separators between letters and digits); record_sources.py uses it. "by" scanned; path file names scanned unless allowlisted.
+- tools/stills_gate.py: any take or rolled-frame name in any lineage field (base_lineage, legacy lineage) or any other free-text field of a sources record (top-level notes included) blocks, whatever the base's still id, including a prior or kept version of the same still. The same-still exception is removed. Sha fields are not scanned; path file names are scanned unless the file is allowlisted. Kept v13/v14 stills with no record still pass by sha (owner ruling 3:45).
+- tools/record_sources.py: refuses a take or rolled-frame name in --base-lineage whatever the base.
+
+## 2026-12-17 ~3:56 AM ET  G-86 pixel-source lock, lineage split, sources-ledger lock (technical officer level-2 call, option 2). 0 generations.
+- tools/stills_gate.py: new_pixel_sources are checked like refs (allowlist, or a generated edit image whose own sources record passes, recursively). A kept base of a different still whose base_lineage names a take or rolled frame blocks. A non-kept base whose lineage names a take blocks. --sources-ledger must resolve to a canonical scenes/<scene>/stills/sources-ledger.jsonl (exit 2 otherwise).
+- tools/record_sources.py: --pixel-source (allowlist-checked like refs), --base-lineage (legacy --lineage alias), --ledger locked the same way.
+- New tests/record_sources_testharness.py (test only, /tmp ledgers only).
+- rules/lessons.json G-86 entry updated; rules/RULES.md and PLAYBOOK.md rebuilt.
+
+## 2026-12-17 ~3:50 AM ET  G-86 still-fix sources gate, approvals bypass lock, draft lock. 0 generations.
+- Owner rule 3:42 AM ET: still fixes refer back to the original source material (character sheets, starting image and so on). Owner rule 3:43 AM ET: fix this process so the mistake is not made again. Owner card answer 3:44 AM ET: an additional owner reference panel is approved and added. Owner card answer 3:45 AM ET: keep the existing v13/v14 bases and record their history.
+- rules/lessons.json: G-86 added; the still-fix references text moved into the G-85 entry. rules/RULES.md and PLAYBOOK.md rebuilt, not hand-edited.
+- New rules/source-allowlist.json (scene data, not published here) and rules/source-grandfather-pending.json (pre-rule stills kept per owner ruling 3:45).
+- New tools/record_sources.py and an append-only per-scene sources ledger scenes/<scene>/stills/sources-ledger.jsonl (refs, base + lineage).
+- tools/stills_gate.py: G-86 sources check (no record blocks; ref off allowlist blocks; base allowed if allowlisted, prior same-still version with PASS, or kept pre-rule v13/v14 still with lineage recorded). CLI refuses any --approvals path that does not resolve to reviewer-reports/stills-approvals.jsonl; --record-approvals accepts only the video and image reviewer as --reviewer. Tests use tests/stills_gate_testharness.py (monkeypatches the constant; /tmp records only).
+- tools/roll_preflight.py: same --approvals refusal.
+- tools/build_playbook.py --check now also compares rules/RULES.md with the rendered rules_md output; tools/rules_md.py exposes RULES_TEXT and writes only when run directly.
+- ~3:52 AM ET, draft lock (technical officer): tools/stills_gate.py refuses (exit 1, "DRAFT REFUSED") any call manifest with "draft": true or "-DRAFT" in its file name. roll_preflight.py and pipeline_gate.py roll go through run_gate, so they refuse it too (pipeline_gate exit 3).
+
+## 2026-12-17 ~3:40 AM ET  G-85 hard stills gate: every still done and approved before any manifest build or video roll (technical officer). 0 generations.
+- Owner rule 2026-12-17 3:34 AM ET: every still must be done and approved before the video is made. Owner rule 3:35 AM ET: fix the process so this mistake is not made again. Owner rule 3:37 AM ET: body parts do not have to be whole in every image, because sometimes parts of a body are behind something.
+- Cause: a call manifest was built with one still left out after the video and image reviewer gave it a FIX (a character missing parts of both arms).
+- New tools/stills_gate.py: blocks unless every still in the key-stills sequence is in the call manifest and in the call (first, last, keyframes, references), no excluded/dropped/omitted field is set, and every still file has a latest video and image reviewer PASS with anatomy PASS for its exact sha256 in reviewer-reports/stills-approvals.jsonl (new, append-only). --record-approvals <card> appends the reviewer's STILL-VERDICT lines after checking each sha256 on disk.
+- New tools/roll_preflight.py <manifest>: the video generator's preflight before any roll; prints "GATE OK <manifest sha256>" or exits non-zero.
+- The stills review card template gained, per still, the line "Anatomy: PASS/FAIL - every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show." and a required STILL-VERDICT line per still with its sha256.
+- rules/lessons.json: G-85 added. rules/RULES.md and PLAYBOOK.md rebuilt with tools/build_playbook.py.
+- ~3:45 AM ET, technical officer call: tools/pipeline_gate.py roll runs tools/stills_gate.py when --call-manifest CALLMANIFEST is given and refuses (exit 3) with the gate reasons if it blocks. Once a scene has key-stills manifests, a roll without --call-manifest is refused, including --segment/--stills rolls, so the gate cannot be skipped by not running roll_preflight.py. New --dry-run checks without writing pipeline state or log.

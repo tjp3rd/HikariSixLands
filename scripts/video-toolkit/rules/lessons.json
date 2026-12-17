@@ -68,7 +68,7 @@
   {
    "id": "G-09",
    "title": "The model mirrors left/right; write both the character side and the FRAME side, and check they agree",
-   "text": "Facing the camera, a character's right is FRAME LEFT. Prompt text that spec'd the 'wrong' hand was mirrored back in 5+ rolls. Always write 'his right hand (FRAME LEFT)'; the linter checks every pair. Text alone is not a fix after 3 misses (G-10). The old 'read hand words as screen sides' clause is retired with G-48; there is no such rule.",
+   "text": "Facing the camera, a character's right is FRAME LEFT. Prompt text that spec'd the 'wrong' hand was mirrored back in 5+ rolls. Always write 'his right hand (FRAME LEFT)'; the linter checks every pair. Text alone is not a fix after 3 misses (G-10). The owner's ruling on the release line means THE MALE CHARACTER'S OWN right hand = FRAME LEFT releases; his left hand (FRAME RIGHT) holds (video generator's settled reading 2026-12-11, scenes/<scene>/scene.json and checks.py enforce it). The old 'read hand words as screen sides' clause is retired with G-48; there is no such rule.",
    "ledger": "F13, F44, O3, W14, W16, W41",
    "tool": "prompt_lint left/right conflict; scene check (prop hand)",
    "status": "active"
@@ -124,9 +124,9 @@
   },
   {
    "id": "G-16",
-   "title": "480p and 16:9 on everything; no 1080 unless LEO converts the finished product",
-   "text": "Pass aspect_ratio explicitly (an image's own ratio drifts rolls to 3:2). Rolls, checks and previews stay 480p; the plain lanczos resize to 1920x1080 happens only on LEO's word.",
-   "ledger": "LEO",
+   "title": "480p and 16:9 on everything; no 1080 unless owner converts the finished product",
+   "text": "Pass aspect_ratio explicitly (an image's own ratio drifts rolls to 3:2). Rolls, checks and previews stay 480p; the plain lanczos resize to 1920x1080 happens only on owner's word.",
+   "ledger": "owner",
    "tool": "input_check",
    "status": "active"
   },
@@ -142,15 +142,15 @@
    "id": "G-18",
    "title": "Keep what works word for word; change only the failing lines",
    "text": "Start from the last good prompt, diff against it, and check the diff touches only the lines tied to the failing items.",
-   "ledger": "LEO, ledger 1.2",
+   "ledger": "owner, ledger 1.2",
    "tool": "prompt_diff",
    "status": "active"
   },
   {
    "id": "G-19",
-   "title": "Chunk long takes (~5 s), pin both ends, one figure scale from frame 0, joins on frames Vesper passed",
-   "text": "LEO approved 3 x 5 s chunks (2026-12-10 2:42 PM). Each chunk's start and end pin come from the best take, scale-matched to frame 0; join on frames inside Vesper-PASS ranges, with margin for the 3-frame crossfade; dialogue should not straddle a join; a failed range sets which chunk is rebuilt.",
-   "ledger": "LEO, W24, W25, W38, W39, F40, F20",
+   "title": "Chunk long takes (~5 s), pin both ends, one figure scale from frame 0, joins on frames video and image reviewer passed",
+   "text": "owner approved 3 x 5 s chunks (2026-12-10 2:42 PM). Each chunk's start and end pin come from the best take, scale-matched to frame 0; join on frames inside video and image reviewer-PASS ranges, with margin for the 3-frame crossfade; dialogue should not straddle a join; a failed range sets which chunk is rebuilt.",
+   "ledger": "owner, W24, W25, W38, W39, F40, F20",
    "tool": "chunk_plan, join_frame",
    "status": "active"
   },
@@ -232,10 +232,10 @@
   },
   {
    "id": "G-29",
-   "title": "Carry fails over from reused frames; order is Vesper first, then keepers",
-   "text": "A splice inherits every earlier fail of the frames it reuses. Nobody picks keepers or calls a take best before Vesper's card exists.",
-   "ledger": "F21, LEO",
-   "tool": "chunk_plan reads Vesper keep/cut ranges; process rule in README",
+   "title": "Carry fails over from reused frames; order is video and image reviewer first, then keepers",
+   "text": "A splice inherits every earlier fail of the frames it reuses. Nobody picks keepers or calls a take best before video and image reviewer's card exists.",
+   "ledger": "F21, owner",
+   "tool": "chunk_plan reads video and image reviewer keep/cut ranges; process rule in README",
    "status": "active",
    "automated": "partial"
   },
@@ -258,8 +258,8 @@
   {
    "id": "G-32",
    "title": "Chunking is flexible per scene: build off what works, lock the split only once a combination passes",
-   "text": "LEO (2026-12-10 4:55 PM ET): 'be flexible in how you break up the chunks as this can differ from scene to scene. always build off of what is working and dump what is not... we need flow here and not regidity untill we have the perfect combo then we lock that in'. The chunk count, lengths and join times are NOT fixed (3 x 5 s was a starting point, G-19). Choose them per scene from the takes: keep chunks/joins that pass, re-split or merge where a chunk keeps failing, move joins to passed, measurable frames. Joins still sit on Vesper-passed frames, outside speech, at one shared figure scale. Once a combination passes Vesper and LEO picks it, record the split in the scene's roll manifest as LOCKED and reuse it until the scene is finished.",
-   "ledger": "LEO, G-19",
+   "text": "owner (2026-12-10 4:55 PM ET): 'be flexible in how you break up the chunks as this can differ from scene to scene. always build off of what is working and dump what is not... we need flow here and not regidity untill we have the perfect combo then we lock that in'. The chunk count, lengths and join times are NOT fixed (3 x 5 s was a starting point, G-19). Choose them per scene from the takes: keep chunks/joins that pass, re-split or merge where a chunk keeps failing, move joins to passed, measurable frames. Joins still sit on video and image reviewer-passed frames, outside speech, at one shared figure scale. Once a combination passes video and image reviewer and owner picks it, record the split in the scene's roll manifest as LOCKED and reuse it until the scene is finished.",
+   "ledger": "owner, G-19",
    "tool": "chunk_plan (any --chunk length, uneven joins allowed); process rule in README",
    "status": "active"
   },
@@ -393,16 +393,16 @@
   },
   {
    "id": "G-51",
-   "title": "Every combine, assemble, patch or rebuild goes through Tessera, enforced by pipeline_gate (the actor is self-declared; Vesper audits)",
-   "text": "Selene never combines, assembles, patches or rebuilds cold open footage and never makes final pins (the 'never final pins' part is Selene's extension of LEO order that usable pieces go to Tessera). tools/pipeline_gate.py (stages roll | select | rebuild | deliver, state in scenes/<scene>/pipeline-state.json) refuses out-of-order work with exit 3; assemble_from_edl, patch_region, pin_plate_warp, box_composite, skin_patch_clean, seam_blend, join_frame, plate_build and splice_xfade call the same gate and refuse unless the actor is Tessera (Tsuzuri for splice_xfade at deliver). HONEST LIMIT: the gate is enforced by code, but --actor (or a claim in the state file) is self-declared, so it stops mistakes and leaves a log; it cannot stop a bot that types --actor tessera. The real control is Vesper's audit: every rebuild score starts with pipeline_gate.py audit --scene S. Every executor brief starts with the stage line and the gate command (briefs/EXECUTOR-BRIEF-TEMPLATE.md).",
+   "title": "Every combine, assemble, patch or rebuild goes through key frame reconstructor, enforced by pipeline_gate (the actor is self-declared; video and image reviewer audits)",
+   "text": "video generator never combines, assembles, patches or rebuilds cold open footage and never makes final pins (the 'never final pins' part is video generator's extension of owner's order that usable pieces go to key frame reconstructor). tools/pipeline_gate.py (stages roll | select | rebuild | deliver, state in scenes/<scene>/pipeline-state.json) refuses out-of-order work with exit 3; assemble_from_edl, patch_region, pin_plate_warp, box_composite, skin_patch_clean, seam_blend, join_frame, plate_build and splice_xfade call the same gate and refuse unless the actor is key frame reconstructor (video edit desk for splice_xfade at deliver). HONEST LIMIT: the gate is enforced by code, but --actor (or a claim in the state file) is self-declared, so it stops mistakes and leaves a log; it cannot stop a bot that types --actor key frame reconstructor. The real control is video and image reviewer's audit: every rebuild score starts with pipeline_gate.py audit --scene S. Every executor brief starts with the stage line and the gate command (briefs/EXECUTOR-BRIEF-TEMPLATE.md).",
    "ledger": "F61, W54",
    "tool": "tools/pipeline_gate.py, vtk/gate.py, tests/selftest_pipeline_gate.py",
    "status": "active"
   },
   {
    "id": "G-52",
-   "title": "Tessera's still-based rebuild is the default way to combine the best parts (LEO's directive; UNPROVEN until a rebuild passes)",
-   "text": "Combine the best parts by extracting key stills (start, mid, end per beat) from Vesper's usable pieces and recreating the full video image-to-video from those stills (first and last frame per segment, shared pins at the joins, one seam per join). The multi-take code splice (assemble_from_edl) and long-range code patching (patch_region) are NOT the default path; they remain gated tools for Tessera (single-take trims, transient contact). STATUS: LEO's directive, unproven. F59/F60 show that splicing and patching failed, not that a still rebuild works; and LEO's 'mismatched' came with a background patch, a ghosting dissolve and a teeth box, while 3-frame crossfades at shared pins measured clean (4.3-4.5 / 6.1-6.7). A rebuild must still pass the cloth geometry that 12 of 12 A takes failed (O13). It counts as the proven default only after Vesper scores all five checks PASS on a rebuild.",
+   "title": "key frame reconstructor's still-based rebuild is the default way to combine the best parts (owner's directive; UNPROVEN until a rebuild passes)",
+   "text": "Combine the best parts by extracting key stills (start, mid, end per beat) from video and image reviewer's usable pieces and recreating the full video image-to-video from those stills (first and last frame per segment, shared pins at the joins, one seam per join). The multi-take code splice (assemble_from_edl) and long-range code patching (patch_region) are NOT the default path; they remain gated tools for key frame reconstructor (single-take trims, transient contact). STATUS: owner's directive, unproven. F59/F60 show that splicing and patching failed, not that a still rebuild works; and owner's 'mismatched' came with a background patch, a ghosting dissolve and a teeth box, while 3-frame crossfades at shared pins measured clean (4.3-4.5 / 6.1-6.7). A rebuild must still pass the cloth geometry that 12 of 12 A takes failed (O13). It counts as the proven default only after video and image reviewer scores all five checks PASS on a rebuild.",
    "ledger": "F59, F60, W54",
    "tool": "tools/usable_pieces.py, pipeline_gate",
    "status": "active"
@@ -418,15 +418,15 @@
   {
    "id": "G-54",
    "title": "One source of truth: new lessons go to the ledger and lessons.json, PLAYBOOK.md is regenerated by script",
-   "text": "scripts/video-toolkit/PLAYBOOK.md is the only process document. New lessons go to the LEARNINGS ledger AND rules/lessons.json, scene facts to scenes/<scene>/state.json, then tools/build_playbook.py regenerates PLAYBOOK.md and rules/RULES.md. No process note is written anywhere else; older notes carry the header 'Superseded by scripts/video-toolkit/PLAYBOOK.md; history only' (playbook/superseded.json; build_playbook.py --audit fails when one is missing or a loose note appears). AUDIT SCOPE (what --audit checks): loose .md notes in scripts/video-toolkit/, every file in playbook/superseded.json, and the watch_globs in that file (cold-open-segments, cold-open-workflow, the cold open and Tessera/QC howto pages): a note there that is not stamped fails. Evidence sources stay live and are NOT process notes: the ledger (incl. Vesper's section 7), reviewer-reports/ cards and reviewer-reports/LEARNINGS-reviewer-notes-vesper.md. OWNER: Vesper does not edit toolkit files, so Selene copies Vesper's 'what failed / checks to keep' lessons into lessons.json after each card (then build_playbook.py).",
+   "text": "video-toolkit/PLAYBOOK.md is the only process document. New lessons go to the LEARNINGS ledger AND rules/lessons.json, scene facts to scenes/<scene>/state.json, then tools/build_playbook.py regenerates PLAYBOOK.md and rules/RULES.md. No process note is written anywhere else; older notes carry the header 'Superseded by video-toolkit/PLAYBOOK.md; history only' (playbook/superseded.json; build_playbook.py --audit fails when one is missing or a loose note appears). AUDIT SCOPE (what --audit checks): loose .md notes in video-toolkit/, every file in playbook/superseded.json, and the watch_globs in that file (cold-open-segments, cold-open-workflow, the cold open and key frame reconstructor/QC howto pages): a note there that is not stamped fails. Evidence sources stay live and are NOT process notes: the ledger (incl. video and image reviewer's section 7), reviewer-reports/ cards and reviewer-reports/LEARNINGS-reviewer-notes-video and image reviewer.md. OWNER: video and image reviewer does not edit toolkit files, so video generator copies video and image reviewer's 'what failed / checks to keep' lessons into lessons.json after each card (then build_playbook.py).",
    "ledger": "W54",
    "tool": "tools/build_playbook.py",
    "status": "active"
   },
   {
    "id": "G-55",
-   "title": "(PROVISIONAL until Vesper's I4-I6 cards) Prop exits: send the gripping fist out through a frame edge; keep the prop visible until it leaves",
-   "text": "Scope: prose-only prompts and edge exits; rests on I4, I5, I6, which Vesper has not scored yet. A fist that lowers beside a character while gripping a prop made the prop vanish into the fist (F9, F62: I4, I5). Write the carry as the fist going down and out through a named frame edge with the prop trailing the whole way (W56: I6 exits the bottom edge at 3.9-4.2 s with no vanish). What fails is the prop disappearing before it leaves the frame. Never put the gripping hand on the other character (I2: the left hand on her shoulder put the cloth on her).",
+   "title": "(PROVISIONAL until video and image reviewer's I4-I6 cards) Prop exits: send the gripping fist out through a frame edge; keep the prop visible until it leaves",
+   "text": "Scope: prose-only prompts and edge exits; rests on I4, I5, I6, which video and image reviewer has not scored yet. A fist that lowers beside a character while gripping a prop made the prop vanish into the fist (F9, F62: I4, I5). Write the carry as the fist going down and out through a named frame edge with the prop trailing the whole way (W56: I6 exits the bottom edge at 3.9-4.2 s with no vanish). the owner's ruling says the left hand keeps holding the blindfold cloth while his arms move downward, so a lowered fist is part of the target; what fails is the prop disappearing before it leaves the frame. Never put the gripping hand on the other character (I2: the left hand on her shoulder put the cloth on her).",
    "ledger": "F9, F62, W56, W55",
    "tool": "prompt_lint L-fist-at-side",
    "status": "active"
@@ -457,13 +457,30 @@
   },
   {
    "id": "G-60",
-   "title": "Audio in a still-based rebuild: the base take's dialogue track, laid by Tessera, checked by Vesper",
-   "text": "The scene's spoken line exists only as a take's own audio (C1: about 7.92-9.45 and 9.74-11.36 s), and the voice drops when her face turns from the lens. In the rebuild the dialogue and the lift / eye-open sounds come from the base source take's audio track (I2's line unless Vesper's manifest names another), laid by Tessera at the join; Vesper checks sync and level in her rebuild score. Tsuzuri handles final export only.",
+   "title": "Audio in a still-based rebuild: the base take's dialogue track, laid by key frame reconstructor, checked by video and image reviewer",
+   "text": "The scene's spoken line exists only as a take's own audio (C1: about 7.92-9.45 and 9.74-11.36 s), and the voice drops when her face turns from the lens. In the rebuild the dialogue and the lift / eye-open sounds come from the base source take's audio track (I2's line unless video and image reviewer's manifest names another), laid by key frame reconstructor at the join; video and image reviewer checks sync and level in her rebuild score. video edit desk handles final export only.",
    "ledger": "W57",
-   "tool": "Vesper audio check",
+   "tool": "video and image reviewer audio check",
+   "status": "active"
+  },
+  {
+   "id": "G-85",
+   "title": "hard rule: every still done and approved before any manifest build or video roll; no still left out",
+   "text": "HARD RULE. Owner rule (2026-12-17 3:34 AM ET, relayed by the coordinator) Owner rule (2026-12-17 3:35 AM ET, relayed by the coordinator) Owner rule (2026-12-17 3:37 AM ET, relayed by the coordinator) What went wrong: the 15 s take manifest (stills/full15-v15-manifest.json) was built with still K25 left out after the video and image reviewer gave K25 a FIX (one character missing parts of both arms). What we do now: every still in the scene's full sequence is done and approved by the video and image reviewer before any manifest is built and before any video roll. No still is dropped, excluded or left out to save time, and no still with a FIX, a missing review or a changed file goes into a roll. Enforced in code: tools/stills_gate.py checks the call manifest against the key-stills sequence and the approvals record reviewer-reports/stills-approvals.jsonl (one line per still: still id, path, sha256, verdict, anatomy, card, reviewer, time ET; the latest line per sha256 counts). It blocks on any excluded/dropped/omitted field, any sequence still missing from the manifest or the call, a missing record, a FIX or FAIL verdict, anatomy not PASS, or a sha256 mismatch. The FULL15 manifest builder (stills/v15-full15/build_full15_v16.py) refuses to write when the gate blocks. the video generator runs tools/roll_preflight.py <manifest> before ANY roll and rolls only on \"GATE OK <manifest sha256>\". the video and image reviewer's stills card carries, for every still, the line \"Anatomy: PASS/FAIL - every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show.\" and a STILL-VERDICT line with the still's full sha256, and she appends those lines with: python3 tools/stills_gate.py --record-approvals <card>. Still-fix references (owner, 2026-12-17 3:42 AM ET, relayed by the coordinator): see G-86 for the full rule and the allowlist, which includes one costume and hair reference added with the owner's approval at 3:44 AM ET. Step order: stills built -> video and image reviewer: stills review incl. anatomy, sha verdicts recorded -> gate OK -> manifest/prompt -> review agent check -> roll_preflight OK -> roll.",
+   "ledger": "process (owner 2026-12-17 3:34, 3:35 and 3:37 AM ET)",
+   "tool": "tools/stills_gate.py; tools/roll_preflight.py; build_full15_v16.py (refuses on gate block); reviewer-reports/stills-approvals.jsonl; briefs/STILLS-REVIEW-CARD-TEMPLATE.md",
+   "status": "active"
+  },
+  {
+   "id": "G-86",
+   "title": "hard rule: still fixes use ONLY original source material as references; sources recorded; bases kept with lineage",
+   "text": "HARD RULE. Owner rule (2026-12-17 3:42 AM ET, relayed by the coordinator) Owner rule (2026-12-17 3:43 AM ET) Owner card answer (2026-12-17 3:44 AM ET, relayed by the coordinator) on adding one costume and hair reference to the allowlist Owner card answer (2026-12-17 3:45 AM ET, relayed by the coordinator) on existing v13/v14 bases What went wrong: still fixes pulled pixels from old takes and rolled frames (one still fix took body and cloth pixels from a rolled frame of an earlier take), and a search through old takes for a source frame cost rounds. What we do now: every new reference image used in a still build or edit is ONLY original source material on rules/source-allowlist.json: the owner's uploaded references folder, frame0-start-image.png, frame0-start-image-16x9.png, character-a-character-sheet.jpg, character-a-face-reference.png, character-b-character-sheet.jpg, one costume and hair reference (owner approval 3:44), and the start pin K01 (stills/v01/K01-start-pin.png and its 720 copy stills/v14-720/K01-start-pin.png). Never old takes, generator-runs frames, prior rolls or other sequence stills as references. Sources record: each new still gets one line in the append-only ledger scenes/<scene>/stills/sources-ledger.jsonl, written by tools/record_sources.py <still> --ref X [--ref Y ...] [--base Z --lineage TEXT ...]. The line has refs (path + sha256) and base (path + sha256 + lineage list). The latest line per still sha256 counts. Enforced in code by tools/stills_gate.py (G-86, runs with G-85 in the builder, roll_preflight.py and pipeline_gate.py roll): a still with no sources record is blocked; any ref off the allowlist is blocked. A base is allowed if it is allowlisted, or a prior version of the same still whose exact sha256 has a video and image reviewer PASS in reviewer-reports/stills-approvals.jsonl, or a pre-rule v13/v14 still listed in rules/source-grandfather-pending.json with its lineage recorded; that base passes as \"base kept per owner ruling 3:45, lineage recorded\". The pre-rule v13/v14 stills themselves are kept and not blocked retroactively (owner ruling 3:45). Pixel sources (technical officer level-2 call, 2026-12-17 ~3:55 AM ET, option 2): every pixel source other than the base must be declared with --pixel-source (or --ref) and is checked exactly like a ref. Pixels copied from a take or rolled frame are blocked. The record splits the base history into base_lineage (free text, written with --base-lineage; legacy --lineage and the old \"lineage\" key are read the same way) and new_pixel_sources (structured, allowlist-checked). Take-name text lock (review agent re-check FIX 1; coordinator ruling per owner rule 3:42 AM ET, no exception): any take or rolled-frame name in any lineage field (base_lineage, legacy lineage) or any other free-text field of a sources record, top-level notes included, blocks, whatever the base's K id, including a prior or kept version of the same still. Kept v13/v14 stills with no sources record still pass by sha (owner ruling 3:45). A generated edit image counts as an allowed pixel source or base only if it has its own sources record whose refs and pixel sources pass and whose base is kept, allowlisted, or itself passes; this is checked recursively. tools/stills_gate.py and tools/record_sources.py refuse any --sources-ledger/--ledger that does not resolve to a canonical scenes/<scene>/stills/sources-ledger.jsonl; tests use tests/stills_gate_testharness.py and tests/record_sources_testharness.py, which accept /tmp ledgers only. record_sources.py usage: tools/record_sources.py <still> [--ref X ...] [--pixel-source Y ...] [--base Z --base-lineage TEXT ...]. Shared normalizer (review agent G-86 recheck FIX, 2026-12-17 ~4:08 AM ET): before matching, every scanned text is NFKC-normalized, zero-width and format characters (Unicode Cf) are removed, and common Cyrillic/Greek look-alikes are mapped to ASCII; -, _, . and whitespace between a letter and a digit, or before an r-number, count as separators, so n-30, n_30 and S01b.r1 are caught. The \"by\" field is scanned too. Path fields are scanned by file name unless the file is allowlisted; sha, still id, timestamp and card sha fields are not scanned. Paraphrases that name no take word (for example \"the earlier render\") cannot be caught by a text check; the video and image reviewer's review stays the backstop. Confusables hardening (review agent normalizer recheck, ~4:52 AM ET): look-alike letters such as Cyrillic п/П and ь/Ь, Greek η and λ, and Latin small capitals map to ASCII; ambiguous rho, nu and Cyrillic el are checked in both readings; combining marks (Mn) are stripped; any non-alphanumeric run between a letter and a digit, or before an r-number, counts as a separator. record_sources.py refuses a take or rolled-frame name in --by when writing.",
+   "ledger": "process (owner 2026-12-17 3:42, 3:43, 3:44 and 3:45 AM ET)",
+   "tool": "tools/stills_gate.py (G-86 sources check); tools/record_sources.py; rules/source-allowlist.json; rules/source-grandfather-pending.json; scenes/<scene>/stills/sources-ledger.jsonl",
    "status": "active"
   }
  ],
+ "held": "Some lessons (G-57 and G-61 to G-84) are scene-specific and are not published here.",
  "retired": [
   {
    "id": "R-01",
@@ -588,7 +605,7 @@
   {
    "id": "R-16",
    "title": "Code-only assembly ('completely replace the word prompts with code script') and 'blend first, list flaws' (old G-48)",
-   "text": "LEO (2026-12-11) asked for code instead of word prompts; later the same day (2026-12-11): 'lets go back to hybrid word and code script.' Old G-48 ('Samples exist: blend first, list flaws, no question loop') delivered a code blend as the first step. Replaced: hybrid word + code prompts, and the roll > select > rebuild sequence (G-53). What survives from G-48: no question loops; technical calls are Selene's; the executor brings finished work, not questions.",
+   "text": "owner (2026-12-11) asked for code instead of word prompts; later the same day (2026-12-11): 'lets go back to hybrid word and code script.' Old G-48 ('Samples exist: blend first, list flaws, no question loop') delivered a code blend as the first step. Replaced: hybrid word + code prompts, and the roll > select > rebuild sequence (G-53). What survives from G-48: no question loops; technical calls are video generator's; the executor brings finished work, not questions.",
    "ledger": "F61, W54",
    "tool": "G-53",
    "status": "retired"
