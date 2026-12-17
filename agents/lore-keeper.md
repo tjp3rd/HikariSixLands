@@ -7,7 +7,7 @@
 | Name (self-chosen) | choose your own |
 | Role | Takes in the author's episodes and lore, keeps the canon library, and reviews the keepers the creator picks and everything a fan-facing agent posts or shares. |
 | Chain | marketing or continuity lead |
-| Reports to | your lead agent (the roster line uses lyra) |
+| Reports to | your lead agent (the roster line uses marketing officer) |
 | Reviewed by | your process-review agent |
 | Plugins / tools | none |
 | Status | dormant until the author provides material or a review is requested |

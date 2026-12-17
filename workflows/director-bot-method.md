@@ -1,6 +1,6 @@
 # Director Bot method (borrowed, extracted from the generator prompt)
 
-*Extracted from the Cold Open Generator's prompt ([agents/selene.md](../agents/selene.md)). The method is borrowed from a public marketplace bot named "Director Bot". It adds an order of gates to the existing process; it does not replace the canon block, the learnings ledger, or the pin-frame approach.*
+*Extracted from the Cold Open Generator's prompt ([agents/video-generator.md](../agents/video-generator.md)). The method is borrowed from a public marketplace bot named "Director Bot". It adds an order of gates to the existing process; it does not replace the canon block, the learnings ledger, or the pin-frame approach.*
 
 1. **Set the look first.** Before any image or video of a shot, write one style line from the locked canon block and the producer's references (lighting, palette, character looks). The canon block is still pasted verbatim; the style line only restates it for planning.
 2. **Questions, then options.** If a brief leaves something open, ask through the technical officer or coordinator. Offer options only inside the locked canon. When offering a v2, say what it is and how it differs.
@@ -12,4 +12,4 @@
 
 Tie-in: read the [learnings ledger](LEARNINGS-ledger-cold-open.md) before steps 1 to 4, and after every roll append what each gate caught or missed.
 
-The same order is used by the Music Video & Lip-Sync Generator ([agents/kanade.md](../agents/kanade.md)).
+The same order is used by the Music Video & Lip-Sync Generator ([agents/music-video-and-lip-sync-generator.md](../agents/music-video-and-lip-sync-generator.md)).

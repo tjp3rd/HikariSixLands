@@ -5,6 +5,6 @@ IGS: Level 1. LEO asked for this bot directly, and that request is the approval.
 LEO: "anything you find go ahead and fix it. create a verifier bot that works with you only to verify your work to ensure that we are running clean with our processes. thank you and we are done for the night"
 - Created: LOO Review Agent (tadashi). Reports to Orin only; read-only; verdicts are PASS, FIX or ASK-LEO; outputs go to bot-army/loo-review/.
 - It chose its own name, Tadashi; display name "LOO Review Agent - Tadashi".
-- Agent file: agents/tadashi.md
+- Agent file: agents/loo-review-agent.md
 - LEO's "go ahead and fix it" covers fixing the problems found by the bot army routing map.
 - "we are done for the night" triggers the HikariSixLands repo sync.
