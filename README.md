@@ -20,16 +20,16 @@ The production uses Grok extensively for both creative direction and technical g
 
 ## Production Pipeline (Currently in Testing)
 
-A Grok Build agent system is being designed to dramatically reduce the iteration cost of video, image, and music video generation. It learns a creator’s preferences over time so the pipeline aligns more closely with their creative taste and includes a Lore Protection Agent.
+A Grok Build agent system is being designed to dramatically reduce the iteration cost of video, image, and music video generation. It learns a creator’s preferences over time so the pipeline aligns more closely with their creative taste and includes a Lore Protection Agent. The system is designed to be headless, with no UI: the interface is whatever language model the creator works with, and the code is being built to run without the series’ lore. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks.
 
 **Video core flow:**
-1. Agents generate and refine high-quality prompts tailored to the exact visual and emotional requirements of a shot.
-2. Multiple generations are produced.
-3. The system identifies and extracts the strongest still frames from the best generations.
-4. Those key frames are used as the foundation to reconstruct the scene at the required quality, bypassing individual generation deal-breakers (one broken element that ruins an otherwise perfect take).
+1. The stills are made first, before any video. For every new scene, they are made only from the source material the creator uploads (for example the starting image, character sheets, and reference panels) plus the instructions uploaded with it, never from old takes, rolled frames, or anything else; each still records its sources, and any source outside the approved source list is refused.
+2. Every still in the scene's sequence is reviewed for what works and why, including an anatomy check, and approved before any video is rolled; each approval is recorded against the still's file hash. No still is dropped to save time, and a failed still is fixed. The anatomy check is that every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show. Stills stay at 480p until the final set passes, and are then upconverted to 720p.
+3. Once the stills are approved, agents build the high-quality prompt by code script from the shot’s structured scene, canon, and rules files (no hand-written wording prompts), tailored to the exact visual and emotional requirements of a shot and to the approved stills.
+4. The approved stills are used as the foundation to reconstruct the scene at the required quality, bypassing individual generation deal-breakers (one broken element that ruins an otherwise perfect take). The final video is one generation of the full scene, driven by all of the sequenced stills: the first frame and the last frame are pinned, the remaining stills go in as up to 14 ordered reference images, and the text prompt walks the stills in order and only fills the gaps between them. The scene is not assembled from spliced segments. Retries are capped: two fix rounds per still, and up to three rolls per generation, then escalate.
 
 **Image generation flow:**
-1. Agents streamline and refine the prompt to the highest quality.
+1. Agents streamline and refine the prompt to the highest quality by adjusting the script inputs; the prompt itself is built by code script.
 2. Five images are generated from the best prompt.
 3. The strongest elements from each of the five are identified and extracted.
 4. A final image is generated using the best parts from all five.
@@ -48,7 +48,7 @@ This approach has already shown the potential to cut total production time on di
 
 The production pipeline and Fan Agent tools will be open source.
 
-**Current status:** The pipeline is being tested on the blindfold removal scene (the final piece of the cold open). The cold open is designed with its own natural stopping place for the current version. When the next scene is added, the title credits will be shortened (by roughly a minute) so the music can fade directly into the following sequence.
+**Current status:** The pipeline is being tested on the blindfold removal scene (the final piece of the cold open). The video flow is stills first: five key stills per five-second section are made and reviewed for what works and why before any video is rolled, and the final video is one generation driven by all of the sequenced stills. For every new scene, the creator uploads the source images and their instructions; the image reviewer reads them first and asks clarifying questions, the answers are saved with the instructions, and only then are the stills built. The cold open is designed with its own natural stopping place for the current version. When the next scene is added, the title credits will be shortened (by roughly a minute) so the music can fade directly into the following sequence.
 
 ---
 
@@ -79,7 +79,7 @@ This is being built as an extension of the animation production rather than a se
   - Important props and items also receive character sheets when consistency is difficult.
 - **Audio cleanup** — Grok is used to clean clicks, pops, and other audio artifacts, and to generate some sound effects.
 - **Grok as Editor** — Multi-year iterative critique of the first five episodes; used to identify and resolve structural, character, and emotional issues until the writing reached the required level.
-- **Grok Build Agents** — Prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant, plus a Lore Protection Agent and verifier that keep canon consistent.
+- **Grok Build Agents** — Script-built prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant, plus a Lore Protection Agent and verifier that keep canon consistent. A Grok Build code-auditor agent audits and hardens the repository’s code.
 - **Python automation** — Supporting production pipeline for Episode 1.
 - **Critique loops** — Ongoing visual, pacing, and consistency refinement.
 - **Supporting tools** — Filmora for final video editing, Audacity for audio editing, Canva for design and supporting assets, Suno for original music (lyrics written in-house), Fantasy+ for additional music and sound effects, Fish.audio for voice-overs, and Dipsec (Fiverr) for specific sound effects (rowboat, water, chains, chain whispers).
@@ -164,7 +164,7 @@ MVP portions of the builds are planned to launch alongside the cold open. The Fa
 
 - First 5 episodes: written
 - Episode 1 cold open: fully assembled (editing, music, sound design, and voice-over complete; the blindfold removal scene is the final piece requiring a video and voice-over update)
-- Agent production pipeline: in active testing on the blindfold removal scene (final piece of the cold open)
+- Agent production pipeline: in active testing on the blindfold removal scene (final piece of the cold open); its final video is one generation driven by all of the approved sequenced stills
 - Fan Agent / Agent Land: design complete, implementation in progress
 
 **Next:** Finish the final cold open scene with the new pipeline, then begin expanding the surrounding production and ecosystem tools.
