@@ -153,10 +153,25 @@ def test_all_canonical_terms_present(rel: str):
 # --------------------------------------------------------------------------- #
 # 4. Clean-room sweep
 # --------------------------------------------------------------------------- #
-def _banned_hits(paths: list[Path], base: Path) -> list[str]:
+def _neutralize_checkout_root(text: str) -> str:
+    """Replace only the checkout root so a generated run path is not a private-term hit."""
+    forms = []
+    for value in (str(ROOT), ROOT.as_posix()):
+        for form in (value, value.lower()):
+            if form and form not in forms:
+                forms.append(form)
+    for form in sorted(forms, key=len, reverse=True):
+        text = text.replace(form, "<repo_root>")
+    return text
+
+
+def _banned_hits(paths: list[Path], base: Path, *, neutralize_root: bool = False) -> list[str]:
     hits = []
     for path in paths:
-        lowered = path.read_text(encoding="utf-8", errors="replace").lower()
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if neutralize_root:
+            text = _neutralize_checkout_root(text)
+        lowered = text.lower()
         for banned in BANNED_STRINGS:
             if banned in lowered:
                 hits.append(f"{path.relative_to(base).as_posix()}: {banned!r}")
@@ -189,7 +204,9 @@ def test_runs_contain_no_retired_terms_bot_names_or_private_lore():
         and untouched not in p.parents
         and p != untouched
     )
-    hits = _banned_hits(paths, ROOT)
+    # Generated smoke-run files embed the checkout root. Neutralize only that path
+    # so a directory name on the runner cannot mask a real private term in runs/.
+    hits = _banned_hits(paths, ROOT, neutralize_root=True)
     assert not hits, "banned strings in runs/: " + "; ".join(hits)
 
 
