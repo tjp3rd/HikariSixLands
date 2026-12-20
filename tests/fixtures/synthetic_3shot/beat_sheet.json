@@ -1,0 +1,20 @@
+{
+  "beat_sheet_id": "synthetic_3shot_v0",
+  "beats": [
+    {
+      "beat_id": "beat_01",
+      "shot_id": "syn_shot_01_dialogue",
+      "label": "dialogue beat"
+    },
+    {
+      "beat_id": "beat_02",
+      "shot_id": "syn_shot_02_bridge",
+      "label": "1.5s action gap bridge"
+    },
+    {
+      "beat_id": "beat_03",
+      "shot_id": "syn_shot_03_hold",
+      "label": "still hold"
+    }
+  ]
+}

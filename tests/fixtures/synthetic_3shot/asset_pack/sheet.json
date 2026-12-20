@@ -1,0 +1,18 @@
+{
+  "pack_id": "synthetic_placeholder_mannequin",
+  "version": "v0",
+  "angles": {
+    "character": "char_angle_front.png"
+  },
+  "expressions": {
+    "char_expr_neutral": "char_expr_neutral.png"
+  },
+  "props": {
+    "char_prop_blade": "char_prop_blade.png",
+    "dark_ruins_bg": "bg_dark_ruins.png"
+  },
+  "deltas": {
+    "hero_slash_end": "hero_slash_end.png",
+    "hero_slash_start": "hero_slash_start.png"
+  }
+}

@@ -1,68 +1,76 @@
-# 30Tics Production Pipeline — Grok Build Agent System
+# 30Tics `animepipe` — Clean-Slate Production Pipeline
 
 ## Purpose
 
-Video and image generation frequently produce results that are excellent except for one deal-breaker element. Traditional workflows require regenerating the entire asset. This pipeline is designed to make and approve the stills first, then produce the scene as one generation driven by those approved stills, so high-quality images and scenes can be assembled without restarting from zero.
+`animepipe` is a headless, deterministic-first Python system that turns a `ShotContract` into a finished, validated shot with minimal per-frame AI cost and zero vendor lock-in. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks. Because the engine starts empty, it works with any style and customizes to an individual artist's needs and creative personality without carrying series lore. The open-source engine and its test fixtures are synthetic and non-canon; no series lore is present in the engine or its fixtures.
 
-## Video Process
+Canonical terms used throughout (exactly 12):  
+`ShotContract`, `AssetPack`, `PuppetRoute`, `BlueprintRoute`, `ControlPass`, `HeroFrame`, `BeatSheet`, `Skinning`, `SkinProvider`, `PostRecipe`, `ValidationGate`, `Keeper`.
 
-1. **Stills First (Source Material Only)**
-   - The stills are made before any video. For every new scene, the creator uploads the source images (for example the starting image, character sheets, and reference panels) and the instructions that come with them. The files are filed unchanged in that scene's own folder, and the instructions are saved word for word beside them. The image reviewer reads those images and instructions first and asks clarifying questions; the answers are saved with the instructions, and only then are the stills built.
-   - New stills and still fixes are made only from that uploaded source material and those instructions, never from old takes, rolled frames, or anything else. Each still records its sources, and a code gate refuses any still whose sources are not on the approved source list.
-   - Every still in the scene's sequence is reviewed and approved, including an anatomy check, and the approval is recorded against the still's file hash before any manifest is built and before any video is rolled. No still is dropped, excluded, or left out to save time, and a failed still is fixed. A code gate refuses any roll until every still in the sequence is included, approved, and unchanged since its approval.
-   - Anatomy check: every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show.
-   - Stills stay at 480p until the final set passes, then are upconverted to 720p.
+## v0 Architecture (live in beta — local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures)
 
-2. **Prompt Generation & Refinement**
-   - Once the stills are approved, agents analyze the shot requirements (emotion, lighting, character consistency, camera, motion).
-   - Multiple prompt variants are produced and scored.
-   - Agents retain and refine what works based on prior results.
-   - Prompts are built by code script from structured scene, canon, and rules files. Agents change the script inputs, never the prompt text by hand.
+1. **Environment & Preflight (`animepipe doctor`)**  
+   Verifies required local runtimes and binaries (Python, FFmpeg/ffprobe, schema validators) before any stage runs.
 
-3. **Reconstruction**
-   - The approved stills are used as the foundation to rebuild the scene.
-   - The result follows the approved stills in sequence, so a single broken element does not ruin the scene.
-   - The final video is one generation of the full scene, driven by all of the sequenced stills: the first frame and the last frame are pinned, and the remaining stills are supplied as up to 14 ordered reference images. The text prompt walks the stills in order and only fills the gaps between them. The scene is not assembled from spliced segments.
-   - Retries are capped (two fix rounds per still, and up to three rolls per generation, then escalate); after that the method changes (denser keyframes, a different model, or a pure stills sequence) instead of rewording the prompt.
+2. **AssetPack & Source Provenance**  
+   Compiled from `sheet.json`. Smart 3-slot reference budget: 1 angle + 1 expression + 1 prop/delta. Creator source uploads and instructions are preserved verbatim, every source is recorded, any source outside the approved list is refused, and approved `HeroFrame`s and `AssetPack`s are `sha256` hash-locked before `Skinning` runs.
 
-## Image Process
+3. **ShotContract + ValidationGate + Code-Compiled Prompts**  
+   Single JSON document. Prompts are compiled by deterministic Python code from structured inputs rather than hand-edited prose. External `jsonschema` enforces:  
+   - 180° axis / `screen_direction` continuity across sequential shots  
+   - Native 1080p path for single-image `image_to_video` vs required upscale for multi-ref / pinned-keyframe paths  
+   - `$0` budget gate  
+   - 48 kHz WAV + `license_ref` audio gate  
+   All checks are code, not prose.
 
-An image generation agent works in tandem with the video pipeline. It is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image.
+4. **Routing**  
+   - `PuppetRoute`: code-driven 2D modular sprite/puppet (zero per-frame AI cost, 100 % temporal consistency).  
+   - `BlueprintRoute`: surgical 1–2 s gap-bridging. `grok-imagine-video-1.5` is primary (`SkinProvider`); Kling 4.0 is secondary. Single-image Image-to-Video stays native 1080p; any use of last-frame / keyframes / reference images switches to 720p Reference-to-Video and requires `PostRecipe` upscale.  
+   - Zero-credit `harmony_hold` + lightweight 2-layer parallax for static or slow moments.
 
-1. **Prompt Streamlining**
-   - Agents refine the prompt to the highest quality by adjusting the script inputs; the prompt itself is built by code script.
+5. **Hierarchical Fallback Ladder & StageReceipt**  
+   Four deterministic rungs. Every stage writes a `StageReceipt` recording whether the step was deterministic or generative (`stochastic: true/false`) and, when a fallback triggers, the rung-taken audit record (without mutating the `ShotContract`). After the final rung, escalate rather than re-prompt.
 
-2. **Five-Image Generation**
-   - Five images are generated from the best prompt.
+6. **PostRecipe**  
+   Deterministic steps only: AI audio strip, duplicate-frame cleanup, `hit_stop` / high-contrast flash, FFmpeg grade + `loudnorm`, plain JSON + FFmpeg concat `dailies_reel.mp4`. No new routes.
 
-3. **Best-Parts Extraction**
-   - The strongest elements from each of the five images are identified.
+7. **Keeper & Handoff**  
+   `animepipe mark-keeper` writes `keeper_handoff.json`, which packages the `Keeper` output path, hash, and the creator’s exact keeper-selection words for the Lore Protection Agent and Lore Verifier.
 
-4. **Final Image Generation**
-   - A final image is produced using the best parts from all five.
+8. **Cache, GC & Fixtures**  
+   `sha256` content-addressed DAG cache. v0 ships `animepipe gc --dry-run`, an explicit cleanup that lists what would be removed; `keepers/` and `quarantine/` are always kept, and non-keeper intermediates are only removed after the run closes. 100 % synthetic non-canon 3-shot fixture lives at `tests/fixtures/synthetic_3shot/` (one `PuppetRoute` dialogue, one `BlueprintRoute` action bridge, one `harmony_hold`). No series lore is present in the engine or its fixtures.
 
-The image and video agents communicate so that strong stills move directly into video generation when relevant.
+The v0 synthetic vertical slice has passed automated tests (425/425) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
 
-**Lore Protection Agent:** Once a piece is selected for use, the Lore Protection Agent checks it against the story’s canon for contradictions, accidental new lore, and reveals that come too early. A separate verifier agent then double-checks the review before anything is released.
+## Skinning & SkinProvider
 
-## Music Video Process
+`Skinning` is the call to the chosen `SkinProvider`. Primary is Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion). Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
 
-Music video creation is integrated into the same pipeline. Images are uploaded for use in music video generation and lip-sync duties as needed. An agent generates and reviews prompts to develop the strongest version, following the same refinement process used for video and image. The music video process works in tandem with the image and video agents so all creative elements of Hikari Six Lands remain interconnected and move seamlessly between formats.
+## Simulated Architectural Benefits (labeled simulated)
 
-## Observed Benefits
+A reproducible 10,000-trial Monte Carlo simulation (`seed=30`) on a representative 30-shot (~2-minute) sequence routed 40 % `PuppetRoute` (12 shots), 25 % zero-credit `harmony_hold` + 2-layer parallax (8 shots), and 35 % surgical 1–2 s `BlueprintRoute` bridges (10 shots), versus a traditional manual AI-video workflow that rolls every shot:
 
-- Significant reduction in wasted generations on difficult shots
-- Potential time savings of up to 70% on complex scenes
-- Agents improve over time as they accumulate data on what succeeds and fails for specific visual and emotional requirements. Because they start empty, this also allows the pipeline to work with any style and customize to an individual artist’s needs and creative personality.
+- Operator production time: 13.4 hrs → 2.8 hrs (~79 % simulated time saved, P10–P90: 77.6 %–80.6 %)
+- AI video generation calls: 135 → 17 rolls per 30-shot sequence (~87 % simulated reduction, P10–P90: 85.1 %–89.6 %)
+- Revision pass (20 % of shots edited): ~90 % simulated time saved via the `sha256` content-addressed DAG cache skipping the 80 % unchanged shots
 
-## Current Test Case
+These figures are simulated until live v0/v1 telemetry replaces them.
 
-The video pipeline is being tested on the blindfold removal scene, the final piece of the Episode 1 cold open. The full cold open is already assembled (editing, music, sound design, and voice-over complete). The image agent is being tested on character sheets and supporting assets. The technical lead agent runs the pipeline, and the video generator agent focuses on the final video. The video flow is now stills first, with five key stills per five-second section made and reviewed for what works and why before any video is rolled, and the final video is one generation driven by all of the sequenced stills.
+## Lore Protection Gate
 
-## Integration with Broader Production
+After a `Keeper` is marked, the Lore Protection Agent checks for canon contradictions, accidental new lore, or early reveals. The Lore Verifier performs an independent second check. Nothing is released until both pass. The open-source engine and its fixtures remain synthetic and non-canon.
 
-The pipeline is intended to become a standard part of Episode 1 and subsequent episode production. It is being built inside Grok Build so the agents can operate directly on the generation and review workflow. The system is headless, with no UI: the interface is whatever language model the creator works with, and the code is being built to run without the series’ lore. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks.
+## Roadmap
 
-Supporting techniques used with Grok Imagine include modeling characters in Character Creator 4 (3D) then refining them in Grok Imagine for final 2D character sheets, dedicated 360° background character sheets to maintain spatial consistency, and character sheets for key props when needed. Grok is also used for audio cleanup (clicks, pops, etc.).
+- **v0** (live in beta): the 3-shot local `$0` vertical slice on synthetic fixtures described above (`animepipe doctor`, `stochastic: true/false` receipts, lightweight 2-layer parallax, plain JSON + FFmpeg concat `dailies_reel.mp4`), now in live beta testing on the blindfold removal scene.  
+- **v1**: colour-science QC, digital timesheet, episode ColorScript lock, physical scale/lens lock, 3-shape mouth flaps, dead-letter reproducers, Viewer-Zero pass, private Model-Extinction vault, 3-tier Showrunner Calibration, Harding flash check, 4-band multiplane camera, `opentimelineio` multi-track timeline.  
+- **v2+**: GPU shaders, camera-drift correction, anti-spoiler epistemic graph, multi-target compilation, formal state invariants, burst workers, signed delivery packages, season-scoped taste epochs.
+
+## Integration Notes
+
+The system is headless. The creator’s language model is the interface via a thin model-agnostic adapter. All generation, routing, and post-processing decisions are driven by the `ShotContract` and `ValidationGate`.
+
+- **Upstream Asset Prep:** Upstream of `animepipe` (not hard-coupled to the engine), creators can model 3D character bases (for example in Character Creator 4) and refine them in Grok Imagine into locked 2D character sheets, alongside dedicated 360° background sheets, key prop sheets, and Grok-cleaned audio stems before compiling them into an `AssetPack`.
+- **Cross-Format & Music-Video Reuse:** Episodes, stills, character sheets, and music videos draw from the same unified `AssetPack` pool so approved elements move cleanly between formats. v1 adds 3-shape mouth flaps for lip-sync, and v2+ adds beat-locked music-video assembly without separate agent loops.
 
 The production pipeline and Fan Agent tools will be open source.

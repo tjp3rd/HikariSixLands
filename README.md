@@ -1,7 +1,7 @@
 # 30Tics — Hikari Six Lands
 
 Independent Epic Dark Fantasy animation series.  
-Episode 1 cold open is fully assembled (editing, music, sound design, and voice-over complete); the blindfold removal scene is the final piece requiring a video and voice-over update.
+Episode 1 cold open is fully assembled (editing, music, sound design, and voice-over complete); the blindfold removal scene is the final piece requiring a video and voice-over update and is the active target for the new pipeline.
 
 **Watch the cold open (Unlisted):**  
 https://youtu.be/Ee5_rM8Ua24
@@ -12,43 +12,58 @@ https://youtu.be/Ee5_rM8Ua24
 
 ## What This Is
 
-30Tics is a human-led production of an original Epic Dark Fantasy series. The world (Hikari Six Lands) is fully written for the first five episodes. The cold open is the foundational showcase. The full sequence is assembled with editing, music, sound design, and voice-over complete; the blindfold removal scene is the final piece requiring a video and voice-over update.
+30Tics is a human-led production of an original Epic Dark Fantasy animation series. The first five episodes are written. The cold open is the foundational showcase—designed with its own natural stopping place for the current version (when the next scene is added, the title credits will be shortened by roughly a minute so the music can fade directly into the following sequence). The production is building a clean-slate, headless, deterministic animation pipeline (`animepipe`) so a solo creator can ship high-consistency cinematic episodes without vendor lock-in. The open-source engine and its test fixtures are synthetic and non-canon; no series lore or character details ship with the engine.
 
-The production uses Grok extensively for both creative direction and technical generation. A custom Grok Build agent pipeline is being developed specifically to solve the consistency and quality problems that appear when generating high-stakes cinematic video.
+The pipeline and Fan Agent tools are designed to be open source.
 
 ---
 
-## Production Pipeline (Currently in Testing)
+## Production Pipeline — Clean-Slate `animepipe`
 
-A Grok Build agent system is being designed to dramatically reduce the iteration cost of video, image, and music video generation. It learns a creator’s preferences over time so the pipeline aligns more closely with their creative taste and includes a Lore Protection Agent. The system is designed to be headless, with no UI: the interface is whatever language model the creator works with, and the code is being built to run without the series’ lore. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks.
+`animepipe` is a headless Python system. The interface is whichever language model the creator uses. The standard it is driving toward is an episode of up to 30 minutes, ready to ship in 2 weeks, while calibrating to a creator's taste over time (v1 3-tier Showrunner Calibration and v2+ season-scoped taste epochs). Core design is determinism-first: `ShotContract` schemas, external `jsonschema` `ValidationGate`, content-addressed caching, and automated checks over prose instructions.
 
-**Video core flow:**
-1. The stills are made first, before any video. For every new scene, they are made only from the source material the creator uploads (for example the starting image, character sheets, and reference panels) plus the instructions uploaded with it, never from old takes, rolled frames, or anything else; each still records its sources, and any source outside the approved source list is refused.
-2. Every still in the scene's sequence is reviewed for what works and why, including an anatomy check, and approved before any video is rolled; each approval is recorded against the still's file hash. No still is dropped to save time, and a failed still is fixed. The anatomy check is that every visible body part on both characters connects naturally to the body; parts may be hidden behind someone or something, but nothing is cut off, floating, stubbed or missing where it should show. Stills stay at 480p until the final set passes, and are then upconverted to 720p.
-3. Once the stills are approved, agents build the high-quality prompt by code script from the shot’s structured scene, canon, and rules files (no hand-written wording prompts), tailored to the exact visual and emotional requirements of a shot and to the approved stills.
-4. The approved stills are used as the foundation to reconstruct the scene at the required quality, bypassing individual generation deal-breakers (one broken element that ruins an otherwise perfect take). The final video is one generation of the full scene, driven by all of the sequenced stills: the first frame and the last frame are pinned, the remaining stills go in as up to 14 ordered reference images, and the text prompt walks the stills in order and only fills the gaps between them. The scene is not assembled from spliced segments. Retries are capped: two fix rounds per still, and up to three rolls per generation, then escalate.
+**Canonical terms (exactly 12):**  
+`ShotContract`, `AssetPack`, `PuppetRoute`, `BlueprintRoute`, `ControlPass`, `HeroFrame`, `BeatSheet`, `Skinning`, `SkinProvider`, `PostRecipe`, `ValidationGate`, `Keeper`.
 
-**Image generation flow:**
-1. Agents streamline and refine the prompt to the highest quality by adjusting the script inputs; the prompt itself is built by code script.
-2. Five images are generated from the best prompt.
-3. The strongest elements from each of the five are identified and extracted.
-4. A final image is generated using the best parts from all five.
+**v0 (live in beta — local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures):**  
+- `animepipe doctor` runtime/binary preflight check  
+- `sha256` content-addressed DAG cache  
+- `ShotContract` + external `jsonschema` `ValidationGate` (180° axis continuity, native 1080p single-image vs 720p multi-ref/keyframes guard, `$0` budget gate, 48 kHz WAV + `license_ref` audio gate)  
+- `AssetPack` compiled from `sheet.json` with smart 3-slot reference budgeting (1 angle + 1 expression + 1 prop/delta)  
+- Surgical 1–2 s gap-bridging (`BlueprintRoute` with `grok-imagine-video-1.5` primary / Kling 4.0 secondary, plus `PuppetRoute`)  
+- 4-step Hierarchical Fallback Ladder; every stage writes a `StageReceipt` with `stochastic: true/false` and rung-taken audit records  
+- Zero-credit `harmony_hold` + lightweight 2-layer parallax  
+- Deterministic `PostRecipe` (AI audio strip, duplicate-frame cleanup, `hit_stop`/flash, FFmpeg grade + `loudnorm`, plain JSON + FFmpeg concat `dailies_reel.mp4`)  
+- `animepipe mark-keeper` emits `keeper_handoff.json`  
+- 100 % synthetic non-canon test fixtures in `tests/fixtures/synthetic_3shot/`  
+- `animepipe gc --dry-run` for explicit cleanup listing  
 
-**Music video flow:**
-1. Images are uploaded for use in music video generation and lip-sync as needed.
-2. Agents generate and refine the prompt to the highest quality (same process as video and image).
-3. The music video is generated using the refined prompt and uploaded images.
-4. The process works in tandem with the image and video agents so elements move seamlessly between formats.
+The v0 synthetic vertical slice passed automated tests (425/425) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
 
-This image system is used for character sheets (characters, 360° backgrounds, and items) as well as any other required image. The image, video, and music video agents communicate so that strong stills and elements move directly between formats when relevant.
+**v1 (studio quality):** colour-science QC, digital timesheet, episode ColorScript lock, physical scale/lens lock, 3-shape mouth flaps, dead-letter reproducers, Viewer-Zero pass, private Model-Extinction vault, 3-tier Showrunner Calibration, Harding flash check, 4-band multiplane camera, `opentimelineio` multi-track timeline.
 
-**Lore Protection Agent:** Once a piece is selected for use, the Lore Protection Agent checks it against the story’s canon for contradictions, accidental new lore, and reveals that come too early. A separate verifier agent then double-checks the review before anything is released.
+**v2+ (franchise scale):** GPU shaders, camera-drift correction, anti-spoiler epistemic graph, multi-target compilation, formal state invariants, burst workers, signed delivery packages, season-scoped taste epochs.
 
-This approach has already shown the potential to cut total production time on difficult shots by up to 70%. Agents are also being trained on what works, what fails, and why, so prompt quality improves over time rather than remaining static.
+Primary `SkinProvider` is Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`). Kling 4.0 is the secondary comparator. Midjourney is strictly optional and outside the automated path.
 
-The production pipeline and Fan Agent tools will be open source.
+---
 
-**Current status:** The pipeline is being tested on the blindfold removal scene (the final piece of the cold open). The video flow is stills first: five key stills per five-second section are made and reviewed for what works and why before any video is rolled, and the final video is one generation driven by all of the sequenced stills. For every new scene, the creator uploads the source images and their instructions; the image reviewer reads them first and asks clarifying questions, the answers are saved with the instructions, and only then are the stills built. The cold open is designed with its own natural stopping place for the current version. When the next scene is added, the title credits will be shortened (by roughly a minute) so the music can fade directly into the following sequence.
+## Architectural Simulation (labeled simulated)
+
+A 10,000-trial Monte Carlo simulation (`seed=30`) on a representative 30-shot (~2-minute) sequence routed 40 % `PuppetRoute` (12 shots), 25 % zero-credit `harmony_hold` + 2-layer parallax (8 shots), and 35 % surgical 1–2 s `BlueprintRoute` bridges (10 shots), versus a traditional manual AI-video workflow that rolls every shot.
+
+Simulated results (all medians, P10–P90):  
+- Operator production time: 13.4 hrs → 2.8 hrs (~79 % simulated time saved, P10–P90: 77.6 %–80.6 %)  
+- AI video generation calls: 135 → 17 rolls per 30-shot sequence (~87 % simulated reduction, P10–P90: 85.1 %–89.6 %)  
+- Revision pass (20 % of shots edited): ~90 % simulated time saved via the `sha256` content-addressed DAG cache skipping the 80 % unchanged shots.  
+
+These figures are simulated until live v0/v1 telemetry replaces them.
+
+---
+
+## Lore Protection
+
+Once a `Keeper` is selected, the Lore Protection Agent checks it against canon for contradictions, accidental new lore, or early reveals. An independent Verifier double-checks before anything is released. The open-source engine and its test fixtures remain synthetic and non-canon.
 
 ---
 
@@ -62,35 +77,71 @@ A Grok Build Fan Agent is in development to support the longer-term ecosystem:
 - Solana-based land purchase
 - In-game tables for Hikari card game tournaments (standard play, casual, or high-stakes “for blood” variants)
 - Music videos created with Grok Build featuring series characters, released alongside new songs that are part of the story when episodes or clips drop
-- Every post, GIF, or clip the Fan Agent picks or creates goes through the Lore Protection Agent before it is shared
+- Every post, GIF, or clip the Fan Agent picks or creates goes through the Lore Protection Agent and its independent Verifier before it is shared
 - Museum / lore archive
 - On-chain DAO (designed with Grok) that transfers full ownership of the Hikari franchise to the fans — all characters, all stories, and the broader ecosystem — once all three books are completed for animation.
 
-This is being built as an extension of the animation production rather than a separate product. The Fan Agent ecosystem (card game, museum, marketplace, music videos, and related features) also serves as the live beta for the real-world Hikari app. Humans will be able to watch and share videos, clips, and music, and use the card game, museum, marketplace, and other features. Social interaction data will be used to refine what works. Grok will be leaned on heavily to build and refine the human-facing version for long-term use.
+This is being built as an extension of the animation production rather than a separate product. The Fan Agent ecosystem (card game, museum, marketplace, music videos, and related features) also serves as the live beta for the real-world Hikari app. Humans will be able to watch and share videos, clips, and music, and use the card game, museum, marketplace, and other features. Social interaction data will be used to refine what works. Grok will be leaned on heavily to build and refine the human-facing version for long-term use. The production pipeline and Fan Agent tools will be open source.
 
 ---
 
 ## How Grok Is Used
 
-- **Grok Imagine** — Keyframe generation, character consistency (face, expression, lighting, jewelry, emotion), 2D/4K cinematic prompting, multi-reference sequencing, and some sound effects
-  - Characters are first modeled in Character Creator 4 (3D), then refined in Grok Imagine to create the final 2D character sheets and locked references used for generation.
+- **Grok Imagine** — `HeroFrame` and motion generation (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`), character consistency (face, expression, lighting, jewelry, emotion), 2D cinematic prompting, multi-reference sequencing, and sound effects
+  - Upstream of `animepipe`, characters are first modeled in Character Creator 4 (3D), then refined in Grok Imagine to create locked 2D character sheets.
   - Character sheets are used for every main character to lock face, hair, outfit, and proportions.
-  - A dedicated character sheet is created for the scene background (360° reference) so Imagine maintains spatial consistency and does not invent mismatched or scrambled elements.
-  - Important props and items also receive character sheets when consistency is difficult.
-- **Audio cleanup** — Grok is used to clean clicks, pops, and other audio artifacts, and to generate some sound effects.
+  - A dedicated 360° background sheet is created for scene environments so Imagine maintains spatial consistency and does not invent mismatched elements.
+  - Important props and items also receive sheets when consistency is difficult.
+- **Audio cleanup** — Grok is used to clean clicks, pops, and other audio artifacts, and to generate select sound effects.
 - **Grok as Editor** — Multi-year iterative critique of the first five episodes; used to identify and resolve structural, character, and emotional issues until the writing reached the required level.
-- **Grok Build Agents** — Script-built prompt generation, generation selection, keyframe extraction, and pipeline automation for both video and image (currently under active testing). An image agent generates five images from a refined prompt, extracts the strongest elements from each, and produces a final image. The image and video agents work in tandem so stills move into video generation when relevant, plus a Lore Protection Agent and verifier that keep canon consistent. A Grok Build code-auditor agent audits and hardens the repository’s code.
-- **Python automation** — Supporting production pipeline for Episode 1.
+- **Grok Build Agents** — Coordinate the clean-slate `animepipe` pipeline (deterministic code-compiled prompts, `ShotContract` validation, routing, `PostRecipe`, and `Keeper` handoff), run the Lore Protection Agent and independent Verifier canon gates, and run a codebase-gardening/auditor agent to harden repository code.
+- **Python automation** — Core deterministic `animepipe` engine, DAG caching, schema gates, and post-processing.
 - **Critique loops** — Ongoing visual, pacing, and consistency refinement.
-- **Supporting tools** — Filmora for final video editing, Audacity for audio editing, Canva for design and supporting assets, Suno for original music (lyrics written in-house), Fantasy+ for additional music and sound effects, Fish.audio for voice-overs, and Dipsec (Fiverr) for specific sound effects (rowboat, water, chains, chain whispers).
-
-The production pipeline and Fan Agent tools will be open source.
+- **Supporting tools** — Filmora for final video editing, Audacity for audio editing, Canva for design and supporting assets, Suno for original music (lyrics written in-house), Fantasy+ for additional music and sound effects, Fish.audio for voice-overs, and Dipsec (Fiverr) for specific sound effects.
 
 ---
 
-## Example Prompts (Grok-Generated)
+## Development Story
 
-The following are real prompts generated for a scene involving Madeline and Olaris. They demonstrate the level of locking and specificity currently being used (character sheets, hair lock, blindfold motion, fixed camera, background consistency, etc.).
+The first five episodes were written and rewritten over approximately five years while the writing craft was being developed to the level required for the series. Grok use began around December 2024. Grok was used as a primary editorial collaborator with explicit parameters for the target quality of the work.
+
+By early 2026 the writing had reached the intended standard: rich, lived-in lore and characters designed to be cared about or actively opposed. Attention then shifted to animation. Advances in Grok Imagine made high-quality cinematic generation viable for a solo production. The cold open has been completed to the current state through continuous generation, critique, and refinement. The remaining work is the blindfold removal scene, which is now the live beta target for `animepipe` v0 after the synthetic vertical slice passed automated tests (425/425) and codebase review.
+
+Three to four years earlier, while testing story themes for proof of concept, the HikariSixLands YouTube channel reached 90 subscribers. Posting paused once the refinement and animation work began; a relaunch is planned after the cold open and Episode 1 are ready.
+
+---
+
+## Why This Is a Grok for Builders Showcase
+
+`animepipe` is a clean-slate, open-source, headless pipeline built on Grok Build and Grok Imagine 2.0 / 1.5. It demonstrates zero vendor lock-in, deterministic schemas, model-agnostic adapters, content-addressed caching, and a lore-free engine that can be reused for any style. The v0 vertical slice proves the full path from `ShotContract` to `Keeper` at `$0` on synthetic fixtures before any studio-scale features or series scenes are added.
+
+Grok for Builders support directly accelerates:
+- Completion of the final cold open scene and full Episode 1
+- Iteration speed on the `animepipe` production pipeline
+- Scaling of the Fan Agent and supporting ecosystem tools (which also serve as the live beta for the real-world Hikari app)
+- Broader use of Grok Build, Grok Imagine, and related capabilities across the series
+- Gameplay simulations and refinement of the fully designed card game until it reaches the intended level of intensity and joy
+
+The cold open is the proof of concept. The `animepipe` pipeline and Fan Agent are the systems being built to make the rest of the series sustainable.
+
+MVP portions of the builds are planned to launch alongside the cold open. The Fan Agent will create GIFs and share cleared stills, music, techniques, and approved showcase prompts to socials and other fans in real time as subsequent scenes are produced and completed—with every drop passing the Lore Protection Agent and its independent Verifier first.
+
+---
+
+## Current Status
+
+- First 5 episodes: written
+- Episode 1 cold open: fully assembled (editing, music, sound design, and voice-over complete); the blindfold removal scene is the final piece requiring a video and voice-over update
+- `animepipe` v0: local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures (`tests/fixtures/synthetic_3shot/`) passed automated tests (425/425) and codebase review — now live in beta testing on the blindfold removal scene
+- Fan Agent / Agent Land: design complete, implementation in progress
+
+**Next:** Complete live beta testing on the blindfold removal scene with `animepipe` v0, then move into v1 studio-quality features and expand the surrounding ecosystem tools.
+
+---
+
+## Prior-Run Reference Prompts
+
+The following are prior-run reference prompts generated for a scene involving Madeline and Olaris. They are kept for reference and will be updated once the new `animepipe` build generates new ones.
 
 **First example (Grok bot):**
 
@@ -130,41 +181,5 @@ BLINDFOLD: solid soft heavy cotton cloth that stays completely intact. Never rip
 0-5s: Madeline starts serene, eyes closed under the blindfold, soft trusting smile. Blindfold starts held in both of Olaris’s hands. He slowly lifts it upward. Once it clears her face, he lets go of the end in his right hand and the intact blindfold falls behind her head. Her eyes open around 4-5 seconds.
 5-8s: Wonder. She takes in the scenery with loving awe. Gentle fluid head movement, lips softly parted, not speaking. Olaris watches with a soft warm affectionate smile.
 8-15s: She says “Olaris… this place… it’s so beautiful.” with natural soft lip movement. Then her eyes turn first and her head follows in a slow smooth turn toward him. Their eyes meet and they hold the warm loving look to the end, leaning slightly closer. Small soft smiles, one slow blink. Both breathe softly.
-Warm moonlight, subtle purple tint. Hand-drawn 2D anime, cel-shaded, matching the starting image. Pure love, wonder and awe. No tears, no sparkles. Absolutely no braid on the side of her head.
+Warm moonlight, subtle purple tint. Hand-drawn 2D anime, cel-shaded, matching the starting image. Pure love, wonder and awe. No tears, no sparkles. Absolutely no braid on the side of the head.
 ```
-
----
-
-## Development Story
-
-The first five episodes were written and rewritten over approximately five years while the writing craft was being developed to the level required for the series. Grok use began around December 2024. Grok was used as a primary editorial collaborator with explicit parameters for the target quality of the work.
-
-By early 2026 the writing had reached the intended standard: rich, lived-in lore and characters designed to be cared about or actively opposed. Attention then shifted to animation. Advances in Grok Imagine made high-quality cinematic generation viable for a solo production. The cold open has been completed to the current state through continuous generation, critique, and refinement. The remaining work is the blindfold removal scene, which is also serving as the live test case for the new agent pipeline.
-
-Three to four years earlier, while testing story themes for proof of concept, the HikariSixLands YouTube channel reached 90 subscribers. Posting paused once the refinement and animation work began; a relaunch is planned after the cold open and Episode 1 are ready.
-
----
-
-## Why Ultra Access Matters
-
-Ultra would directly accelerate:
-- Completion of the final cold open scene and full Episode 1
-- Iteration speed on the agent production pipeline
-- Scaling of the Fan Agent and supporting ecosystem tools (which also serve as the live beta for the real-world Hikari app)
-- Broader use of Grok Build, Imagine, and related capabilities across the series
-- Gameplay simulations and refinement of the fully designed card game until it reaches the intended level of intensity and joy
-
-The cold open is the proof of concept. The pipeline and Fan Agent are the systems being built to make the rest of the series sustainable.
-
-MVP portions of the builds are planned to launch alongside the cold open. The Fan Agent will create GIFs and drop stills, music, prompts used, and techniques to socials and other fans in real time as subsequent scenes are produced and completed.
-
----
-
-## Current Status
-
-- First 5 episodes: written
-- Episode 1 cold open: fully assembled (editing, music, sound design, and voice-over complete; the blindfold removal scene is the final piece requiring a video and voice-over update)
-- Agent production pipeline: in active testing on the blindfold removal scene (final piece of the cold open); its final video is one generation driven by all of the approved sequenced stills
-- Fan Agent / Agent Land: design complete, implementation in progress
-
-**Next:** Finish the final cold open scene with the new pipeline, then begin expanding the surrounding production and ecosystem tools.

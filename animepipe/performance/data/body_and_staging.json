@@ -1,0 +1,222 @@
+{
+  "schema_version": "1.0",
+  "clean_room_notice": "Clean-room original wording written for this pipeline. Laban Movement Analysis terms, Body Action and Posture (BAP) style posture cues, and Hall's proxemic zone names are used as general craft vocabulary with our own plain-language descriptions. No motion-capture data, dataset annotations, licensed manual prose, or third-party tables are included.",
+  "laban_effort_factors": {
+    "weight": {
+      "indulging": "light",
+      "fighting": "strong",
+      "visual_cues": "Light movement looks buoyant, delicate, and easy to redirect, with soft landings and lifted limbs. Strong movement looks grounded, heavy, and deliberate, with planted feet and visible muscular intent."
+    },
+    "time": {
+      "indulging": "sustained",
+      "fighting": "sudden",
+      "visual_cues": "Sustained movement stretches out, lingers, and eases between poses. Sudden movement snaps, jerks, or starts and stops abruptly, reading as urgent or startled."
+    },
+    "space": {
+      "indulging": "indirect",
+      "fighting": "direct",
+      "visual_cues": "Indirect movement wanders, curves, or spreads through several directions, often scanning or uncertain. Direct movement travels in one straight, focused line toward a clear target, reading as intent or resolve."
+    },
+    "flow": {
+      "indulging": "free",
+      "fighting": "bound",
+      "visual_cues": "Free flow moves loosely and is hard to stop mid-way, reading as open, released, or unguarded. Bound flow is controlled and ready to stop at any instant, reading as restrained, careful, or tense."
+    }
+  },
+  "laban_basic_efforts": {
+    "float": {
+      "weight": "light",
+      "time": "sustained",
+      "space": "indirect",
+      "flow_tendency": "free",
+      "description": "A light, slow, meandering motion that drifts without a fixed target, as if carried by air.",
+      "dramatic_use": "Dreaminess, gentle wonder, faint hope, or a character lost in memory."
+    },
+    "punch": {
+      "weight": "strong",
+      "time": "sudden",
+      "space": "direct",
+      "flow_tendency": "bound",
+      "description": "A strong, quick, straight-line thrust that commits force in one direction.",
+      "dramatic_use": "A decisive declaration, a sudden burst of anger, or a firm point of resolve (non-combat emphasis gestures)."
+    },
+    "glide": {
+      "weight": "light",
+      "time": "sustained",
+      "space": "direct",
+      "flow_tendency": "free",
+      "description": "A light, slow, straight movement that slides smoothly toward a destination.",
+      "dramatic_use": "Calm reassurance, tenderness, composed grace, or a smooth offering of the hand."
+    },
+    "slash": {
+      "weight": "strong",
+      "time": "sudden",
+      "space": "indirect",
+      "flow_tendency": "free",
+      "description": "A strong, quick, sweeping motion that cuts across space in a wide arc.",
+      "dramatic_use": "Outburst of frustration, dramatic rejection, or a sweeping dismissal."
+    },
+    "dab": {
+      "weight": "light",
+      "time": "sudden",
+      "space": "direct",
+      "flow_tendency": "bound",
+      "description": "A light, quick, precise touch directed at one exact point.",
+      "dramatic_use": "A small moment of realization, a delicate gesture of care, or a quick nervous adjustment."
+    },
+    "wring": {
+      "weight": "strong",
+      "time": "sustained",
+      "space": "indirect",
+      "flow_tendency": "bound",
+      "description": "A strong, slow, twisting motion that pulls against itself in several directions.",
+      "dramatic_use": "Inner conflict, grief, anguish, or hands twisting together in worry."
+    },
+    "flick": {
+      "weight": "light",
+      "time": "sudden",
+      "space": "indirect",
+      "flow_tendency": "free",
+      "description": "A light, quick, scattered motion that flicks outward loosely.",
+      "dramatic_use": "Playful teasing, a breezy brush-off, nervous fidgeting, or a quick glance-away gesture."
+    },
+    "press": {
+      "weight": "strong",
+      "time": "sustained",
+      "space": "direct",
+      "flow_tendency": "bound",
+      "description": "A strong, slow, steady push along one straight line.",
+      "dramatic_use": "Solemn determination, earnest persuasion, bearing a heavy emotional weight, or slowly lowering a hand in acceptance."
+    }
+  },
+  "laban_shape_modes": {
+    "shape_flow": {
+      "description": "The body changes its own form in relation to itself, growing, shrinking, curling, or opening without aiming at anything outside.",
+      "staging_cue": "Use for internal emotional shifts: shoulders curling inward in shame or grief, the chest opening in relief or wonder."
+    },
+    "directional": {
+      "description": "The body extends toward or away from a point in space along a spoke-like or arc-like path.",
+      "staging_cue": "Use for reaching toward another character, turning away, pointing, or offering, where the line of the body shows who or what holds attention."
+    },
+    "carving": {
+      "description": "The body shapes itself three-dimensionally around the surrounding space, molding, enclosing, or sweeping through volume.",
+      "staging_cue": "Use for embracing, shielding, cradling an object, or expansive gestures that claim or surround the space."
+    }
+  },
+  "bap_posture_cues": {
+    "head_tilt_curious": {
+      "region": "head",
+      "description": "The head rolls slightly to one side while the gaze stays on the subject.",
+      "prompt_phrase": "head tilts gently to one side with curious attention"
+    },
+    "chin_tuck_guarded": {
+      "region": "head",
+      "description": "The chin lowers toward the chest and the eyes look up from under the brow, closing the body off.",
+      "prompt_phrase": "chin tucked down, guarded eyes glancing up from beneath the brow"
+    },
+    "chin_lift_defiant": {
+      "region": "head",
+      "description": "The chin rises and the head tips slightly back, exposing the throat and asserting status.",
+      "prompt_phrase": "chin lifted, looking down with quiet defiance"
+    },
+    "shoulder_drop_exhale": {
+      "region": "shoulders",
+      "description": "The shoulders sink as breath is released, letting go of held tension.",
+      "prompt_phrase": "shoulders drop with a slow relieved exhale"
+    },
+    "shoulder_rise_tension": {
+      "region": "shoulders",
+      "description": "The shoulders lift toward the ears and tighten, often with a held breath.",
+      "prompt_phrase": "shoulders rise and tighten, breath held in tension"
+    },
+    "spine_open_wonder": {
+      "region": "torso",
+      "description": "The spine lengthens and the chest opens upward, as if drawn toward something awe-inspiring.",
+      "prompt_phrase": "spine lengthens and chest opens upward in quiet wonder"
+    },
+    "torso_lean_forward_engaged": {
+      "region": "torso",
+      "description": "The upper body inclines toward the other character or point of interest, signaling attention.",
+      "prompt_phrase": "torso leans forward, fully engaged and attentive"
+    },
+    "torso_recoil_startled": {
+      "region": "torso",
+      "description": "The upper body jerks backward away from a sudden stimulus.",
+      "prompt_phrase": "torso recoils sharply backward, startled"
+    },
+    "hands_open_receptive": {
+      "region": "hands",
+      "description": "The palms turn upward or outward with relaxed fingers, showing openness.",
+      "prompt_phrase": "hands open with palms turned upward, receptive"
+    },
+    "hands_clenched_resolve": {
+      "region": "hands",
+      "description": "The fingers close firmly into fists, showing determination or contained emotion.",
+      "prompt_phrase": "hands clench into firm fists with quiet resolve"
+    },
+    "head_slow_turn_scan": {
+      "region": "head",
+      "description": "The head rotates slowly from side to side as the eyes search the surroundings.",
+      "prompt_phrase": "head turns slowly, scanning the surroundings"
+    },
+    "posture_still_grounded": {
+      "region": "whole_body",
+      "description": "The body holds a balanced, upright, motionless stance with weight settled evenly.",
+      "prompt_phrase": "standing perfectly still, balanced and grounded"
+    },
+    "head_bow_grief": {
+      "region": "head",
+      "description": "The head lowers slowly and the neck relaxes, letting the face fall out of view.",
+      "prompt_phrase": "head bows slowly, face lowering in grief"
+    },
+    "torso_turn_away_withdrawn": {
+      "region": "torso",
+      "description": "The torso rotates away from the other character, reducing shared front-facing space.",
+      "prompt_phrase": "torso turns away, withdrawing from the other"
+    },
+    "weight_shift_hesitant": {
+      "region": "whole_body",
+      "description": "The weight rocks slightly between the feet without committing to a step.",
+      "prompt_phrase": "weight shifts hesitantly from foot to foot"
+    },
+    "arms_cross_closed": {
+      "region": "arms",
+      "description": "The arms fold across the chest, forming a barrier in front of the body.",
+      "prompt_phrase": "arms folded across the chest, closed off"
+    }
+  },
+  "hall_proxemics": {
+    "intimate": {
+      "distance_m": [
+        0.0,
+        0.45
+      ],
+      "framing_hint": "Extreme close-up or tight two-shot; faces and hands fill the frame.",
+      "emotional_effect": "Deep trust, tenderness, secrecy, or intense confrontation at very close range."
+    },
+    "personal": {
+      "distance_m": [
+        0.45,
+        1.2
+      ],
+      "framing_hint": "Close-up to medium close-up; head and shoulders of both characters visible.",
+      "emotional_effect": "Warm conversation between familiar characters, quiet empathy, or personal tension."
+    },
+    "social": {
+      "distance_m": [
+        1.2,
+        3.6
+      ],
+      "framing_hint": "Medium shot to medium-wide; full upper bodies and gestures readable.",
+      "emotional_effect": "Polite, formal, or neutral interaction; emotional distance or guarded courtesy."
+    },
+    "public": {
+      "distance_m": [
+        3.6,
+        7.6
+      ],
+      "framing_hint": "Wide or establishing shot; full figures set against the environment (zone extends beyond 7.6 m).",
+      "emotional_effect": "Isolation, awe at scale, authority, or a character standing apart from others."
+    }
+  }
+}

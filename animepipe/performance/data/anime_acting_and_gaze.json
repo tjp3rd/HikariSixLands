@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0",
+  "clean_room_notice": "Clean-room original text. All descriptions, timing rules, and prompt cues in this file were written from general animation and oculomotor craft knowledge. Only standard FACS eye-direction code identifiers (AU61-AU64, AU69) are referenced; no third-party prose, tables, data, or model weights are reproduced.",
+  "cadence_modes": {
+    "on_1s": {
+      "fps_effective_at_24": 24.0,
+      "use_case": "A new drawing every frame at 24 fps. Reserved for fast, fluid motion: quick eye shifts, micro-tremors, a sharp turn of the head, or a sudden emotional break.",
+      "prompt_cue": "animate on ones: smooth full-frame motion, rapid precise eye movement"
+    },
+    "on_2s": {
+      "fps_effective_at_24": 12.0,
+      "use_case": "A new drawing every two frames at 24 fps. The default dialogue and acting cadence: readable, controlled movement with a crisp drawn feel.",
+      "prompt_cue": "animate on twos: steady, controlled acting motion"
+    },
+    "on_3s": {
+      "fps_effective_at_24": 8.0,
+      "use_case": "A new drawing every three frames at 24 fps. Slow, heavy, or solemn motion where the reduced drawing rate itself conveys weight, hesitation, or quiet grief.",
+      "prompt_cue": "animate on threes: slow, deliberate, weighty movement"
+    },
+    "moving_hold": {
+      "fps_effective_at_24": 8.0,
+      "use_case": "A held pose that keeps a faint trace of life (breathing, tiny eye drift, hair settling) instead of freezing into a dead still. Used for listening, absorbing a reveal, or sustaining an emotion without going static.",
+      "prompt_cue": "moving hold: the pose holds but stays subtly alive with soft breathing and tiny eye drift, never a frozen still"
+    }
+  },
+  "acting_principles": {
+    "ma_hold": {
+      "name": "Ma hold (held stillness)",
+      "timing_rule": "Before or after a reveal or key line, hold the pose for roughly 0.5-2.0 s with only breathing and a possible blink, letting the moment land before the next action.",
+      "prompt_cue": "a quiet held pause (ma) with only gentle breathing, letting the moment settle"
+    },
+    "staggered_face_change": {
+      "name": "Staggered face change",
+      "timing_rule": "Emotional changes reach the face in sequence rather than all at once: brows and eyes shift first, then the mouth follows about 2-6 frames later.",
+      "prompt_cue": "the brows and eyes change first, and the mouth follows a beat later"
+    },
+    "pre_line_inhale": {
+      "name": "Pre-line inhale",
+      "timing_rule": "Just before a spoken line, show a visible inhale (chest and shoulders rise slightly) about 0.2-0.5 s before the first syllable.",
+      "prompt_cue": "a small visible inhale just before speaking"
+    },
+    "exhale_shoulder_drop": {
+      "name": "Exhale shoulder drop",
+      "timing_rule": "After a line or a release of tension, the shoulders drop and the chest settles with the exhale over about 0.4-1.0 s.",
+      "prompt_cue": "shoulders drop softly as the breath is released"
+    },
+    "eye_leads_head": {
+      "name": "Eye leads head",
+      "timing_rule": "When attention shifts, the eyes move to the new target first and the head follows after a short delay of about 2-6 frames (overlapping action).",
+      "prompt_cue": "the eyes turn first, then the head follows smoothly a moment later"
+    },
+    "blink_on_head_turn": {
+      "name": "Blink on head turn",
+      "timing_rule": "On a large gaze or head turn, place a blink near the start of the turn so the eyes close briefly while the gaze relocates.",
+      "prompt_cue": "a quick blink as the head turns to the new direction"
+    },
+    "micro_settle": {
+      "name": "Micro settle",
+      "timing_rule": "After a movement ends, allow a small secondary settle (hair, clothing, a slight head bob) over about 0.2-0.5 s rather than stopping abruptly.",
+      "prompt_cue": "the motion ends with a small natural settle"
+    },
+    "weight_before_motion": {
+      "name": "Weight before motion",
+      "timing_rule": "Before a significant move or gesture, show a brief anticipation or weight shift (lean, shoulder set, breath) of about 0.2-0.5 s.",
+      "prompt_cue": "a slight weight shift and anticipation before moving"
+    }
+  },
+  "oculomotor_grammar": {
+    "mutual_lock": {
+      "facs_gaze_codes": [
+        "AU69"
+      ],
+      "description": "Steady eye contact with the other person, held without wandering; conveys connection, resolve, or challenge.",
+      "prompt_cue": "eyes lock steadily with the other person and hold"
+    },
+    "gaze_aversion_down": {
+      "facs_gaze_codes": [
+        "AU64"
+      ],
+      "description": "The eyes drop downward away from the other person; conveys shame, sadness, hesitation, or vulnerability.",
+      "prompt_cue": "eyes lower and look down, avoiding eye contact"
+    },
+    "gaze_aversion_side": {
+      "facs_gaze_codes": [
+        "AU61",
+        "AU62"
+      ],
+      "description": "The eyes turn away to one side while the head stays mostly forward; conveys guardedness, discomfort, or withheld feeling.",
+      "prompt_cue": "eyes slide away to the side, avoiding the other's gaze"
+    },
+    "slow_pan_scan": {
+      "facs_gaze_codes": [
+        "AU61",
+        "AU62"
+      ],
+      "description": "A slow, smooth sweep of the eyes across a scene from one side to the other, with the head following slightly later; conveys taking in a vista or wonder.",
+      "prompt_cue": "eyes slowly sweep across the scene, the head following gently"
+    },
+    "saccade_snap": {
+      "facs_gaze_codes": [
+        "AU61",
+        "AU62",
+        "AU63",
+        "AU64"
+      ],
+      "description": "A quick, sharp jump of the eyes to a new target; conveys sudden notice, alarm, or realization.",
+      "prompt_cue": "eyes snap quickly to the new target"
+    },
+    "pupil_dilation_wonder": {
+      "facs_gaze_codes": [],
+      "description": "Pupils widen and the eyes open slightly; conveys wonder, awe, surprise, or sudden emotional openness.",
+      "prompt_cue": "pupils widen as the eyes open with wonder"
+    },
+    "highlight_catchlight_bloom": {
+      "facs_gaze_codes": [],
+      "description": "The eye highlights brighten and grow, giving the eyes a luminous, alive quality; conveys hope, joy, or emotional warmth.",
+      "prompt_cue": "eye highlights brighten and bloom, making the eyes glisten with light"
+    },
+    "tear_well_progression": {
+      "facs_gaze_codes": [],
+      "description": "Moisture gathers along the lower lid and builds into a visible pool before a tear may fall; conveys rising grief, tenderness, or overwhelmed feeling.",
+      "prompt_cue": "tears slowly well up along the lower eyelids"
+    },
+    "soft_unfocused_memory": {
+      "facs_gaze_codes": [],
+      "description": "The gaze drifts and loses focus, as if looking past the scene into a memory; conveys nostalgia, recollection, or distant thought.",
+      "prompt_cue": "eyes soften and lose focus, gazing into a distant memory"
+    }
+  },
+  "eye_detail_stages": {
+    "dry_neutral": {
+      "stage": 0,
+      "description": "Dry, neutral eyes with normal small highlights and no visible moisture."
+    },
+    "catchlight_lift": {
+      "stage": 1,
+      "description": "Highlights brighten slightly and the eyes look more alert and alive, still dry."
+    },
+    "lower_lid_glisten": {
+      "stage": 2,
+      "description": "A faint wet glisten appears along the lower eyelid line."
+    },
+    "brimming_pool": {
+      "stage": 3,
+      "description": "Tears pool visibly along the lower lids and brim at the edges without falling."
+    },
+    "single_track": {
+      "stage": 4,
+      "description": "A single tear escapes and trails down the cheek."
+    }
+  }
+}

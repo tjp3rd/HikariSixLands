@@ -1,0 +1,33 @@
+{
+  "shot_id": "syn_shot_03_hold",
+  "route": "PuppetRoute",
+  "duration_s": 2,
+  "fps": 24,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "cadence": "on_2s",
+  "screen_direction": "L_to_R",
+  "transition": "cut",
+  "asset_pack": "asset_pack",
+  "seed": 303,
+  "puppet": {
+    "mode": "harmony_hold"
+  },
+  "post": {
+    "strip_ai_audio": true,
+    "dedup_frames": false,
+    "hit_stop": null,
+    "impact_flash": null,
+    "camera_shake": null,
+    "upscale": "none",
+    "grade": "elden_dark_fantasy",
+    "loudnorm": false
+  },
+  "budget": {
+    "allow_paid": false,
+    "max_cost_usd": 0,
+    "estimated_cost_usd": 0
+  }
+}

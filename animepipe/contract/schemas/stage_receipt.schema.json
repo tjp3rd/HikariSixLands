@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animepipe.local/schemas/stage_receipt.schema.json",
+  "title": "StageReceipt",
+  "description": "Content-addressed record of one pipeline stage run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shot_id",
+    "stage",
+    "input_hash",
+    "output_paths",
+    "output_hashes",
+    "stochastic",
+    "passed",
+    "errors",
+    "cost_usd",
+    "timestamp_utc"
+  ],
+  "properties": {
+    "shot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "output_hashes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "stochastic": {
+      "type": "boolean"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cost_usd": {
+      "type": "number",
+      "minimum": 0
+    },
+    "fallback_audit": {
+      "$ref": "#/$defs/fallback_audit"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "fallback_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rung",
+        "action",
+        "reason",
+        "trigger_hash"
+      ],
+      "properties": {
+        "rung": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trigger_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
