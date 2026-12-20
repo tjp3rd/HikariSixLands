@@ -27,7 +27,7 @@ SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 def cli(*args: str, cwd: Path = ROOT) -> tuple[int, dict]:
     proc = subprocess.run(
-        [sys.executable, "-m", "animepipe.cli", "--json", *args],
+        [sys.executable, "-B", "-m", "animepipe.cli", "--json", *args],
         cwd=str(cwd), capture_output=True, text=True, timeout=600,
     )
     try:
@@ -98,7 +98,7 @@ def test_a_doctor_passes():
 
 
 def test_python_dash_m_animepipe_matches_cli():
-    proc = subprocess.run([sys.executable, "-m", "animepipe", "doctor"], cwd=str(ROOT),
+    proc = subprocess.run([sys.executable, "-B", "-m", "animepipe", "doctor"], cwd=str(ROOT),
                           capture_output=True, text=True, timeout=120)
     assert proc.returncode == 0
     assert json.loads(proc.stdout)["passed"] is True

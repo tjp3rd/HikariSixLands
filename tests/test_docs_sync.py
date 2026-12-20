@@ -1,7 +1,7 @@
 """Docs drift check: keeps the Diataxis docs/ library in sync with the code and clean-room.
 
 Checks:
-1. The 15 required docs/ files exist and are non-empty.
+1. The 21 required docs/ files exist and are non-empty.
 2. CLI subcommand parity between animepipe/cli.py and docs/reference/cli-reference.md.
 3. All 12 canonical terms appear in the glossary and in docs/INDEX.md.
 4. No retired terms, bot names, internal paths, or private lore in the animepipe REQUIRED_DOCS subset.
@@ -12,6 +12,7 @@ Checks:
 from __future__ import annotations
 
 import argparse
+import sys
 import re
 from pathlib import Path
 from urllib.parse import unquote
@@ -19,6 +20,9 @@ from urllib.parse import unquote
 import pytest
 
 from animepipe.cli import build_parser
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_term_hashes import contains_private_term
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -35,10 +39,16 @@ REQUIRED_DOCS = (
     "how-to/mark-keeper-handoff.md",
     "how-to/troubleshoot-fallback-and-gc.md",
     "how-to/direct-performance-beats.md",
+    "how-to/assemble-sequence-and-edl.md",
+    "how-to/run-qa-gate-and-regression.md",
+    "how-to/run-episode-sequence.md",
+    "how-to/master-delivery-exports.md",
     "reference/glossary-12-terms.md",
     "reference/cli-reference.md",
     "reference/receipt-and-cache-spec.md",
     "reference/performance-vocabulary.md",
+    "reference/provider-matrix.md",
+    "reference/qa-and-continuity-checks.md",
     "explanation/architecture-and-guardrails.md",
 )
 
@@ -52,8 +62,7 @@ CANONICAL_TERMS = (
 # Split literals so this file itself does not trip the repository-wide retired-term sweep.
 BANNED_STRINGS = (
     "ani" "mpipe", "shot" "manifest", "sheet" "manifest",
-    "30" "tics", "hik" "ari", "elo" "wen", "tash" "ika", "tad" "ashi", "sam" "wise", "iro" "ha", "mam" "ori",
-    "grok" " bot", "/home" "/box", "/workspace" "/bot army",
+    "/home" "/box", "/workspace" "/bot army",
 )
 
 LOCKED_AUTHORIZATION_SENTENCE = (
@@ -68,7 +77,7 @@ HEADING_RE = re.compile(r"^(#{2,4})\s+(.*?)\s*#*\s*$", re.MULTILINE)
 
 
 def _doc_files() -> list[Path]:
-    """Animepipe docs only. Pre-existing HikariSixLands docs stay outside this check."""
+    """Animepipe docs only. Pre-existing repository docs stay outside this check."""
     return [DOCS / rel for rel in REQUIRED_DOCS]
 
 
@@ -151,6 +160,8 @@ def _banned_hits(paths: list[Path], base: Path) -> list[str]:
         for banned in BANNED_STRINGS:
             if banned in lowered:
                 hits.append(f"{path.relative_to(base).as_posix()}: {banned!r}")
+        if contains_private_term(lowered):
+            hits.append(f"{path.relative_to(base).as_posix()}: private term (hash match)")
     return hits
 
 

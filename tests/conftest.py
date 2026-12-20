@@ -1,7 +1,7 @@
-"""Generate synthetic fixture media on a clean checkout.
+"""Generate synthetic fixture media and the smoke run on a clean checkout.
 
-Binary media under tests/fixtures/synthetic_3shot/ is not committed. When any
-expected *.png, *.wav, or *.mp4 file is missing, regenerate it before tests run.
+Binary media under tests/fixtures/synthetic_3shot/ and runs/v0_smoke_clean/ is not
+committed. When any expected file is missing, regenerate it before tests run.
 """
 
 from __future__ import annotations
@@ -32,6 +32,62 @@ def _media_missing() -> bool:
     return any(not path.is_file() for path in EXPECTED_MEDIA)
 
 
+ROOT_REPO = Path(__file__).resolve().parents[1]
+SMOKE = ROOT_REPO / "runs" / "v0_smoke_clean"
+FIXTURE_PACK = FIXTURES / "synthetic_3shot"
+SMOKE_SHOTS = ("shot_01_dialogue.json", "shot_02_bridge.json", "shot_03_hold.json")
+SMOKE_IDS = ("syn_shot_01_dialogue", "syn_shot_02_bridge", "syn_shot_03_hold")
+EXPECTED_SMOKE = (
+    SMOKE / "dailies" / "dailies_reel.mp4",
+    SMOKE / "dailies" / "dailies.receipt.json",
+    SMOKE / "runs" / "syn_shot_01_dialogue" / "post" / "syn_shot_01_dialogue_post.mp4",
+    SMOKE / "runs" / "receipts" / "syn_shot_01_dialogue" / "puppet_2d.receipt.json",
+    SMOKE / "keepers" / "syn_shot_02_bridge_keeper_handoff.json",
+)
+
+
+def _cli(*args: str) -> None:
+    subprocess.run(
+        [sys.executable, "-B", "-m", "animepipe.cli", *args],
+        cwd=str(ROOT_REPO),
+        check=True,
+    )
+
+
+def _smoke_missing() -> bool:
+    return any(not path.is_file() for path in EXPECTED_SMOKE)
+
+
+def _generate_smoke_run() -> None:
+    import shutil
+
+    if SMOKE.exists():
+        shutil.rmtree(SMOKE)
+    contracts = [str(FIXTURE_PACK / name) for name in SMOKE_SHOTS]
+    _cli(
+        "validate",
+        "--beat-sheet", str(FIXTURE_PACK / "beat_sheet.json"),
+        "--contracts", *contracts,
+        "--check-files",
+    )
+    for name in SMOKE_SHOTS:
+        contract = str(FIXTURE_PACK / name)
+        _cli("run", "--contract", contract, "--runs-dir", str(SMOKE / "runs"))
+        _cli("run", "--contract", contract, "--runs-dir", str(SMOKE / "runs"))
+    posts = [
+        str(SMOKE / "runs" / shot_id / "post" / f"{shot_id}_post.mp4")
+        for shot_id in SMOKE_IDS
+    ]
+    _cli("assemble", "--shots", *posts, "--output-dir", str(SMOKE / "dailies"))
+    _cli(
+        "mark-keeper",
+        "--shot-id", "syn_shot_02_bridge",
+        "--artifact", posts[1],
+        "--quote", "Synthetic test keeper",
+        "--keepers-dir", str(SMOKE / "keepers"),
+    )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def synthetic_3shot_media() -> None:
     if _media_missing():
@@ -40,4 +96,11 @@ def synthetic_3shot_media() -> None:
     if still_missing:
         raise FileNotFoundError(
             "synthetic media still missing after generation: " + ", ".join(still_missing)
+        )
+    if _smoke_missing():
+        _generate_smoke_run()
+    smoke_missing = [str(path) for path in EXPECTED_SMOKE if not path.is_file()]
+    if smoke_missing:
+        raise FileNotFoundError(
+            "synthetic smoke run still missing after generation: " + ", ".join(smoke_missing)
         )

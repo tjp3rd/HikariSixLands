@@ -26,6 +26,7 @@ import json
 import math
 import shutil
 import subprocess
+import threading
 import wave
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,6 +54,44 @@ class PuppetRenderError(ValueError):
 # --------------------------------------------------------------------------- #
 # Input helpers
 # --------------------------------------------------------------------------- #
+
+ENCODE_TIMEOUT_S = 900
+PROBE_TIMEOUT_S = 60
+DECODE_TIMEOUT_S = 300
+
+class _DeadlineWatchdog:
+    """Kill a child process if it has not finished within timeout_s (deadline watchdog).
+
+    Guards blocking pipe reads/writes that happen before proc.wait(timeout=...).
+    Call cancel() in a finally block; expired is True when the deadline fired.
+    """
+
+    def __init__(self, proc: subprocess.Popen, timeout_s: float) -> None:
+        self.proc = proc
+        self.timeout_s = float(timeout_s)
+        self._expired = threading.Event()
+        self._timer = threading.Timer(self.timeout_s, self._expire)
+        self._timer.daemon = True
+
+    def _expire(self) -> None:
+        self._expired.set()
+        try:
+            self.proc.kill()
+        except OSError:
+            pass
+
+    def start(self) -> "_DeadlineWatchdog":
+        self._timer.start()
+        return self
+
+    def cancel(self) -> None:
+        self._timer.cancel()
+
+    @property
+    def expired(self) -> bool:
+        return self._expired.is_set()
+
+
 def _resolve_path(value: str | Path, base_dir: Path | None) -> Path:
     p = Path(value)
     if not p.is_absolute() and base_dir is not None:
@@ -531,14 +570,32 @@ def encode_frames_mp4(frames: list[np.ndarray], fps: int, out_path: Path) -> Non
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.stdin is not None
+    watchdog = _DeadlineWatchdog(proc, ENCODE_TIMEOUT_S).start()
     try:
-        for fr in frames:
-            proc.stdin.write(np.ascontiguousarray(fr, dtype=np.uint8).tobytes())
-        proc.stdin.close()
-    except BrokenPipeError:
-        pass
-    err = proc.stderr.read() if proc.stderr else b""
-    rc = proc.wait()
+        try:
+            for fr in frames:
+                proc.stdin.write(np.ascontiguousarray(fr, dtype=np.uint8).tobytes())
+            proc.stdin.close()
+        except BrokenPipeError:
+            pass
+        err = proc.stderr.read() if proc.stderr else b""
+    finally:
+        watchdog.cancel()
+    if watchdog.expired:
+        proc.wait(timeout=ENCODE_TIMEOUT_S)
+        for pipe in (proc.stdin, proc.stdout, proc.stderr):
+            if pipe is not None and not pipe.closed:
+                pipe.close()
+        raise PuppetRenderError(f"ffmpeg encode timed out after {ENCODE_TIMEOUT_S:g} s")
+    try:
+        rc = proc.wait(timeout=ENCODE_TIMEOUT_S)
+    except subprocess.TimeoutExpired as exc:
+        proc.kill()
+        proc.wait()
+        for pipe in (proc.stdout, proc.stderr):
+            if pipe is not None:
+                pipe.close()
+        raise PuppetRenderError(f"ffmpeg encode timed out after {ENCODE_TIMEOUT_S:g} s") from exc
     # Close the captured pipes explicitly so no unclosed-file ResourceWarning leaks.
     for pipe in (proc.stdout, proc.stderr):
         if pipe is not None:
@@ -555,14 +612,14 @@ def decode_frame_hashes(video_path: Path) -> list[str]:
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
          "stream=width,height", "-of", "json", str(video_path)],
-        capture_output=True, check=True, text=True,
+        capture_output=True, check=True, text=True, timeout=PROBE_TIMEOUT_S,
     )
     st = json.loads(probe.stdout)["streams"][0]
     w, h = int(st["width"]), int(st["height"])
     raw = subprocess.run(
         [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(video_path),
          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-        capture_output=True, check=True,
+        capture_output=True, check=True, timeout=DECODE_TIMEOUT_S,
     ).stdout
     size = w * h * 3
     return [hash_bytes(raw[i : i + size]) for i in range(0, len(raw) - size + 1, size)]

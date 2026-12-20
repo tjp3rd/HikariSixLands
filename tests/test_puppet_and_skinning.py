@@ -545,3 +545,21 @@ def test_skinning_result_projects_to_schema_valid_stage_receipt(assets, tmp_path
         jsonschema.Draft202012Validator(load_schema("stage_receipt")).validate(sr)
     pr = render_puppet_shot(base_contract(assets, "dialogue", "syn_rcpt"), tmp_path / "p")
     jsonschema.Draft202012Validator(load_schema("stage_receipt")).validate(pr)
+
+@pytest.mark.parametrize("bad_id", ["../escape", "..", "../../x", "a/b"])
+def test_grok_execute_sanitizes_shot_id_in_skinned_filename(tmp_path, bad_id):
+    clip_src = tmp_path / "manual.mp4"
+    clip_src.write_bytes(b"synthetic-clip")
+    c = blueprint_contract(manual_clip_path=str(clip_src))
+    c["shot_id"] = bad_id
+    out = tmp_path / "deep" / "stage"
+    r = GrokImagineProvider().execute(c, out)
+    assert r["passed"] is True, r
+    skinned = [Path(p) for p in r["output_paths"] if str(p).endswith("_skinned.mp4")]
+    assert len(skinned) == 1
+    target = skinned[0] if skinned[0].is_absolute() else out / skinned[0]
+    assert target.is_file()
+    assert target.resolve().parent == out.resolve()
+    assert not target.name.startswith(".")
+    assert not (tmp_path / "deep" / "escape_skinned.mp4").exists()
+

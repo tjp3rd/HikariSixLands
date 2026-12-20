@@ -18,9 +18,13 @@ Checks:
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_term_hashes import contains_private_term
 
 from animepipe.performance.registry import (
     check_vrm_overrides,
@@ -70,9 +74,7 @@ MIN_RECIPES = 24
 # retired-term sweep.
 BANNED_STRINGS = (
     "ani" "mpipe", "shot" "manifest", "sheet" "manifest",
-    "30" "tics", "hik" "ari", "elo" "wen", "tash" "ika", "tad" "ashi",
-    "sam" "wise", "iro" "ha", "mam" "ori", "ken" "ji",
-    "grok" " bot", "/home" "/box", "/workspace" "/bot army",
+    "/home" "/box", "/workspace" "/bot army",
 )
 
 
@@ -332,6 +334,8 @@ def test_validate_sync_points_rejects_negative_time():
 def test_data_json_has_no_banned_strings(filename: str):
     lowered = (DATA_DIR / filename).read_text(encoding="utf-8").lower()
     hits = [banned for banned in BANNED_STRINGS if banned in lowered]
+    if contains_private_term(lowered):
+        hits.append("private term (hash match)")
     assert not hits, f"banned strings in {filename}: {hits}"
 
 

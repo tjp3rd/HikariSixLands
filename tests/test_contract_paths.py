@@ -23,7 +23,7 @@ FIX = ROOT / "tests" / "fixtures" / "synthetic_3shot"
 
 def cli(*args: str, cwd: Path) -> tuple[int, dict]:
     proc = subprocess.run(
-        [sys.executable, "-m", "animepipe.cli", "--json", *args],
+        [sys.executable, "-B", "-m", "animepipe.cli", "--json", *args],
         cwd=str(cwd), capture_output=True, text=True, timeout=600,
     )
     return proc.returncode, json.loads(proc.stdout)
