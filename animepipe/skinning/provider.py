@@ -239,7 +239,8 @@ class GrokImagineProvider:
         )
         clip = _as_path(bp.get("manual_clip_path"))
         if clip is not None and Path(clip).is_file():
-            dest = output_dir / f"{shot_id}_skinned.mp4"
+            safe_shot = "".join(c if (c.isalnum() or c in "-_.") else "_" for c in str(shot_id or "shot")).strip(".") or "shot"
+            dest = output_dir / f"{safe_shot}_skinned.mp4"
             if Path(clip).resolve() != dest.resolve():
                 shutil.copyfile(clip, dest)
             return _receipt(

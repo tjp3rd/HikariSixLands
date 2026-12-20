@@ -45,6 +45,10 @@ Use only the 12 locked canonical terms, defined in the [glossary](reference/glos
 - [Mark a Keeper and hand it off](how-to/mark-keeper-handoff.md)
 - [Troubleshoot fallback and GC](how-to/troubleshoot-fallback-and-gc.md)
 - [Direct performance beats](how-to/direct-performance-beats.md)
+- [Assemble a sequence and export EDL/OTIO](how-to/assemble-sequence-and-edl.md)
+- [Run the QA gate and Keeper regression diff](how-to/run-qa-gate-and-regression.md)
+- [Run an episode sequence](how-to/run-episode-sequence.md)
+- [Master delivery exports](how-to/master-delivery-exports.md)
 
 ## Reference (authoritative lookup)
 
@@ -52,6 +56,8 @@ Use only the 12 locked canonical terms, defined in the [glossary](reference/glos
 - [CLI reference](reference/cli-reference.md), including the [Headless Agent Contract](reference/cli-reference.md#headless-agent-contract)
 - [Receipt and cache spec](reference/receipt-and-cache-spec.md)
 - [Performance vocabulary](reference/performance-vocabulary.md)
+- [SkinProvider matrix](reference/provider-matrix.md)
+- [QA and continuity checks](reference/qa-and-continuity-checks.md)
 
 ## Explanation (background and rationale)
 

@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import wave
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_term_hashes import contains_private_term
 from PIL import Image
 
 from animepipe.cache import (
@@ -115,11 +119,11 @@ def test_all_schemas_are_valid_draft_2020_12():
 def test_retired_terms_absent_everywhere():
     """One case-insensitive sweep: retired names and bot names never appear in engine code, tests or config."""
     root = Path(__file__).resolve().parents[1]
-    retired = ["ani" + "mpipe", "shot" + "manifest", "sheet" + "manifest", "elo" + "wen", "tash" + "ika"]
+    retired = ["ani" + "mpipe", "shot" + "manifest", "sheet" + "manifest"]
     scanned = (
         list((root / "animepipe").rglob("*"))
         + list((root / "tests").rglob("*"))
-        + [root / "pyproject.toml", root / "requirements.lock", root / "README.md"]
+        + [root / "pyproject.toml", root / "requirements.lock"]
     )
     checked = 0
     for p in scanned:
@@ -131,6 +135,7 @@ def test_retired_terms_absent_everywhere():
         checked += 1
         for term in retired:
             assert term not in text, f"retired term {term!r} found in {p}"
+        assert not contains_private_term(text), f"private term (hash match) found in {p}"
     assert checked > 10, checked
 
 

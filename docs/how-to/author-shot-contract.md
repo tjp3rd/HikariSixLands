@@ -24,7 +24,7 @@ Unknown keys are rejected.
 | --- | --- | --- |
 | Requires | `puppet` block; no `blueprint` | `blueprint` block |
 | Engine | deterministic local 2D renderer | `Skinning` through a `SkinProvider` |
-| Modes | `dialogue`, `parallax`, `harmony_hold` | `control_mode`: `image_to_video` or `pinned_keyframes` |
+| Modes | `dialogue`, `parallax`, `harmony_hold` | `control_mode`: `image_to_video` or `pinned_keyframes` (`grok_imagine`); `ref_image`, `start_end_frame`, `video_to_video`, or `motion_control` (`kling`) |
 | Cost | `$0` | `$0` in `manual_handoff` (default) |
 
 Use `PuppetRoute` for dialogue, holds, and simple pans. Use `BlueprintRoute` for
@@ -38,6 +38,10 @@ For `BlueprintRoute`:
 - `pinned_keyframes` renders at a 720p ceiling and requires `post.upscale: "ffmpeg_lanczos"`.
   Limits: at most 14 `reference_images`, at most 4 `keyframes`, `duration_s <= 15`.
 - `gap_bridge_s`, when set, must be within `[0.5, 2.0]`.
+- `blueprint.provider` is `grok_imagine` or `kling`. Each provider accepts only its own
+  `control_mode` values (see the table above). Kling contracts may also carry the optional
+  inputs `hero_frame`, `hero_frames`, `source_video`, `reference_video`, `motion_video`,
+  and `control_video`. The `$0` budget gate applies to both providers.
 
 ## 3. Set PostRecipe bounds
 

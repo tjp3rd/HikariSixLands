@@ -107,10 +107,16 @@ class ValidationGate:
         budget = {**BUDGET_DEFAULTS, **contract.get("budget", {})}
         blueprint = contract.get("blueprint")
 
-        # (a) Native 1080p vs 720p guard
+        # (a) Provider / control_mode compatibility and Grok native 1080p vs 720p guard
         if route == "BlueprintRoute" and isinstance(blueprint, dict):
+            from animepipe.skinning.ingest import validate_provider_control_mode
+
+            provider_name = str(blueprint.get("provider") or "grok_imagine")
             mode = blueprint.get("control_mode")
-            if mode == "image_to_video":
+            mode_err = validate_provider_control_mode(provider_name, mode)
+            if mode_err is not None:
+                errors.append(f"provider_control_mode: {mode_err}")
+            if provider_name == "grok_imagine" and mode == "image_to_video":
                 for key in ("last_frame", "keyframes", "reference_images"):
                     if _nonempty(blueprint.get(key)):
                         errors.append(
@@ -122,7 +128,7 @@ class ValidationGate:
                         "resolution_guard: image_to_video renders native 1080p and requires "
                         f"post.upscale == 'none', got {post.get('upscale')!r}"
                     )
-            elif mode == "pinned_keyframes":
+            elif provider_name == "grok_imagine" and mode == "pinned_keyframes":
                 refs = blueprint.get("reference_images") or []
                 kfs = blueprint.get("keyframes") or []
                 if len(refs) > 14:
@@ -258,6 +264,15 @@ class ValidationGate:
             for i, ref in enumerate(bp.get("reference_images") or []):
                 if isinstance(ref, str):
                     refs.append((f"blueprint.reference_images[{i}]", ref))
+            # kling-only inputs (absent on grok_imagine contracts, so a no-op there).
+            if isinstance(bp.get("hero_frame"), str) and bp["hero_frame"]:
+                refs.append(("blueprint.hero_frame", bp["hero_frame"]))
+            for i, hero in enumerate(bp.get("hero_frames") or []):
+                if isinstance(hero, str) and hero:
+                    refs.append((f"blueprint.hero_frames[{i}]", hero))
+            for key in ("source_video", "reference_video", "motion_video", "control_video"):
+                if isinstance(bp.get(key), str) and bp[key]:
+                    refs.append((f"blueprint.{key}", bp[key]))
             for label, value in refs:
                 if not Path(value).is_file():
                     errors.append(f"blueprint_files: {label} not found: {value}")

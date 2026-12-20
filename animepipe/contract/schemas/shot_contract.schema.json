@@ -521,8 +521,16 @@
         "control_mode": {
           "enum": [
             "image_to_video",
-            "pinned_keyframes"
-          ]
+            "pinned_keyframes",
+            "ref_image",
+            "start_end_frame",
+            "video_to_video",
+            "motion_control",
+            "text_to_video",
+            "first_last_frame",
+            "reference_guided"
+          ],
+          "description": "grok_imagine: image_to_video, pinned_keyframes. kling: ref_image, start_end_frame, video_to_video, motion_control. seedance: text_to_video, image_to_video, first_last_frame, reference_guided. runway: text_to_video, image_to_video, first_last_frame, reference_guided."
         },
         "execution_mode": {
           "enum": [
@@ -533,7 +541,10 @@
         },
         "provider": {
           "enum": [
-            "grok_imagine"
+            "grok_imagine",
+            "kling",
+            "seedance",
+            "runway"
           ]
         },
         "prompt": {
@@ -591,6 +602,36 @@
             "string",
             "null"
           ]
+        },
+        "hero_frame": {
+          "type": "string",
+          "minLength": 1,
+          "description": "kling only: HeroFrame used as the start frame when blueprint.image is absent."
+        },
+        "hero_frames": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "kling only: ordered HeroFrames; first and last fill start/end frames."
+        },
+        "source_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "reference_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "motion_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "control_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional provider-specific target resolution (e.g. '480p', '720p', '768p' for seedance)."
         }
       }
     },
@@ -729,6 +770,13 @@
       }
     }
   },
+  "$defs": {
+    "kling_video_path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "kling only: source video for video_to_video / motion_control."
+    }
+  },
   "allOf": [
     {
       "if": {
@@ -766,6 +814,148 @@
           "required": [
             "blueprint"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blueprint": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "const": "kling"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          }
+        },
+        "required": [
+          "blueprint"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blueprint": {
+            "properties": {
+              "control_mode": {
+                "enum": [
+                  "ref_image",
+                  "start_end_frame",
+                  "video_to_video",
+                  "motion_control"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blueprint": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "const": "grok_imagine"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          }
+        },
+        "required": [
+          "blueprint"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blueprint": {
+            "properties": {
+              "control_mode": {
+                "enum": [
+                  "image_to_video",
+                  "pinned_keyframes"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blueprint": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "const": "seedance"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          }
+        },
+        "required": [
+          "blueprint"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blueprint": {
+            "properties": {
+              "control_mode": {
+                "enum": [
+                  "text_to_video",
+                  "image_to_video",
+                  "first_last_frame",
+                  "reference_guided"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "blueprint": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "const": "runway"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          }
+        },
+        "required": [
+          "blueprint"
+        ]
+      },
+      "then": {
+        "properties": {
+          "blueprint": {
+            "properties": {
+              "control_mode": {
+                "enum": [
+                  "text_to_video",
+                  "image_to_video",
+                  "first_last_frame",
+                  "reference_guided"
+                ]
+              }
+            }
+          }
         }
       }
     }
