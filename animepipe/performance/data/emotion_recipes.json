@@ -1,0 +1,1390 @@
+{
+  "schema_version": "1.0",
+  "clean_room_notice": "All PAD coordinates (pleasure, arousal, dominance; each in [-1.0, 1.0]) and acting cues in this file are hand-authored from first principles. No NRC-VAD Lexicon data, no Cowen & Keltner tables, and no copied third-party prose are included.",
+  "pad_jump_threshold": 0.9,
+  "recipes": {
+    "wonder": {
+      "label": "Wonder",
+      "pad": {
+        "pleasure": 0.55,
+        "arousal": 0.35,
+        "dominance": -0.25
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU2",
+          "intensity": "B"
+        },
+        {
+          "au": "AU5",
+          "intensity": "C"
+        },
+        {
+          "au": "AU25",
+          "intensity": "B"
+        },
+        {
+          "au": "AU63",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "surprised",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "head tilts slightly upward",
+        "shoulders loosen and lift a little",
+        "torso leans gently toward the source"
+      ],
+      "gaze_pattern": "pupil_dilation_wonder",
+      "breath_cue": "slow, quiet inhale that pauses near the top",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes_and_brows",
+        "breath",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "eyes widen and brows rise as the gaze lifts toward the source",
+        "pupils appear to open and the eye highlights brighten",
+        "lips part softly only after the eyes have settled"
+      ]
+    },
+    "awe": {
+      "label": "Awe",
+      "pad": {
+        "pleasure": 0.45,
+        "arousal": 0.65,
+        "dominance": -0.65
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU2",
+          "intensity": "C"
+        },
+        {
+          "au": "AU5",
+          "intensity": "D"
+        },
+        {
+          "au": "AU26",
+          "intensity": "C"
+        },
+        {
+          "au": "AU25",
+          "intensity": "C"
+        },
+        {
+          "au": "AU53",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "surprised",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "chin lifts and head tips back",
+        "torso draws back a fraction",
+        "arms hang loose at the sides"
+      ],
+      "gaze_pattern": "pupil_dilation_wonder",
+      "breath_cue": "sharp intake of breath held high in the chest",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "eyes_and_brows",
+        "breath",
+        "head",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the face opens upward as the eyes widen fully",
+        "hold a still moment of breath before any mouth movement",
+        "jaw lowers slowly as the held breath releases"
+      ]
+    },
+    "serene_trust": {
+      "label": "Serene Trust",
+      "pad": {
+        "pleasure": 0.65,
+        "arousal": -0.45,
+        "dominance": 0.1
+      },
+      "facs_aus": [
+        {
+          "au": "AU6",
+          "intensity": "B"
+        },
+        {
+          "au": "AU12",
+          "intensity": "B"
+        },
+        {
+          "au": "AU43",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "relaxed",
+      "vrm_overrides": {
+        "overrideBlink": "block",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "shoulders drop and level",
+        "open chest facing the other figure",
+        "head held level and relaxed"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "slow, even breathing through a relaxed jaw",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "breath",
+        "eyes",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "eyelids lower softly in a slow, trusting blink",
+        "a gentle closed-lip smile forms after the eyes soften",
+        "posture stays open and unhurried"
+      ]
+    },
+    "tender_warmth": {
+      "label": "Tender Warmth",
+      "pad": {
+        "pleasure": 0.75,
+        "arousal": -0.15,
+        "dominance": -0.1
+      },
+      "facs_aus": [
+        {
+          "au": "AU6",
+          "intensity": "C"
+        },
+        {
+          "au": "AU12",
+          "intensity": "C"
+        },
+        {
+          "au": "AU41",
+          "intensity": "A"
+        },
+        {
+          "au": "AU55",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "happy",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "head tilts gently to one side",
+        "shoulders round slightly inward",
+        "body turns toward the other figure"
+      ],
+      "gaze_pattern": "highlight_catchlight_bloom",
+      "breath_cue": "soft exhale that eases the shoulders down",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes_and_brows",
+        "mouth",
+        "breath"
+      ],
+      "prompt_directives": [
+        "cheeks lift and eyes soften before the smile appears",
+        "eye highlights bloom warmly",
+        "the shoulders settle on a gentle exhale"
+      ]
+    },
+    "yearning": {
+      "label": "Yearning",
+      "pad": {
+        "pleasure": -0.15,
+        "arousal": 0.25,
+        "dominance": -0.45
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU15",
+          "intensity": "B"
+        },
+        {
+          "au": "AU5",
+          "intensity": "A"
+        },
+        {
+          "au": "AU61",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "torso leans forward slightly",
+        "one hand rises toward the chest",
+        "weight shifts onto the front foot"
+      ],
+      "gaze_pattern": "gaze_aversion_side",
+      "breath_cue": "shallow breath that catches before release",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes",
+        "breath",
+        "brows",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the eyes look off toward something out of reach",
+        "inner brows lift with a faint ache",
+        "the breath catches and the mouth stays closed"
+      ]
+    },
+    "nostalgia": {
+      "label": "Nostalgia",
+      "pad": {
+        "pleasure": 0.2,
+        "arousal": -0.35,
+        "dominance": -0.2
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU6",
+          "intensity": "A"
+        },
+        {
+          "au": "AU12",
+          "intensity": "A"
+        },
+        {
+          "au": "AU41",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "relaxed",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "shoulders settle downward",
+        "head turns slightly away",
+        "posture relaxes into stillness"
+      ],
+      "gaze_pattern": "soft_unfocused_memory",
+      "breath_cue": "slow sigh through the nose",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "eyes",
+        "breath",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the gaze drifts out of focus as if remembering",
+        "a faint smile touches the lips without reaching full brightness",
+        "hold the memory on a slow exhale"
+      ]
+    },
+    "grief": {
+      "label": "Grief",
+      "pad": {
+        "pleasure": -0.8,
+        "arousal": 0.25,
+        "dominance": -0.75
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "D"
+        },
+        {
+          "au": "AU4",
+          "intensity": "C"
+        },
+        {
+          "au": "AU15",
+          "intensity": "C"
+        },
+        {
+          "au": "AU17",
+          "intensity": "B"
+        },
+        {
+          "au": "AU54",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "wring",
+      "posture_cues": [
+        "shoulders cave inward",
+        "head bows forward",
+        "torso curls slightly around the chest"
+      ],
+      "gaze_pattern": "tear_well_progression",
+      "breath_cue": "uneven breath broken by a held tremor",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "brows",
+        "eyes",
+        "breath",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "inner brows pull up and together",
+        "tears well along the lower lids before any sob",
+        "the chin trembles and the shoulders shake on an uneven breath"
+      ]
+    },
+    "quiet_devastation": {
+      "label": "Quiet Devastation",
+      "pad": {
+        "pleasure": -0.85,
+        "arousal": -0.4,
+        "dominance": -0.8
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU4",
+          "intensity": "B"
+        },
+        {
+          "au": "AU15",
+          "intensity": "B"
+        },
+        {
+          "au": "AU43",
+          "intensity": "C"
+        },
+        {
+          "au": "AU54",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "block",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "press",
+      "posture_cues": [
+        "body goes still and heavy",
+        "chin drops toward the chest",
+        "arms hang limp"
+      ],
+      "gaze_pattern": "gaze_aversion_down",
+      "breath_cue": "breath nearly stops, then leaves as a thin exhale",
+      "cadence": "moving_hold",
+      "stagger_order": [
+        "eyes",
+        "brows",
+        "breath",
+        "posture"
+      ],
+      "prompt_directives": [
+        "the eyes close slowly and stay closed",
+        "hold near-total stillness for a long beat",
+        "only a thin exhale moves the shoulders"
+      ]
+    },
+    "resolve": {
+      "label": "Resolve",
+      "pad": {
+        "pleasure": 0.2,
+        "arousal": 0.45,
+        "dominance": 0.7
+      },
+      "facs_aus": [
+        {
+          "au": "AU4",
+          "intensity": "C"
+        },
+        {
+          "au": "AU7",
+          "intensity": "B"
+        },
+        {
+          "au": "AU23",
+          "intensity": "B"
+        },
+        {
+          "au": "AU17",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "neutral",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "press",
+      "posture_cues": [
+        "spine straightens",
+        "jaw sets",
+        "feet plant firmly"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "deep breath drawn in and held steady",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "breath",
+        "eyes_and_brows",
+        "jaw",
+        "posture"
+      ],
+      "prompt_directives": [
+        "a steadying breath comes first",
+        "brows lower and the gaze locks forward",
+        "the jaw sets and the stance firms"
+      ]
+    },
+    "relief": {
+      "label": "Relief",
+      "pad": {
+        "pleasure": 0.65,
+        "arousal": -0.3,
+        "dominance": 0.15
+      },
+      "facs_aus": [
+        {
+          "au": "AU6",
+          "intensity": "B"
+        },
+        {
+          "au": "AU12",
+          "intensity": "B"
+        },
+        {
+          "au": "AU41",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "relaxed",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "shoulders drop visibly",
+        "head tips back slightly",
+        "weight settles onto both feet"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "long exhale through parted lips as tension leaves",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "breath",
+        "shoulders",
+        "eyes",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "a long exhale releases first and the shoulders drop",
+        "the eyelids ease down halfway",
+        "a soft smile follows the release"
+      ]
+    },
+    "hope": {
+      "label": "Hope",
+      "pad": {
+        "pleasure": 0.55,
+        "arousal": 0.3,
+        "dominance": 0.25
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU2",
+          "intensity": "A"
+        },
+        {
+          "au": "AU5",
+          "intensity": "A"
+        },
+        {
+          "au": "AU12",
+          "intensity": "B"
+        },
+        {
+          "au": "AU53",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "happy",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "chest opens",
+        "chin lifts a little",
+        "posture rises gently upward"
+      ],
+      "gaze_pattern": "highlight_catchlight_bloom",
+      "breath_cue": "gentle inhale that lifts the chest",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "breath",
+        "eyes_and_brows",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "an inhale lifts the chest and chin",
+        "the eyes brighten as the highlights catch",
+        "a small hopeful smile appears last"
+      ]
+    },
+    "remorse": {
+      "label": "Remorse",
+      "pad": {
+        "pleasure": -0.6,
+        "arousal": -0.2,
+        "dominance": -0.55
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU4",
+          "intensity": "B"
+        },
+        {
+          "au": "AU15",
+          "intensity": "B"
+        },
+        {
+          "au": "AU54",
+          "intensity": "B"
+        },
+        {
+          "au": "AU64",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "wring",
+      "posture_cues": [
+        "head lowers",
+        "shoulders hunch",
+        "hands draw close to the body"
+      ],
+      "gaze_pattern": "gaze_aversion_down",
+      "breath_cue": "slow, heavy exhale",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "eyes",
+        "brows",
+        "head",
+        "breath"
+      ],
+      "prompt_directives": [
+        "the eyes drop downward and away",
+        "inner brows lift in regret",
+        "the head bows on a heavy exhale"
+      ]
+    },
+    "admiration": {
+      "label": "Admiration",
+      "pad": {
+        "pleasure": 0.6,
+        "arousal": 0.3,
+        "dominance": -0.3
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU2",
+          "intensity": "B"
+        },
+        {
+          "au": "AU5",
+          "intensity": "B"
+        },
+        {
+          "au": "AU12",
+          "intensity": "B"
+        },
+        {
+          "au": "AU53",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "happy",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "torso orients toward the admired figure",
+        "chin raises slightly",
+        "shoulders open"
+      ],
+      "gaze_pattern": "highlight_catchlight_bloom",
+      "breath_cue": "quiet, appreciative inhale",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes",
+        "brows",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the eyes lift toward the admired figure and brighten",
+        "brows rise softly",
+        "a warm, open smile follows"
+      ]
+    },
+    "fear": {
+      "label": "Fear",
+      "pad": {
+        "pleasure": -0.75,
+        "arousal": 0.8,
+        "dominance": -0.7
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "D"
+        },
+        {
+          "au": "AU2",
+          "intensity": "D"
+        },
+        {
+          "au": "AU4",
+          "intensity": "B"
+        },
+        {
+          "au": "AU5",
+          "intensity": "D"
+        },
+        {
+          "au": "AU20",
+          "intensity": "C"
+        },
+        {
+          "au": "AU25",
+          "intensity": "C"
+        }
+      ],
+      "vrm_expression": "surprised",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "flick",
+      "posture_cues": [
+        "shoulders rise and pull back",
+        "weight shifts away from the threat",
+        "chin tucks toward the chest"
+      ],
+      "gaze_pattern": "saccade_snap",
+      "breath_cue": "quick, shallow breaths high in the chest",
+      "cadence": "on_1s",
+      "stagger_order": [
+        "eyes_and_brows",
+        "breath",
+        "mouth",
+        "posture"
+      ],
+      "prompt_directives": [
+        "the eyes snap wide and the brows shoot up and together",
+        "breathing turns quick and shallow",
+        "the lips stretch back and the body recoils"
+      ]
+    },
+    "guarded_suspicion": {
+      "label": "Guarded Suspicion",
+      "pad": {
+        "pleasure": -0.3,
+        "arousal": 0.4,
+        "dominance": 0.35
+      },
+      "facs_aus": [
+        {
+          "au": "AU4",
+          "intensity": "C"
+        },
+        {
+          "au": "AU7",
+          "intensity": "B"
+        },
+        {
+          "au": "AU14",
+          "intensity": "B"
+        },
+        {
+          "au": "AU61",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "neutral",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "dab",
+      "posture_cues": [
+        "torso angles away",
+        "chin lowers slightly",
+        "arms fold or stay close"
+      ],
+      "gaze_pattern": "gaze_aversion_side",
+      "breath_cue": "controlled, shallow breath held in reserve",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes",
+        "brows",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the eyes slide sideways to assess",
+        "the lids narrow and one brow lowers",
+        "one mouth corner tightens as the body angles away"
+      ]
+    },
+    "quiet_anger": {
+      "label": "Quiet Anger",
+      "pad": {
+        "pleasure": -0.6,
+        "arousal": 0.45,
+        "dominance": 0.55
+      },
+      "facs_aus": [
+        {
+          "au": "AU4",
+          "intensity": "D"
+        },
+        {
+          "au": "AU7",
+          "intensity": "C"
+        },
+        {
+          "au": "AU23",
+          "intensity": "C"
+        },
+        {
+          "au": "AU17",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "angry",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "press",
+      "posture_cues": [
+        "jaw tightens",
+        "shoulders square and still",
+        "chin lowers slightly"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "slow, controlled breath through the nose",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "jaw",
+        "brows",
+        "eyes"
+      ],
+      "prompt_directives": [
+        "the jaw clenches before anything else moves",
+        "brows press down and the eyes narrow",
+        "the body stays still while the stare holds"
+      ]
+    },
+    "righteous_fury": {
+      "label": "Righteous Fury",
+      "pad": {
+        "pleasure": -0.7,
+        "arousal": 0.85,
+        "dominance": 0.8
+      },
+      "facs_aus": [
+        {
+          "au": "AU4",
+          "intensity": "E"
+        },
+        {
+          "au": "AU5",
+          "intensity": "C"
+        },
+        {
+          "au": "AU7",
+          "intensity": "D"
+        },
+        {
+          "au": "AU23",
+          "intensity": "D"
+        },
+        {
+          "au": "AU25",
+          "intensity": "C"
+        },
+        {
+          "au": "AU38",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "angry",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "slash",
+      "posture_cues": [
+        "chest drives forward",
+        "stance widens",
+        "shoulders rise with force"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "sharp, forceful exhale through flared nostrils",
+      "cadence": "on_1s",
+      "stagger_order": [
+        "breath",
+        "brows",
+        "eyes",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "a forceful breath flares the nostrils",
+        "brows drive down hard and the eyes blaze",
+        "the mouth opens on a shout as the body surges forward"
+      ]
+    },
+    "shock": {
+      "label": "Shock",
+      "pad": {
+        "pleasure": -0.4,
+        "arousal": 0.9,
+        "dominance": -0.6
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "D"
+        },
+        {
+          "au": "AU2",
+          "intensity": "D"
+        },
+        {
+          "au": "AU5",
+          "intensity": "E"
+        },
+        {
+          "au": "AU25",
+          "intensity": "D"
+        },
+        {
+          "au": "AU26",
+          "intensity": "D"
+        }
+      ],
+      "vrm_expression": "surprised",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "punch",
+      "posture_cues": [
+        "body freezes mid-motion",
+        "shoulders jerk upward",
+        "head pulls back slightly"
+      ],
+      "gaze_pattern": "saccade_snap",
+      "breath_cue": "sudden gasp",
+      "cadence": "on_1s",
+      "stagger_order": [
+        "eyes_and_brows",
+        "breath",
+        "mouth",
+        "body"
+      ],
+      "prompt_directives": [
+        "the eyes fly open and the brows jump up in a single instant",
+        "a sharp gasp drops the jaw",
+        "the body freezes where it stands"
+      ]
+    },
+    "vulnerability": {
+      "label": "Vulnerability",
+      "pad": {
+        "pleasure": -0.35,
+        "arousal": 0.3,
+        "dominance": -0.8
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU4",
+          "intensity": "A"
+        },
+        {
+          "au": "AU15",
+          "intensity": "A"
+        },
+        {
+          "au": "AU41",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "arms draw closer to the body",
+        "chin tucks",
+        "shoulders round forward"
+      ],
+      "gaze_pattern": "gaze_aversion_side",
+      "breath_cue": "uncertain, shallow breath",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "posture",
+        "eyes",
+        "brows"
+      ],
+      "prompt_directives": [
+        "the body closes in on itself first",
+        "the eyes glance aside and the lids lower",
+        "inner brows lift slightly with an unguarded expression"
+      ]
+    },
+    "contemplation": {
+      "label": "Contemplation",
+      "pad": {
+        "pleasure": 0.05,
+        "arousal": -0.3,
+        "dominance": 0.2
+      },
+      "facs_aus": [
+        {
+          "au": "AU4",
+          "intensity": "B"
+        },
+        {
+          "au": "AU7",
+          "intensity": "A"
+        },
+        {
+          "au": "AU64",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "neutral",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "head tilts to one side",
+        "weight settles onto one hip",
+        "one hand may rest near the chin"
+      ],
+      "gaze_pattern": "slow_pan_scan",
+      "breath_cue": "slow, even breathing",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "eyes",
+        "head",
+        "brows"
+      ],
+      "prompt_directives": [
+        "the gaze drifts slowly across the scene",
+        "the head tilts as the thought develops",
+        "brows draw slightly together in focus"
+      ]
+    },
+    "melancholy": {
+      "label": "Melancholy",
+      "pad": {
+        "pleasure": -0.5,
+        "arousal": -0.45,
+        "dominance": -0.4
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU15",
+          "intensity": "B"
+        },
+        {
+          "au": "AU41",
+          "intensity": "B"
+        },
+        {
+          "au": "AU64",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "sad",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "shoulders slope downward",
+        "head rests slightly lowered",
+        "posture sags gently"
+      ],
+      "gaze_pattern": "gaze_aversion_down",
+      "breath_cue": "long, quiet sigh",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "posture",
+        "eyes",
+        "mouth",
+        "breath"
+      ],
+      "prompt_directives": [
+        "the shoulders slope and the gaze sinks downward",
+        "the mouth corners droop softly",
+        "a long sigh settles the body into stillness"
+      ]
+    },
+    "triumph": {
+      "label": "Triumph",
+      "pad": {
+        "pleasure": 0.85,
+        "arousal": 0.75,
+        "dominance": 0.85
+      },
+      "facs_aus": [
+        {
+          "au": "AU5",
+          "intensity": "B"
+        },
+        {
+          "au": "AU6",
+          "intensity": "C"
+        },
+        {
+          "au": "AU12",
+          "intensity": "D"
+        },
+        {
+          "au": "AU25",
+          "intensity": "B"
+        },
+        {
+          "au": "AU53",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "happy",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "punch",
+      "posture_cues": [
+        "chest lifts",
+        "chin rises",
+        "stance opens wide"
+      ],
+      "gaze_pattern": "highlight_catchlight_bloom",
+      "breath_cue": "full breath released in a strong exhale",
+      "cadence": "on_1s",
+      "stagger_order": [
+        "breath",
+        "posture",
+        "eyes",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the chest lifts and the chin rises on a strong breath",
+        "the eyes brighten",
+        "a broad, open smile breaks across the face"
+      ]
+    },
+    "hesitation": {
+      "label": "Hesitation",
+      "pad": {
+        "pleasure": -0.2,
+        "arousal": 0.2,
+        "dominance": -0.4
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU4",
+          "intensity": "B"
+        },
+        {
+          "au": "AU20",
+          "intensity": "A"
+        },
+        {
+          "au": "AU24",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "neutral",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "dab",
+      "posture_cues": [
+        "weight shifts back",
+        "shoulders lift slightly",
+        "one foot pauses mid-step"
+      ],
+      "gaze_pattern": "gaze_aversion_side",
+      "breath_cue": "breath pauses mid-inhale",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "breath",
+        "eyes",
+        "brows",
+        "mouth"
+      ],
+      "prompt_directives": [
+        "the breath stops halfway in",
+        "the eyes flick aside",
+        "the lips press together as the body holds back"
+      ]
+    },
+    "reverence": {
+      "label": "Reverence",
+      "pad": {
+        "pleasure": 0.4,
+        "arousal": -0.2,
+        "dominance": -0.6
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "A"
+        },
+        {
+          "au": "AU6",
+          "intensity": "A"
+        },
+        {
+          "au": "AU41",
+          "intensity": "B"
+        },
+        {
+          "au": "AU54",
+          "intensity": "B"
+        }
+      ],
+      "vrm_expression": "relaxed",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "glide",
+      "posture_cues": [
+        "head bows",
+        "shoulders lower",
+        "hands come together or rest still"
+      ],
+      "gaze_pattern": "gaze_aversion_down",
+      "breath_cue": "slow, respectful inhale",
+      "cadence": "on_3s",
+      "stagger_order": [
+        "head",
+        "eyes",
+        "breath"
+      ],
+      "prompt_directives": [
+        "the head bows slowly",
+        "the eyelids lower and the gaze drops",
+        "the body settles into quiet stillness"
+      ]
+    },
+    "bittersweet_joy": {
+      "label": "Bittersweet Joy",
+      "pad": {
+        "pleasure": 0.35,
+        "arousal": 0.1,
+        "dominance": -0.15
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "B"
+        },
+        {
+          "au": "AU6",
+          "intensity": "B"
+        },
+        {
+          "au": "AU12",
+          "intensity": "B"
+        },
+        {
+          "au": "AU15",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "happy",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "smile held while shoulders soften",
+        "head tilts slightly",
+        "posture stays gentle and still"
+      ],
+      "gaze_pattern": "tear_well_progression",
+      "breath_cue": "soft breath that trembles once",
+      "cadence": "on_2s",
+      "stagger_order": [
+        "eyes",
+        "mouth",
+        "breath"
+      ],
+      "prompt_directives": [
+        "a smile forms while the inner brows lift with sadness",
+        "tears begin to well in the eyes",
+        "the breath trembles once but the smile holds"
+      ]
+    },
+    "stunned_silence": {
+      "label": "Stunned Silence",
+      "pad": {
+        "pleasure": -0.25,
+        "arousal": 0.15,
+        "dominance": -0.5
+      },
+      "facs_aus": [
+        {
+          "au": "AU1",
+          "intensity": "C"
+        },
+        {
+          "au": "AU2",
+          "intensity": "B"
+        },
+        {
+          "au": "AU5",
+          "intensity": "C"
+        },
+        {
+          "au": "AU25",
+          "intensity": "A"
+        }
+      ],
+      "vrm_expression": "surprised",
+      "vrm_overrides": {
+        "overrideBlink": "none",
+        "overrideMouth": "none",
+        "overrideLookAt": "none"
+      },
+      "laban_effort": "float",
+      "posture_cues": [
+        "body goes completely still",
+        "shoulders frozen mid-breath",
+        "face held blank and open"
+      ],
+      "gaze_pattern": "mutual_lock",
+      "breath_cue": "breath caught and held",
+      "cadence": "moving_hold",
+      "stagger_order": [
+        "eyes_and_brows",
+        "breath",
+        "body"
+      ],
+      "prompt_directives": [
+        "the eyes widen and then hold",
+        "the breath catches and stops",
+        "hold a silent moving hold with only tiny drift"
+      ]
+    }
+  }
+}

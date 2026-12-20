@@ -1,0 +1,544 @@
+{
+  "schema_version": "1.0",
+  "clean_room_notice": "All descriptions in this file are original clean-room wording. Only public code numbers, standard names, and blendshape/expression identifiers are referenced; no FACS manual prose, VRM specification prose, or non-commercial weights or data are included.",
+  "facs_intensity_scale": {
+    "A": {
+      "label": "trace",
+      "weight_range": [
+        0.01,
+        0.2
+      ],
+      "description": "Barely visible onset; only a faint hint of the movement is present."
+    },
+    "B": {
+      "label": "slight",
+      "weight_range": [
+        0.2,
+        0.4
+      ],
+      "description": "Clearly present but small; reads as a subtle cue."
+    },
+    "C": {
+      "label": "marked",
+      "weight_range": [
+        0.4,
+        0.6
+      ],
+      "description": "Obvious, moderate movement that a viewer reads without effort."
+    },
+    "D": {
+      "label": "severe",
+      "weight_range": [
+        0.6,
+        0.8
+      ],
+      "description": "Strong movement close to the performer's upper range."
+    },
+    "E": {
+      "label": "maximum",
+      "weight_range": [
+        0.8,
+        1.0
+      ],
+      "description": "The fullest movement the performer can make for this action."
+    }
+  },
+  "facs_action_units": {
+    "AU1": {
+      "name": "Inner Brow Raiser",
+      "region": "upper_face",
+      "description": "The inner ends of the brows lift upward, often forming a soft arch linked with sadness, worry, or surprise.",
+      "arkit_equivalents": [
+        "browInnerUp"
+      ]
+    },
+    "AU2": {
+      "name": "Outer Brow Raiser",
+      "region": "upper_face",
+      "description": "The outer ends of the brows lift, widening the eye area and often pairing with surprise or interest.",
+      "arkit_equivalents": [
+        "browOuterUpLeft",
+        "browOuterUpRight"
+      ]
+    },
+    "AU4": {
+      "name": "Brow Lowerer",
+      "region": "upper_face",
+      "description": "The brows are pulled down and toward the center, creating tension between them; common in anger, concentration, or distress.",
+      "arkit_equivalents": [
+        "browDownLeft",
+        "browDownRight"
+      ]
+    },
+    "AU5": {
+      "name": "Upper Lid Raiser",
+      "region": "upper_face",
+      "description": "The upper eyelids lift to expose more of the eye, as in alertness, surprise, or fear.",
+      "arkit_equivalents": [
+        "eyeWideLeft",
+        "eyeWideRight"
+      ]
+    },
+    "AU6": {
+      "name": "Cheek Raiser",
+      "region": "upper_face",
+      "description": "The cheeks are pushed upward, narrowing the eyes from below and forming the crow's-feet of a genuine smile.",
+      "arkit_equivalents": [
+        "cheekSquintLeft",
+        "cheekSquintRight"
+      ]
+    },
+    "AU7": {
+      "name": "Lid Tightener",
+      "region": "upper_face",
+      "description": "The eyelids narrow and tense, sharpening the gaze as in focus, suspicion, or anger.",
+      "arkit_equivalents": [
+        "eyeSquintLeft",
+        "eyeSquintRight"
+      ]
+    },
+    "AU9": {
+      "name": "Nose Wrinkler",
+      "region": "lower_face",
+      "description": "The skin along the nose wrinkles upward, a cue for disgust or sharp distaste.",
+      "arkit_equivalents": [
+        "noseSneerLeft",
+        "noseSneerRight"
+      ]
+    },
+    "AU10": {
+      "name": "Upper Lip Raiser",
+      "region": "lower_face",
+      "description": "The upper lip is drawn upward, often showing the upper teeth in disgust, contempt, or snarling anger.",
+      "arkit_equivalents": [
+        "mouthUpperUpLeft",
+        "mouthUpperUpRight"
+      ]
+    },
+    "AU12": {
+      "name": "Lip Corner Puller",
+      "region": "lower_face",
+      "description": "The corners of the mouth are pulled up and outward, the core movement of a smile.",
+      "arkit_equivalents": [
+        "mouthSmileLeft",
+        "mouthSmileRight"
+      ]
+    },
+    "AU14": {
+      "name": "Dimpler",
+      "region": "lower_face",
+      "description": "The lip corners are pulled inward and slightly back, creating dimple-like creases; reads as a restrained, wry, or uneasy smile.",
+      "arkit_equivalents": [
+        "mouthDimpleLeft",
+        "mouthDimpleRight"
+      ]
+    },
+    "AU15": {
+      "name": "Lip Corner Depressor",
+      "region": "lower_face",
+      "description": "The corners of the mouth are pulled downward, a key cue for sadness, disappointment, or a pout.",
+      "arkit_equivalents": [
+        "mouthFrownLeft",
+        "mouthFrownRight"
+      ]
+    },
+    "AU16": {
+      "name": "Lower Lip Depressor",
+      "region": "lower_face",
+      "description": "The lower lip is pulled downward, exposing the lower teeth in dismay, distress, or an open emotional mouth.",
+      "arkit_equivalents": [
+        "mouthLowerDownLeft",
+        "mouthLowerDownRight"
+      ]
+    },
+    "AU17": {
+      "name": "Chin Raiser",
+      "region": "lower_face",
+      "description": "The chin boss is pushed upward, bunching the chin and lifting the lower lip; common in sadness, doubt, or a held-back cry.",
+      "arkit_equivalents": [
+        "mouthShrugLower"
+      ]
+    },
+    "AU18": {
+      "name": "Lip Puckerer",
+      "region": "lower_face",
+      "description": "The lips are drawn together and pushed forward into a small rounded shape.",
+      "arkit_equivalents": [
+        "mouthPucker"
+      ]
+    },
+    "AU20": {
+      "name": "Lip Stretcher",
+      "region": "lower_face",
+      "description": "The lip corners are pulled sideways and back, flattening the mouth as in fear or tension.",
+      "arkit_equivalents": [
+        "mouthStretchLeft",
+        "mouthStretchRight"
+      ]
+    },
+    "AU22": {
+      "name": "Lip Funneler",
+      "region": "lower_face",
+      "description": "The lips are pushed forward and opened into a funnel or 'oh' shape.",
+      "arkit_equivalents": [
+        "mouthFunnel"
+      ]
+    },
+    "AU23": {
+      "name": "Lip Tightener",
+      "region": "lower_face",
+      "description": "The lips become thinner and tighter as they are pressed and narrowed, signaling held-back anger or determination.",
+      "arkit_equivalents": [
+        "mouthPressLeft",
+        "mouthPressRight",
+        "mouthRollUpper",
+        "mouthRollLower"
+      ]
+    },
+    "AU24": {
+      "name": "Lip Pressor",
+      "region": "lower_face",
+      "description": "The lips are pressed firmly together, a cue for restraint, resolve, or suppressed feeling.",
+      "arkit_equivalents": [
+        "mouthPressLeft",
+        "mouthPressRight"
+      ]
+    },
+    "AU25": {
+      "name": "Lips Part",
+      "region": "lower_face",
+      "description": "The lips separate without the jaw necessarily dropping, as at the start of speech or a quiet gasp.",
+      "arkit_equivalents": [
+        "mouthClose"
+      ]
+    },
+    "AU26": {
+      "name": "Jaw Drop",
+      "region": "lower_face",
+      "description": "The jaw lowers loosely so the mouth opens a moderate amount.",
+      "arkit_equivalents": [
+        "jawOpen"
+      ]
+    },
+    "AU27": {
+      "name": "Mouth Stretch",
+      "region": "lower_face",
+      "description": "The jaw is pulled down widely, opening the mouth fully as in a shout, yawn, or shock.",
+      "arkit_equivalents": [
+        "jawOpen"
+      ]
+    },
+    "AU38": {
+      "name": "Nostril Dilator",
+      "region": "lower_face",
+      "description": "The nostrils flare outward, often with heavy breathing, anger, or exertion.",
+      "arkit_equivalents": [
+        "noseSneerLeft",
+        "noseSneerRight"
+      ]
+    },
+    "AU41": {
+      "name": "Lid Droop",
+      "region": "eyes",
+      "description": "The upper lids sag partway down over the eyes from relaxation, giving a sleepy, weary, or calm look.",
+      "arkit_equivalents": [
+        "eyeBlinkLeft",
+        "eyeBlinkRight"
+      ]
+    },
+    "AU42": {
+      "name": "Slit",
+      "region": "eyes",
+      "description": "The eye opening narrows to a thin slit as the lids come close together without fully closing.",
+      "arkit_equivalents": [
+        "eyeSquintLeft",
+        "eyeSquintRight",
+        "eyeBlinkLeft",
+        "eyeBlinkRight"
+      ]
+    },
+    "AU43": {
+      "name": "Eyes Closed",
+      "region": "eyes",
+      "description": "The eyes are fully shut and stay shut, as in rest, relief, savoring, or resignation.",
+      "arkit_equivalents": [
+        "eyeBlinkLeft",
+        "eyeBlinkRight"
+      ]
+    },
+    "AU44": {
+      "name": "Squint",
+      "region": "eyes",
+      "description": "The lids narrow around the eye with tension, as when peering or shielding the eyes.",
+      "arkit_equivalents": [
+        "eyeSquintLeft",
+        "eyeSquintRight"
+      ]
+    },
+    "AU45": {
+      "name": "Blink",
+      "region": "eyes",
+      "description": "A quick close-and-open of both eyelids.",
+      "arkit_equivalents": [
+        "eyeBlinkLeft",
+        "eyeBlinkRight"
+      ]
+    },
+    "AU46": {
+      "name": "Wink",
+      "region": "eyes",
+      "description": "One eye closes briefly while the other stays open.",
+      "arkit_equivalents": [
+        "eyeBlinkLeft",
+        "eyeBlinkRight"
+      ]
+    },
+    "AU51": {
+      "name": "Head Turn Left",
+      "region": "head",
+      "description": "The head rotates to the performer's left.",
+      "arkit_equivalents": []
+    },
+    "AU52": {
+      "name": "Head Turn Right",
+      "region": "head",
+      "description": "The head rotates to the performer's right.",
+      "arkit_equivalents": []
+    },
+    "AU53": {
+      "name": "Head Up",
+      "region": "head",
+      "description": "The head tilts upward, lifting the chin.",
+      "arkit_equivalents": []
+    },
+    "AU54": {
+      "name": "Head Down",
+      "region": "head",
+      "description": "The head tilts downward, lowering the chin toward the chest.",
+      "arkit_equivalents": []
+    },
+    "AU55": {
+      "name": "Head Tilt Left",
+      "region": "head",
+      "description": "The head leans sideways toward the performer's left shoulder.",
+      "arkit_equivalents": []
+    },
+    "AU56": {
+      "name": "Head Tilt Right",
+      "region": "head",
+      "description": "The head leans sideways toward the performer's right shoulder.",
+      "arkit_equivalents": []
+    },
+    "AU57": {
+      "name": "Head Forward",
+      "region": "head",
+      "description": "The head moves forward from the neck toward the viewer or partner.",
+      "arkit_equivalents": []
+    },
+    "AU58": {
+      "name": "Head Back",
+      "region": "head",
+      "description": "The head draws backward away from the viewer or partner.",
+      "arkit_equivalents": []
+    },
+    "AU61": {
+      "name": "Eyes Turn Left",
+      "region": "gaze",
+      "description": "Both eyes shift their gaze toward the performer's left.",
+      "arkit_equivalents": [
+        "eyeLookOutLeft",
+        "eyeLookInRight"
+      ]
+    },
+    "AU62": {
+      "name": "Eyes Turn Right",
+      "region": "gaze",
+      "description": "Both eyes shift their gaze toward the performer's right.",
+      "arkit_equivalents": [
+        "eyeLookInLeft",
+        "eyeLookOutRight"
+      ]
+    },
+    "AU63": {
+      "name": "Eyes Up",
+      "region": "gaze",
+      "description": "Both eyes shift their gaze upward.",
+      "arkit_equivalents": [
+        "eyeLookUpLeft",
+        "eyeLookUpRight"
+      ]
+    },
+    "AU64": {
+      "name": "Eyes Down",
+      "region": "gaze",
+      "description": "Both eyes shift their gaze downward.",
+      "arkit_equivalents": [
+        "eyeLookDownLeft",
+        "eyeLookDownRight"
+      ]
+    },
+    "AU65": {
+      "name": "Walleye",
+      "region": "gaze",
+      "description": "Both eyes turn outward away from the nose at the same time.",
+      "arkit_equivalents": [
+        "eyeLookOutLeft",
+        "eyeLookOutRight"
+      ]
+    },
+    "AU66": {
+      "name": "Cross-eye",
+      "region": "gaze",
+      "description": "Both eyes turn inward toward the nose at the same time.",
+      "arkit_equivalents": [
+        "eyeLookInLeft",
+        "eyeLookInRight"
+      ]
+    },
+    "AU68": {
+      "name": "Upward Rolling of Eyes",
+      "region": "gaze",
+      "description": "The eyes roll upward, often as an eye-roll of exasperation or disbelief.",
+      "arkit_equivalents": [
+        "eyeLookUpLeft",
+        "eyeLookUpRight"
+      ]
+    },
+    "AU69": {
+      "name": "Eyes Positioned to Look at Other Person",
+      "region": "gaze",
+      "description": "The gaze stays fixed on the other person in the exchange, a mutual-gaze lock.",
+      "arkit_equivalents": []
+    }
+  },
+  "arkit_52_blendshapes": [
+    "browDownLeft",
+    "browDownRight",
+    "browInnerUp",
+    "browOuterUpLeft",
+    "browOuterUpRight",
+    "cheekPuff",
+    "cheekSquintLeft",
+    "cheekSquintRight",
+    "eyeBlinkLeft",
+    "eyeBlinkRight",
+    "eyeLookDownLeft",
+    "eyeLookDownRight",
+    "eyeLookInLeft",
+    "eyeLookInRight",
+    "eyeLookOutLeft",
+    "eyeLookOutRight",
+    "eyeLookUpLeft",
+    "eyeLookUpRight",
+    "eyeSquintLeft",
+    "eyeSquintRight",
+    "eyeWideLeft",
+    "eyeWideRight",
+    "jawForward",
+    "jawLeft",
+    "jawOpen",
+    "jawRight",
+    "mouthClose",
+    "mouthDimpleLeft",
+    "mouthDimpleRight",
+    "mouthFrownLeft",
+    "mouthFrownRight",
+    "mouthFunnel",
+    "mouthLeft",
+    "mouthLowerDownLeft",
+    "mouthLowerDownRight",
+    "mouthPressLeft",
+    "mouthPressRight",
+    "mouthPucker",
+    "mouthRight",
+    "mouthRollLower",
+    "mouthRollUpper",
+    "mouthShrugLower",
+    "mouthShrugUpper",
+    "mouthSmileLeft",
+    "mouthSmileRight",
+    "mouthStretchLeft",
+    "mouthStretchRight",
+    "mouthUpperUpLeft",
+    "mouthUpperUpRight",
+    "noseSneerLeft",
+    "noseSneerRight",
+    "tongueOut"
+  ],
+  "vrm_1_expressions": {
+    "presets": [
+      "happy",
+      "angry",
+      "sad",
+      "relaxed",
+      "surprised",
+      "aa",
+      "ih",
+      "ou",
+      "ee",
+      "oh",
+      "blink",
+      "blinkLeft",
+      "blinkRight",
+      "lookUp",
+      "lookDown",
+      "lookLeft",
+      "lookRight",
+      "neutral"
+    ],
+    "override_modes": [
+      "none",
+      "block",
+      "blend"
+    ],
+    "override_fields": [
+      "overrideBlink",
+      "overrideMouth",
+      "overrideLookAt"
+    ],
+    "conflict_rules": [
+      {
+        "rule_id": "closed_eye_blocks_blink",
+        "expression_group": "closed-eye expressions (e.g. happy, relaxed, sad, blink, blinkLeft, blinkRight)",
+        "override_field": "overrideBlink",
+        "recommended_mode": "block",
+        "reason": "When an expression already closes or narrows the eyes, an automatic blink on top can reopen or double-close the lids; blocking the blink channel keeps the closed-eye pose stable."
+      },
+      {
+        "rule_id": "partial_eye_expression_blends_blink",
+        "expression_group": "partially closed or squinting eye expressions",
+        "override_field": "overrideBlink",
+        "recommended_mode": "blend",
+        "reason": "When the eyes are only partly narrowed, letting blinks reduce proportionally keeps natural blinking without breaking the expression."
+      },
+      {
+        "rule_id": "viseme_blocks_mouth_override",
+        "expression_group": "mouth and viseme expressions (aa, ih, ou, ee, oh)",
+        "override_field": "overrideMouth",
+        "recommended_mode": "block",
+        "reason": "Lip-sync mouth shapes and emotional mouth shapes compete for the same lips; blocking keeps one mouth source in control so speech shapes stay readable."
+      },
+      {
+        "rule_id": "emotional_mouth_blends_visemes",
+        "expression_group": "emotional expressions with a mouth component (happy, angry, sad, surprised)",
+        "override_field": "overrideMouth",
+        "recommended_mode": "blend",
+        "reason": "Emotional mouth shapes can be blended with speech shapes so a character can talk while still showing the emotion, as long as the emotion does not fully reshape the lips."
+      },
+      {
+        "rule_id": "gaze_expression_blocks_lookat",
+        "expression_group": "gaze expressions (lookUp, lookDown, lookLeft, lookRight)",
+        "override_field": "overrideLookAt",
+        "recommended_mode": "block",
+        "reason": "When a gaze expression sets the eye direction, procedural look-at tracking would fight it; blocking keeps the authored gaze."
+      },
+      {
+        "rule_id": "gaze_expression_blends_lookat",
+        "expression_group": "gaze expressions used as an offset on top of tracking",
+        "override_field": "overrideLookAt",
+        "recommended_mode": "blend",
+        "reason": "Blending lets a small authored gaze offset ride on top of look-at tracking when the director wants both."
+      }
+    ]
+  }
+}

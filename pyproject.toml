@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "animepipe"
+version = "0.1.0"
+description = "Headless, model-agnostic animation pipeline core (v0 vertical slice)"
+requires-python = ">=3.11"
+dependencies = [
+  "jsonschema==4.26.0",
+  "numpy==2.5.5",
+  "pillow==13.0.0",
+]
+
+[project.scripts]
+animepipe = "animepipe.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["animepipe*"]
+
+[tool.setuptools.package-data]
+"animepipe.contract" = ["schemas/*.json"]
+"animepipe.performance" = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+# Dead-code guard: unused imports (F401) and unused local variables (F841).
+lint.select = ["F401", "F841"]

@@ -1,0 +1,155 @@
+{
+  "schema_version": "1.0",
+  "clean_room_notice": "Viseme codes follow the Rhubarb Lip Sync (MIT) A-H, X mouth-shape taxonomy, with all descriptions written in our own words. Mouth preset names are VRM 1.0 expression names only. Sync-point and gesture-phase names follow the BML/SAIBA timing vocabulary and McNeill/Kendon gesture phases as clean-room concept names; no third-party code, spec prose, or SDK data is bundled.",
+  "rhubarb_visemes": {
+    "A": {
+      "label": "Closed bilabial",
+      "mouth_description": "Lips pressed closed with light pressure, used for bilabial consonants.",
+      "vrm_mouth_preset": "neutral",
+      "puppet_3_shape": "closed",
+      "example_phonemes": [
+        "P",
+        "B",
+        "M"
+      ]
+    },
+    "B": {
+      "label": "Slightly open, teeth together",
+      "mouth_description": "Mouth slightly open with the teeth lightly clenched; covers most consonants and the long EE vowel.",
+      "vrm_mouth_preset": "ee",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "K",
+        "S",
+        "T",
+        "EE"
+      ]
+    },
+    "C": {
+      "label": "Open mid vowel",
+      "mouth_description": "Mouth open for mid and front open vowels; also serves as the in-between from A or B toward D.",
+      "vrm_mouth_preset": "aa",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "EH",
+        "AE"
+      ]
+    },
+    "D": {
+      "label": "Wide open vowel",
+      "mouth_description": "Mouth opened as wide as it gets, used for the open AA vowel.",
+      "vrm_mouth_preset": "aa",
+      "puppet_3_shape": "open",
+      "example_phonemes": [
+        "AA"
+      ]
+    },
+    "E": {
+      "label": "Slightly rounded",
+      "mouth_description": "Mouth slightly rounded and no wider than C; used for rounded back vowels and the ER sound, and as the in-between from C or D toward F.",
+      "vrm_mouth_preset": "oh",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "AO",
+        "ER"
+      ]
+    },
+    "F": {
+      "label": "Puckered lips",
+      "mouth_description": "Lips pushed forward and puckered into a small rounded opening.",
+      "vrm_mouth_preset": "ou",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "UW",
+        "OW",
+        "W"
+      ]
+    },
+    "G": {
+      "label": "Upper teeth on lower lip",
+      "mouth_description": "Upper teeth rest on the lower lip, as for labiodental fricatives (extended shape).",
+      "vrm_mouth_preset": "ih",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "F",
+        "V"
+      ]
+    },
+    "H": {
+      "label": "Long L, tongue raised",
+      "mouth_description": "Tongue raised behind the upper teeth for a long L; the mouth is at least as open as C but less open than D (extended shape).",
+      "vrm_mouth_preset": "aa",
+      "puppet_3_shape": "half",
+      "example_phonemes": [
+        "L"
+      ]
+    },
+    "X": {
+      "label": "Relaxed idle",
+      "mouth_description": "Lips closed but relaxed with no pressure; the resting mouth used during pauses and silence (extended shape).",
+      "vrm_mouth_preset": "neutral",
+      "puppet_3_shape": "closed",
+      "example_phonemes": [
+        "SIL",
+        "PAUSE"
+      ]
+    }
+  },
+  "puppet_3_shapes": [
+    "closed",
+    "half",
+    "open"
+  ],
+  "bml_sync_points": [
+    {
+      "name": "start",
+      "order": 0,
+      "phase": "preparation",
+      "description": "The behaviour begins; the body starts moving out of its rest pose."
+    },
+    {
+      "name": "ready",
+      "order": 1,
+      "phase": "prestroke hold",
+      "description": "Preparation is complete and the articulator is poised, held briefly before the stroke (prestroke hold)."
+    },
+    {
+      "name": "strokeStart",
+      "order": 2,
+      "phase": "stroke",
+      "description": "The expressive stroke begins to move toward its target."
+    },
+    {
+      "name": "stroke",
+      "order": 3,
+      "phase": "stroke",
+      "description": "The peak of effort in the stroke, aligned with the stressed syllable or beat of speech."
+    },
+    {
+      "name": "strokeEnd",
+      "order": 4,
+      "phase": "poststroke hold",
+      "description": "The stroke finishes and may be held briefly at its end position (poststroke hold)."
+    },
+    {
+      "name": "relax",
+      "order": 5,
+      "phase": "retraction",
+      "description": "The articulator begins returning toward its relaxed or rest pose (retraction)."
+    },
+    {
+      "name": "end",
+      "order": 6,
+      "phase": "retraction",
+      "description": "The behaviour is fully finished and the articulator is back at rest."
+    }
+  ],
+  "attack_peak_rule": {
+    "name": "attackPeak",
+    "between": [
+      "strokeStart",
+      "strokeEnd"
+    ],
+    "description": "Optional extra timing point for facial movements marking the moment the facial action reaches its strongest expression; it falls between strokeStart and strokeEnd."
+  }
+}
