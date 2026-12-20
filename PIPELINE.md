@@ -40,7 +40,7 @@ Canonical terms used throughout (exactly 12):
 8. **Cache, GC & Fixtures**  
    `sha256` content-addressed DAG cache. v0 ships `animepipe gc --dry-run`, an explicit cleanup that lists what would be removed; `keepers/` and `quarantine/` are always kept, and non-keeper intermediates are only removed after the run closes. 100 % synthetic non-canon 3-shot fixture lives at `tests/fixtures/synthetic_3shot/` (one `PuppetRoute` dialogue, one `BlueprintRoute` action bridge, one `harmony_hold`). No series lore is present in the engine or its fixtures.
 
-The v0 synthetic vertical slice has passed automated tests (144/144) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
+The v0 synthetic vertical slice has passed automated tests (425/425) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
 
 ## Skinning & SkinProvider
 

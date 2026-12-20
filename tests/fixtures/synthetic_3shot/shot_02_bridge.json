@@ -1,0 +1,54 @@
+{
+  "shot_id": "syn_shot_02_bridge",
+  "route": "BlueprintRoute",
+  "duration_s": 1.5,
+  "fps": 24,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "cadence": "on_1s",
+  "screen_direction": "neutral",
+  "transition": "cut",
+  "asset_pack": "asset_pack",
+  "seed": 202,
+  "blueprint": {
+    "control_mode": "pinned_keyframes",
+    "execution_mode": "manual_handoff",
+    "provider": "grok_imagine",
+    "prompt": "Synthetic placeholder mannequin swings a plain prop blade from a lowered stance to a raised follow-through, locked camera, dark geometric stone backdrop, muted desaturated palette.",
+    "image": "asset_pack/hero_slash_start.png",
+    "last_frame": "asset_pack/hero_slash_end.png",
+    "reference_images": [
+      "asset_pack/char_angle_front.png",
+      "asset_pack/char_expr_neutral.png",
+      "asset_pack/char_prop_blade.png"
+    ],
+    "gap_bridge_s": 1.5,
+    "manual_clip_path": "manual_handoff/shot2_bridge_raw.mp4"
+  },
+  "post": {
+    "strip_ai_audio": true,
+    "dedup_frames": true,
+    "hit_stop": {
+      "timestamp_s": 0.75,
+      "hold_frames": 2
+    },
+    "impact_flash": {
+      "timestamp_s": 0.75
+    },
+    "camera_shake": {
+      "max_shake_px": 6,
+      "crop_margin_px": 12,
+      "seed": 202
+    },
+    "upscale": "ffmpeg_lanczos",
+    "grade": "elden_dark_fantasy",
+    "loudnorm": false
+  },
+  "budget": {
+    "allow_paid": false,
+    "max_cost_usd": 0,
+    "estimated_cost_usd": 0
+  }
+}

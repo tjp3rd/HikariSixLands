@@ -38,7 +38,7 @@ The pipeline and Fan Agent tools are designed to be open source.
 - 100 % synthetic non-canon test fixtures in `tests/fixtures/synthetic_3shot/`  
 - `animepipe gc --dry-run` for explicit cleanup listing  
 
-The v0 synthetic vertical slice passed automated tests (144/144) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
+The v0 synthetic vertical slice passed automated tests (425/425) and codebase review and is now live in beta testing on the blindfold removal scene (the final piece of the Episode 1 cold open).
 
 **v1 (studio quality):** colour-science QC, digital timesheet, episode ColorScript lock, physical scale/lens lock, 3-shape mouth flaps, dead-letter reproducers, Viewer-Zero pass, private Model-Extinction vault, 3-tier Showrunner Calibration, Harding flash check, 4-band multiplane camera, `opentimelineio` multi-track timeline.
 
@@ -105,7 +105,7 @@ This is being built as an extension of the animation production rather than a se
 
 The first five episodes were written and rewritten over approximately five years while the writing craft was being developed to the level required for the series. Grok use began around December 2024. Grok was used as a primary editorial collaborator with explicit parameters for the target quality of the work.
 
-By early 2026 the writing had reached the intended standard: rich, lived-in lore and characters designed to be cared about or actively opposed. Attention then shifted to animation. Advances in Grok Imagine made high-quality cinematic generation viable for a solo production. The cold open has been completed to the current state through continuous generation, critique, and refinement. The remaining work is the blindfold removal scene, which is now the live beta target for `animepipe` v0 after the synthetic vertical slice passed automated tests (144/144) and codebase review.
+By early 2026 the writing had reached the intended standard: rich, lived-in lore and characters designed to be cared about or actively opposed. Attention then shifted to animation. Advances in Grok Imagine made high-quality cinematic generation viable for a solo production. The cold open has been completed to the current state through continuous generation, critique, and refinement. The remaining work is the blindfold removal scene, which is now the live beta target for `animepipe` v0 after the synthetic vertical slice passed automated tests (425/425) and codebase review.
 
 Three to four years earlier, while testing story themes for proof of concept, the HikariSixLands YouTube channel reached 90 subscribers. Posting paused once the refinement and animation work began; a relaunch is planned after the cold open and Episode 1 are ready.
 
@@ -132,7 +132,7 @@ MVP portions of the builds are planned to launch alongside the cold open. The Fa
 
 - First 5 episodes: written
 - Episode 1 cold open: fully assembled (editing, music, sound design, and voice-over complete); the blindfold removal scene is the final piece requiring a video and voice-over update
-- `animepipe` v0: local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures (`tests/fixtures/synthetic_3shot/`) passed automated tests (144/144) and codebase review — now live in beta testing on the blindfold removal scene
+- `animepipe` v0: local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures (`tests/fixtures/synthetic_3shot/`) passed automated tests (425/425) and codebase review — now live in beta testing on the blindfold removal scene
 - Fan Agent / Agent Land: design complete, implementation in progress
 
 **Next:** Complete live beta testing on the blindfold removal scene with `animepipe` v0, then move into v1 studio-quality features and expand the surrounding ecosystem tools.

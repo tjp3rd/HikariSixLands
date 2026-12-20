@@ -122,6 +122,8 @@ def bridge_clip(path: Path) -> None:
 
 def main() -> None:
     PACK.mkdir(parents=True, exist_ok=True)
+    (ROOT / "audio").mkdir(parents=True, exist_ok=True)
+    (ROOT / "manual_handoff").mkdir(parents=True, exist_ok=True)
     background()
     mannequin(PACK / "char_angle_front.png", "front")
     expression()
