@@ -46,12 +46,15 @@ EXPECTED_SMOKE = (
 )
 
 
-def _cli(*args: str) -> None:
-    subprocess.run(
+def _cli(*args: str) -> str:
+    proc = subprocess.run(
         [sys.executable, "-B", "-m", "animepipe.cli", *args],
         cwd=str(ROOT_REPO),
         check=True,
+        capture_output=True,
+        text=True,
     )
+    return proc.stdout
 
 
 def _smoke_missing() -> bool:
@@ -70,10 +73,14 @@ def _generate_smoke_run() -> None:
         "--contracts", *contracts,
         "--check-files",
     )
-    for name in SMOKE_SHOTS:
+    for name, shot_id in zip(SMOKE_SHOTS, SMOKE_IDS):
         contract = str(FIXTURE_PACK / name)
         _cli("run", "--contract", contract, "--runs-dir", str(SMOKE / "runs"))
-        _cli("run", "--contract", contract, "--runs-dir", str(SMOKE / "runs"))
+        # The second pass is the cache-hit invocation. The run report reads cache
+        # status from this saved run log, matched to the receipts on disk.
+        log = _cli("run", "--contract", contract, "--runs-dir", str(SMOKE / "runs"))
+        log_path = SMOKE / "runs" / shot_id / "run_log.json"
+        log_path.write_text(log, encoding="utf-8")
     posts = [
         str(SMOKE / "runs" / shot_id / "post" / f"{shot_id}_post.mp4")
         for shot_id in SMOKE_IDS
@@ -97,8 +104,9 @@ def synthetic_3shot_media() -> None:
         raise FileNotFoundError(
             "synthetic media still missing after generation: " + ", ".join(still_missing)
         )
-    if _smoke_missing():
-        _generate_smoke_run()
+    # Always rebuild. A leftover smoke run from an earlier package version
+    # still has the expected files, but its receipts no longer count as cache hits.
+    _generate_smoke_run()
     smoke_missing = [str(path) for path in EXPECTED_SMOKE if not path.is_file()]
     if smoke_missing:
         raise FileNotFoundError(

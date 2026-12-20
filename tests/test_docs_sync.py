@@ -1,7 +1,7 @@
 """Docs drift check: keeps the Diataxis docs/ library in sync with the code and clean-room.
 
 Checks:
-1. The 21 required docs/ files exist and are non-empty.
+1. The 30 required docs/ files exist and are non-empty.
 2. CLI subcommand parity between animepipe/cli.py and docs/reference/cli-reference.md.
 3. All 12 canonical terms appear in the glossary and in docs/INDEX.md.
 4. No retired terms, bot names, internal paths, or private lore in the animepipe REQUIRED_DOCS subset.
@@ -31,6 +31,7 @@ RUNS = ROOT / "runs"
 REQUIRED_DOCS = (
     "INDEX.md",
     "tutorials/quickstart-v0.md",
+    "tutorials/full-studio-demo.md",
     "how-to/prepare-asset-pack.md",
     "how-to/prepare-audio-stems.md",
     "how-to/author-shot-contract.md",
@@ -43,12 +44,20 @@ REQUIRED_DOCS = (
     "how-to/run-qa-gate-and-regression.md",
     "how-to/run-episode-sequence.md",
     "how-to/master-delivery-exports.md",
+    "how-to/intake-brief-and-social-exports.md",
+    "how-to/package-and-audit-release.md",
+    "how-to/localize-and-export-stems.md",
+    "how-to/triage-fan-prompts-and-playbooks.md",
+    "how-to/bootstrap-and-preflight-project.md",
     "reference/glossary-12-terms.md",
     "reference/cli-reference.md",
     "reference/receipt-and-cache-spec.md",
     "reference/performance-vocabulary.md",
     "reference/provider-matrix.md",
     "reference/qa-and-continuity-checks.md",
+    "reference/ecosystem-integration-seams.md",
+    "reference/studio-qa-and-finishing.md",
+    "reference/release-v1-readiness-checklist.md",
     "explanation/architecture-and-guardrails.md",
 )
 

@@ -2,7 +2,7 @@
 
 Private terms are represented ONLY by SHA-256 hex digests of their lowercase form, so
 this file (and the rest of the repository) stores no plain or split private name.
-The scan covers animepipe/, tests/, and the animepipe Diataxis docs (.py and .md files).
+The scan covers animepipe/, tests/, and the animepipe Diataxis docs (.py, .md, and .json files).
 Pre-existing repository docs and the root README stay outside this check:
 * lowercase word tokens and adjacent two-word combinations joined with a space;
 * for .py files, string constants (including implicitly joined literals) and joined
@@ -14,10 +14,14 @@ from __future__ import annotations
 import ast
 import hashlib
 import re
+import sys
 from pathlib import Path
 
 from animepipe.ops import hygiene
 from animepipe.skinning import prompt_compiler
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from private_term_hashes import contains_private_term, private_term_hit_count
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -120,6 +124,13 @@ def _scan_file(path: Path, hashes: frozenset[str]) -> list[str]:
     for lineno, cand in _text_candidates(text):
         if _digest(cand) in hashes:
             hits.append(f"{rel}:{lineno}: private term token")
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if hashes is PRIVATE_TERM_HASHES:
+            matched = contains_private_term(line)
+        else:
+            matched = private_term_hit_count(line, hashes) > 0
+        if matched:
+            hits.append(f"{rel}:{lineno}: private term substring")
     if path.suffix == ".py":
         try:
             tree = ast.parse(text)
@@ -139,7 +150,7 @@ def _scanned_files() -> list[Path]:
     for base in ("animepipe", "tests"):
         files.extend(
             p for p in (ROOT / base).rglob("*")
-            if p.is_file() and p.suffix in (".py", ".md") and "__pycache__" not in p.parts
+            if p.is_file() and p.suffix in (".py", ".md", ".json") and "__pycache__" not in p.parts
         )
     docs = ROOT / "docs"
     index = docs / "INDEX.md"
@@ -147,8 +158,8 @@ def _scanned_files() -> list[Path]:
         files.append(index)
     for folder in ANIMEPIPE_DOC_DIRS:
         files.extend(
-            p for p in (docs / folder).rglob("*.md")
-            if p.is_file()
+            p for p in (docs / folder).rglob("*")
+            if p.is_file() and p.suffix in (".md", ".json")
         )
     return sorted(set(files))
 
@@ -186,6 +197,9 @@ def test_detector_catches_synthetic_plain_and_split_forms(tmp_path: Path) -> Non
     plain = tmp_path / "plain.md"
     plain.write_text("mentions SyntheticSecret here\n", encoding="utf-8")
     assert _scan_file(plain, synthetic)
+    glued = tmp_path / "glued.json"
+    glued.write_text('{"note": "prefixSyntheticSecretSuffix"}\n', encoding="utf-8")
+    assert _scan_file(glued, synthetic)
     split = tmp_path / "split.py"
     split.write_text(
         'A = ("syn" "theticsecret")\n'

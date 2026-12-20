@@ -27,10 +27,12 @@ ShotContract file.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import os
 import sys
 from pathlib import Path
+from collections.abc import Mapping
 from typing import Any
 
 from animepipe.cache import (
@@ -41,7 +43,31 @@ from animepipe.cache import (
     write_receipt,
 )
 from animepipe.adapter.batch_planner import plan_sequence
+from animepipe.adapter.brief_intake import (
+    compile_brief_to_sequence,
+    compile_brief_to_shot_contract,
+    validate_brief_request,
+)
 from animepipe.adapter.json_rpc import handle_rpc_request
+from animepipe.contract.episode_manifest import validate_episode_manifest
+from animepipe.contract.migration import migrate_sequence_contract, migrate_shot_contract
+from animepipe.contract.provenance import (
+    CLEARANCE_STATUSES,
+    ProvenanceLedger,
+    check_clearance_ready,
+    record_asset_provenance,
+    verify_provenance_ledger,
+)
+from animepipe.ops.release_packager import build_release_package, verify_release_package
+from animepipe.ops.telemetry_summary import aggregate_run_reports, render_digest_markdown
+from animepipe.post.caption_burnin import CaptionStyle, burn_in_captions
+from animepipe.post.social_reframe import AspectPreset, ReframeConfig, reframe_clip
+from animepipe.post.teaser_cutdown import CutdownSpec, build_teaser_cutdown
+from animepipe.post.thumbnail_picker import extract_thumbnail_candidates, pick_hero_thumbnail
+from animepipe.qa.delivery_audit import audit_delivery_package
+from animepipe.qa.hook_pacing import FORMAT_PRESETS as PACING_FORMAT_PRESETS
+from animepipe.qa.hook_pacing import analyze_shot_pacing, evaluate_hook_strength
+from animepipe.qa.safe_zone import PLATFORM_SAFE_ZONES, audit_frame_safe_zones
 from animepipe.cache.dag_cache import validate_receipt
 from animepipe.contract import ValidationGate
 from animepipe.contract.paths import (
@@ -102,6 +128,95 @@ from animepipe.skinning.ingest import ingest_clip
 from animepipe.skinning.prompt_compiler import (
     OVERFLOW_POLICIES as PROMPT_OVERFLOW_POLICIES,
     compile_provider_prompt,
+)
+
+from animepipe.adapter.fan_loop import build_fan_response_pack, triage_fan_prompt
+from animepipe.adapter.playbook_export import build_playbook_bundle, validate_playbook_bundle
+from animepipe.contract.cast_sheet import resolve_shot_cast, validate_cast_sheet
+from animepipe.contract.chapter_markers import (
+    build_chapter_track,
+    export_ffmetadata_chapters,
+    export_youtube_chapters,
+    validate_chapter_track,
+)
+from animepipe.contract.localization import check_locale_parity, validate_localization_pack
+from animepipe.ops.snapshot_verify import (
+    build_snapshot_inventory,
+    compare_snapshot_inventories,
+    load_snapshot_inventory,
+    refuse_symlink_ancestors,
+    write_snapshot_inventory,
+)
+from animepipe.performance.dialogue_timing import build_dialogue_timeline
+from animepipe.post.audio_stems_export import (
+    StemSpec,
+    export_me_and_dialogue_stems,
+    validate_stem_set,
+)
+from animepipe.post.end_card import EndCardSpec, render_end_card_frame, render_end_card_video
+from animepipe.post.gif_preview import PreviewSpec, render_gif_preview, render_webp_preview
+from animepipe.qa.audio_clipping import audit_audio_clipping
+from animepipe.qa.flicker_detect import audit_video_flicker
+from animepipe.skinning.prompt_ab import diff_prompt_variants, generate_prompt_variants
+
+from animepipe.adapter.demo_episode import DEFAULT_EPISODE_ID as DEFAULT_DEMO_EPISODE_ID
+from animepipe.adapter.demo_episode import generate_demo_episode
+from animepipe.adapter.rpc_studio import dispatch_studio_rpc
+from animepipe.contract.asset_index import (
+    find_duplicate_assets,
+    index_asset_directory,
+    lookup_asset_by_hash,
+)
+from animepipe.contract.series_continuity import (
+    SeriesLedger,
+    audit_series_continuity,
+    new_series_ledger,
+    record_episode_state,
+    series_ledger_to_json,
+)
+from animepipe.contract.sfx_cue_sheet import (
+    SfxCueSheet,
+    export_sfx_edl_markers,
+    validate_sfx_cue_sheet,
+)
+from animepipe.ops.benchmark import run_local_benchmark
+from animepipe.ops.dag_graph import build_sequence_dag, render_dot_dag, render_mermaid_dag
+from animepipe.ops.preflight import DEFAULT_MIN_FREE_MB as DEFAULT_PREFLIGHT_MIN_FREE_MB
+from animepipe.ops.preflight import run_preflight, serialize_preflight_report
+from animepipe.ops.project_config import (
+    load_project_config,
+    resolve_effective_config,
+    serialize_project_config,
+    validate_project_config,
+)
+from animepipe.ops.project_init import PROJECT_CONFIG_FILENAME, init_project_workspace
+from animepipe.ops.release_notes import build_release_notes
+from animepipe.performance.pose_tween import sample_pose_track
+from animepipe.post.loudness_presets import (
+    check_loudness_compliance,
+    get_loudness_preset,
+    list_loudness_presets,
+)
+from animepipe.post.subtitle_sync import (
+    fix_cue_overlaps,
+    format_srt,
+    format_vtt,
+    shift_subtitles,
+)
+from animepipe.puppet_2d.camera_shake import ShakeSpec, generate_shake_offsets
+from animepipe.puppet_2d.sprite_slicer import detect_sprite_bboxes, slice_sprite_grid
+from animepipe.qa.aspect_audit import (
+    DEFAULT_LUMA_THRESHOLD as DEFAULT_ASPECT_LUMA_THRESHOLD,
+    DEFAULT_MIN_BAR_PX as DEFAULT_ASPECT_MIN_BAR_PX,
+    DEFAULT_TIMEOUT_S as DEFAULT_ASPECT_TIMEOUT_S,
+    DEFAULT_TOLERANCE as DEFAULT_ASPECT_TOLERANCE,
+    audit_clip_aspect,
+)
+from animepipe.qa.subtitle_qa import audit_subtitles
+from animepipe.skinning.provider_router import (
+    RoutingRequest,
+    list_routable_providers,
+    select_skin_provider,
 )
 
 GATE = ValidationGate()
@@ -1112,6 +1227,1214 @@ def cmd_prompt_compile(args: argparse.Namespace) -> tuple[dict, int]:
 # --------------------------------------------------------------------------- #
 # Parser
 # --------------------------------------------------------------------------- #
+def cmd_brief_compile(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.brief))
+    val = validate_brief_request(raw)
+    if not val.accepted or val.request is None:
+        return {
+            "command": "brief-compile",
+            "passed": False,
+            "mode": args.mode,
+            "errors": list(val.errors),
+            "warnings": list(val.warnings),
+        }, 1
+    if args.mode == "shot":
+        compiled = compile_brief_to_shot_contract(val.request)
+    else:
+        compiled = compile_brief_to_sequence(val.request)
+    payload: dict[str, Any] = {
+        "command": "brief-compile",
+        "passed": True,
+        "mode": args.mode,
+        "warnings": list(val.warnings),
+        "result": compiled,
+    }
+    if args.output:
+        out_path = Path(args.output).resolve()
+        validate_durable_path(out_path.parent)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(compiled, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, 0
+
+
+def cmd_reframe(args: argparse.Namespace) -> tuple[dict, int]:
+    src = Path(args.input).resolve()
+    dst = Path(args.output).resolve()
+    validate_durable_path(dst.parent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    cfg = ReframeConfig(
+        preset=AspectPreset(args.preset),
+        focus_x=args.focus_x,
+        focus_y=args.focus_y,
+        out_width=args.width,
+        out_height=args.height,
+        keep_audio=not bool(args.no_audio),
+    )
+    res = reframe_clip(src, dst, cfg)
+    return {
+        "command": "reframe",
+        "passed": True,
+        "preset": res.preset,
+        "src_width": res.src_width,
+        "src_height": res.src_height,
+        "out_width": res.out_width,
+        "out_height": res.out_height,
+        "crop": res.crop.to_dict(),
+        "output_path": _portable_label(dst, Path.cwd()),
+        "sha256": res.sha256,
+        "size_bytes": res.size_bytes,
+    }, 0
+
+
+def cmd_teaser(args: argparse.Namespace) -> tuple[dict, int]:
+    shots_path = Path(args.shots).resolve()
+    raw = _read_json(shots_path)
+    items = raw.get("shots") if isinstance(raw, dict) else raw
+    if not isinstance(items, list) or not items:
+        raise CliError("--shots JSON must be a non-empty list or an object with a 'shots' list")
+    resolved_shots: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise CliError("each shot entry must be a JSON object")
+        entry = dict(item)
+        p = entry.get("path")
+        if isinstance(p, str) and p and not Path(p).is_absolute():
+            entry["path"] = str((shots_path.parent / p).resolve())
+        resolved_shots.append(entry)
+    dst = Path(args.output).resolve()
+    validate_durable_path(dst.parent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    spec = CutdownSpec(
+        shots=tuple(resolved_shots),
+        target_s=args.target_s,
+        fade_to_black=bool(args.fade_to_black),
+        fade_s=args.fade_s,
+        fps=args.fps,
+        width=args.width,
+        height=args.height,
+        include_audio=not bool(args.no_audio),
+    )
+    res = build_teaser_cutdown(spec, dst)
+    return {
+        "command": "teaser",
+        "passed": True,
+        "output_path": _portable_label(dst, Path.cwd()),
+        "target_s": res.target_s,
+        "duration_s": res.duration_s,
+        "fps": res.fps,
+        "width": res.width,
+        "height": res.height,
+        "has_audio": res.has_audio,
+        "fade_to_black": res.fade_to_black,
+        "segment_count": len(res.segments),
+    }, 0
+
+
+def cmd_thumbnail(args: argparse.Namespace) -> tuple[dict, int]:
+    video = Path(args.video).resolve()
+    out = Path(args.output).resolve()
+    if args.count == 1:
+        validate_durable_path(out.parent)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        rep = pick_hero_thumbnail(video, out)
+        mode = "hero"
+    else:
+        validate_durable_path(out)
+        out.mkdir(parents=True, exist_ok=True)
+        rep = extract_thumbnail_candidates(video, out, count=args.count)
+        mode = "candidates"
+    return {
+        "command": "thumbnail",
+        "passed": True,
+        "mode": mode,
+        "output_path": _portable_label(out, Path.cwd()),
+        "width": rep.width,
+        "height": rep.height,
+        "fps": rep.fps,
+        "frame_count": rep.frame_count,
+        "candidate_count": len(rep.candidates),
+        "hero": rep.hero.to_dict() if rep.hero is not None else None,
+    }, 0
+
+
+def cmd_caption_burnin(args: argparse.Namespace) -> tuple[dict, int]:
+    src = Path(args.input).resolve()
+    srt = Path(args.srt).resolve()
+    dst = Path(args.output).resolve()
+    validate_durable_path(dst.parent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    style = CaptionStyle(
+        font_size=args.font_size,
+        position=args.position,
+        platform=args.platform,
+    )
+    res = burn_in_captions(src, srt, dst, style, engine=args.engine)
+    return {
+        "command": "caption-burnin",
+        "passed": True,
+        "output_path": _portable_label(dst, Path.cwd()),
+        "engine": res.engine,
+        "width": res.width,
+        "height": res.height,
+        "cue_count": res.cue_count,
+        "fps": res.fps,
+        "has_audio": res.has_audio,
+    }, 0
+
+
+def cmd_provenance(args: argparse.Namespace) -> tuple[dict, int]:
+    ledger_path = Path(args.ledger).resolve()
+    root_dir = Path(args.root).resolve()
+    if args.action == "record":
+        if not args.asset:
+            raise CliError("--asset is required when --action record")
+        validate_durable_path(ledger_path.parent)
+        ledger_path.parent.mkdir(parents=True, exist_ok=True)
+        ledger = ProvenanceLedger.load(ledger_path) if ledger_path.is_file() else ProvenanceLedger()
+        ledger.root = str(root_dir)
+        entry = record_asset_provenance(ledger, args.asset, args.origin, args.clearance)
+        ledger.save(ledger_path)
+        return {
+            "command": "provenance",
+            "action": "record",
+            "passed": True,
+            "ledger_path": _portable_label(ledger_path, Path.cwd()),
+            "entry": entry.to_dict(),
+            "entry_count": len(ledger.entries),
+        }, 0
+    ledger = ProvenanceLedger.load(ledger_path)
+    if args.action == "verify":
+        ver = verify_provenance_ledger(ledger, root_dir)
+        clr = check_clearance_ready(ledger)
+        ok = bool(ver["ok"])
+        return {
+            "command": "provenance",
+            "action": "verify",
+            "passed": ok,
+            "verify": ver,
+            "clearance": clr,
+        }, (0 if ok else 1)
+    clr = check_clearance_ready(ledger)
+    ready = bool(clr["ready"])
+    return {
+        "command": "provenance",
+        "action": "clearance",
+        "passed": ready,
+        "clearance": clr,
+    }, (0 if ready else 1)
+
+
+def cmd_episode_validate(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.manifest))
+    res = validate_episode_manifest(raw)
+    return {"command": "episode-validate", **res.to_dict()}, (0 if res.passed else 1)
+
+
+def cmd_migrate_contract(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.input))
+    if not isinstance(raw, dict):
+        raise CliError("contract input must be a JSON object")
+    if args.kind == "sequence":
+        res = migrate_sequence_contract(raw)
+    else:
+        res = migrate_shot_contract(raw)
+    payload: dict[str, Any] = {
+        "command": "migrate-contract",
+        "passed": bool(res.valid),
+        "kind": args.kind,
+        **res.to_dict(),
+    }
+    if args.output and res.valid:
+        out_path = Path(args.output).resolve()
+        validate_durable_path(out_path.parent)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(res.migrated, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, (0 if res.valid else 1)
+
+
+def cmd_hook_pacing(args: argparse.Namespace) -> tuple[dict, int]:
+    metrics = analyze_shot_pacing(
+        args.durations,
+        intro_silence_s=args.intro_silence,
+        outro_silence_s=args.outro_silence,
+    )
+    report = evaluate_hook_strength(metrics, format_kind=args.format)
+    return {"command": "hook-pacing", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_safe_zone(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.elements))
+    elements = raw.get("elements") if isinstance(raw, dict) else raw
+    if not isinstance(elements, list):
+        raise CliError("--elements JSON must be a list or an object with an 'elements' list")
+    report = audit_frame_safe_zones(elements, args.platform, args.width, args.height)
+    return {
+        "command": "safe-zone",
+        "passed": bool(report.passed),
+        **report.to_dict(),
+    }, (0 if report.passed else 1)
+
+
+def cmd_delivery_audit(args: argparse.Namespace) -> tuple[dict, int]:
+    spec: dict[str, Any] = {}
+    if args.spec:
+        raw_spec = _read_json(Path(args.spec))
+        if not isinstance(raw_spec, dict):
+            raise CliError("--spec JSON must be an object")
+        spec = dict(raw_spec)
+    if args.require_provenance:
+        spec["require_provenance"] = True
+    report = audit_delivery_package(Path(args.package_dir).resolve(), spec or None)
+    return {"command": "delivery-audit", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_release_package(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.verify:
+        ver = verify_release_package(Path(args.verify).resolve())
+        return {
+            "command": "release-package",
+            "mode": "verify",
+            **ver,
+        }, (0 if ver.get("passed") else 1)
+    if not args.release_id or not args.artifacts or not args.output_dir:
+        raise CliError("--release-id, --artifacts, and --output-dir are required unless --verify is used")
+    art_path = Path(args.artifacts).resolve()
+    raw = _read_json(art_path)
+    if isinstance(raw, dict):
+        artifacts: Any = {
+            k: str((art_path.parent / v).resolve()) if isinstance(v, str) and not Path(v).is_absolute() else v
+            for k, v in raw.items()
+        }
+    elif isinstance(raw, list):
+        artifacts = [
+            str((art_path.parent / v).resolve()) if isinstance(v, str) and not Path(v).is_absolute() else v
+            for v in raw
+        ]
+    else:
+        raise CliError("--artifacts JSON must be an object mapping rel_path->src_path or a list of paths")
+    out_dir = Path(args.output_dir).resolve()
+    validate_durable_path(out_dir)
+    pkg = build_release_package(args.release_id, artifacts, out_dir, archive=bool(args.archive))
+    return {
+        "command": "release-package",
+        "mode": "build",
+        "passed": True,
+        **pkg.to_dict(),
+    }, 0
+
+
+def cmd_telemetry_digest(args: argparse.Namespace) -> tuple[dict, int]:
+    digest = aggregate_run_reports(
+        [Path(p).resolve() for p in args.reports],
+        ledger_path=Path(args.ledger).resolve() if args.ledger else None,
+        event_log_path=Path(args.events).resolve() if args.events else None,
+    )
+    payload: dict[str, Any] = {
+        "command": "telemetry-digest",
+        "passed": True,
+        **digest.to_dict(),
+    }
+    if args.markdown:
+        md_path = Path(args.markdown).resolve()
+        validate_durable_path(md_path.parent)
+        md_path.parent.mkdir(parents=True, exist_ok=True)
+        md_path.write_text(render_digest_markdown(digest), encoding="utf-8")
+        payload["markdown_path"] = _portable_label(md_path, Path.cwd())
+    return payload, 0
+
+
+
+def cmd_fan_triage(args: argparse.Namespace) -> tuple[dict, int]:
+    prompt_raw = _read_json(Path(args.prompt))
+    history_raw = _read_json(Path(args.history)) if args.history else None
+    policy_raw = _read_json(Path(args.policy)) if args.policy else None
+    decision = triage_fan_prompt(prompt_raw, history=history_raw, policy=policy_raw)
+    payload: dict[str, Any] = {
+        "command": "fan-triage",
+        "passed": decision.decision != "reject",
+        "decision": decision.to_dict(),
+    }
+    if args.reply is not None:
+        pack = build_fan_response_pack(decision, reply_text=args.reply)
+        payload["response_pack"] = pack.to_dict()
+    return payload, (0 if payload["passed"] else 1)
+
+
+def cmd_playbook_export(args: argparse.Namespace) -> tuple[dict, int]:
+    ch_raw = _read_json(Path(args.channels))
+    channels = ch_raw["channels"] if isinstance(ch_raw, dict) and "channels" in ch_raw else ch_raw
+    it_raw = _read_json(Path(args.items))
+    items = it_raw["items"] if isinstance(it_raw, dict) and "items" in it_raw else it_raw
+    bundle = build_playbook_bundle(channels, items, bundle_id=args.bundle_id)
+    validation = validate_playbook_bundle(bundle)
+    passed = bool(validation.get("ok"))
+    payload: dict[str, Any] = {
+        "command": "playbook-export",
+        "passed": passed,
+        "bundle": bundle.to_dict(),
+        "validation": validation,
+    }
+    if args.output:
+        out_path = Path(args.output).resolve()
+        validate_durable_path(out_path.parent)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(bundle.to_dict(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, (0 if passed else 1)
+
+
+def cmd_localize_validate(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.pack))
+    val = validate_localization_pack(raw)
+    passed = bool(val.passed)
+    payload: dict[str, Any] = {
+        "command": "localize-validate",
+        "passed": passed,
+        "validation": val.to_dict(),
+    }
+    if args.check_parity:
+        parity = check_locale_parity(
+            raw,
+            reference_locale=args.reference_locale,
+            required_kinds=args.required_kinds,
+            duration_tolerance_s=float(args.duration_tolerance),
+        )
+        payload["parity"] = parity.to_dict()
+        passed = passed and bool(parity.passed)
+        payload["passed"] = passed
+    return payload, (0 if passed else 1)
+
+
+def cmd_cast_validate(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.sheet))
+    val = validate_cast_sheet(raw)
+    passed = bool(val.passed)
+    payload: dict[str, Any] = {
+        "command": "cast-validate",
+        "passed": passed,
+        "validation": val.to_dict(),
+    }
+    if args.shot:
+        shot_raw = _read_json(Path(args.shot))
+        resolved = resolve_shot_cast(raw, shot_raw, strict=not bool(args.non_strict))
+        payload["resolved_shot"] = resolved
+    return payload, (0 if passed else 1)
+
+
+def cmd_chapters_export(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.chapters))
+    if isinstance(raw, dict):
+        chapters = raw.get("chapters") if "chapters" in raw else raw.get("markers")
+        if not isinstance(chapters, list):
+            raise CliError("chapters JSON object must contain a 'chapters' or 'markers' list")
+        dur = args.duration if args.duration is not None else raw.get("duration_s")
+        track_id = args.track_id or str(raw.get("track_id") or "chapters")
+    elif isinstance(raw, list):
+        chapters = raw
+        dur = args.duration
+        track_id = args.track_id or "chapters"
+    else:
+        raise CliError("chapters input must be a JSON object or list")
+    if dur is None:
+        raise CliError("--duration is required when chapters JSON has no 'duration_s'")
+    track = build_chapter_track(chapters, float(dur), track_id=track_id)
+    errors = validate_chapter_track(track)
+    passed = len(errors) == 0
+    payload: dict[str, Any] = {
+        "command": "chapters-export",
+        "passed": passed,
+        "errors": errors,
+        "track": track.to_dict(),
+    }
+    if passed:
+        if args.format in ("ffmetadata", "both"):
+            payload["ffmetadata"] = export_ffmetadata_chapters(track)
+        if args.format in ("youtube", "both"):
+            payload["youtube"] = export_youtube_chapters(track, strict=not bool(args.non_strict))
+        if args.output:
+            out_path = Path(args.output).resolve()
+            validate_durable_path(out_path.parent)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            if args.format == "ffmetadata":
+                out_path.write_text(payload["ffmetadata"], encoding="utf-8")
+            elif args.format == "youtube":
+                out_path.write_text(payload["youtube"], encoding="utf-8")
+            else:
+                out_path.write_text(
+                    json.dumps(
+                        {
+                            "track": payload["track"],
+                            "ffmetadata": payload["ffmetadata"],
+                            "youtube": payload["youtube"],
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+            payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, (0 if passed else 1)
+
+
+def cmd_dialogue_timing(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.lines))
+    lines = raw["lines"] if isinstance(raw, dict) and "lines" in raw else raw
+    if not isinstance(lines, list):
+        raise CliError("lines input must be a JSON list or an object with a 'lines' list")
+    beats = build_dialogue_timeline(
+        lines,
+        start_s=float(args.start_s),
+        words_per_minute=float(args.wpm),
+        gap_s=float(args.gap_s),
+        speaker_change_gap_s=float(args.speaker_change_gap_s),
+        fps=float(args.fps) if args.fps is not None else None,
+    )
+    beat_dicts = [b.to_dict() for b in beats]
+    total_s = round(beats[-1].end_s - float(args.start_s), 6) if beats else 0.0
+    payload: dict[str, Any] = {
+        "command": "dialogue-timing",
+        "passed": True,
+        "beat_count": len(beat_dicts),
+        "total_duration_s": total_s,
+        "beats": beat_dicts,
+    }
+    if args.output:
+        out_path = Path(args.output).resolve()
+        validate_durable_path(out_path.parent)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(payload, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, 0
+
+
+def cmd_stems_export(args: argparse.Namespace) -> tuple[dict, int]:
+    stems_file = Path(args.stems).resolve()
+    raw = _read_json(stems_file)
+    entries = raw["stems"] if isinstance(raw, dict) and "stems" in raw else raw
+    if not isinstance(entries, list):
+        raise CliError("stems input must be a JSON list or an object with a 'stems' list")
+    specs: list[StemSpec] = []
+    for item in entries:
+        if not isinstance(item, dict):
+            raise CliError("each stem entry must be a JSON object")
+        raw_p = Path(str(item.get("path", "")))
+        resolved_p = raw_p if raw_p.is_absolute() else (stems_file.parent / raw_p)
+        specs.append(
+            StemSpec(
+                stem_id=str(item.get("stem_id", "")),
+                path=resolved_p,
+                role=str(item.get("role", "")),
+                gain_db=float(item.get("gain_db", 0.0)),
+                start_s=float(item.get("start_s", 0.0)),
+            )
+        )
+    errors = validate_stem_set(specs, check_files=True)
+    if errors:
+        return {"command": "stems-export", "passed": False, "errors": list(errors)}, 1
+    out_dir = Path(args.output_dir).resolve()
+    validate_durable_path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    res = export_me_and_dialogue_stems(
+        specs,
+        out_dir,
+        duration_s=float(args.duration) if args.duration is not None else None,
+        sample_rate_hz=int(args.sample_rate),
+        overwrite=not bool(args.no_overwrite),
+        allow_paid=False,
+    )
+    return {"command": "stems-export", "passed": True, **res.to_dict()}, 0
+
+
+def cmd_gif_preview(args: argparse.Namespace) -> tuple[dict, int]:
+    src = Path(args.source).resolve()
+    dst = Path(args.output).resolve()
+    validate_durable_path(dst.parent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    spec = PreviewSpec(
+        source_path=src,
+        start_s=float(args.start_s),
+        duration_s=float(args.duration_s) if args.duration_s is not None else None,
+        fps=float(args.fps),
+        width=int(args.width) if args.width is not None else None,
+        height=int(args.height) if args.height is not None else None,
+        max_colors=int(args.max_colors),
+        quality=int(args.quality),
+        loop=int(args.loop),
+        allow_paid=False,
+    )
+    if args.format == "webp":
+        res = render_webp_preview(spec, dst)
+    else:
+        res = render_gif_preview(spec, dst)
+    return {
+        "command": "gif-preview",
+        "passed": True,
+        "format": res.format,
+        "output_path": _portable_label(dst, Path.cwd()),
+        "width": res.width,
+        "height": res.height,
+        "frame_count": res.frame_count,
+        "fps": res.fps,
+        "duration_s": res.duration_s,
+        "size_bytes": res.size_bytes,
+        "sha256": res.sha256,
+    }, 0
+
+
+def cmd_end_card(args: argparse.Namespace) -> tuple[dict, int]:
+    dst = Path(args.output).resolve()
+    validate_durable_path(dst.parent)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    spec = EndCardSpec(
+        aspect_ratio=args.aspect_ratio,
+        width=int(args.width) if args.width is not None else None,
+        height=int(args.height) if args.height is not None else None,
+        title=args.title,
+        subtitle=args.subtitle,
+        cta_text=args.cta,
+        duration_s=float(args.duration_s),
+        fps=float(args.fps),
+        fade_in_s=float(args.fade_in_s),
+        fade_out_s=float(args.fade_out_s),
+        allow_paid=False,
+    )
+    if args.mode == "frame":
+        img = render_end_card_frame(spec)
+        img.save(dst)
+        return {
+            "command": "end-card",
+            "mode": "frame",
+            "passed": True,
+            "output_path": _portable_label(dst, Path.cwd()),
+            "width": img.width,
+            "height": img.height,
+        }, 0
+    res = render_end_card_video(spec, dst)
+    return {
+        "command": "end-card",
+        "mode": "video",
+        "passed": True,
+        "output_path": _portable_label(dst, Path.cwd()),
+        **res.to_dict(),
+    }, 0
+
+
+def cmd_audio_clipping(args: argparse.Namespace) -> tuple[dict, int]:
+    report = audit_audio_clipping(Path(args.audio))
+    return {"command": "audio-clipping", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_flicker_detect(args: argparse.Namespace) -> tuple[dict, int]:
+    report = audit_video_flicker(
+        Path(args.video),
+        fps=float(args.fps) if args.fps is not None else None,
+        luma_threshold=float(args.luma_threshold),
+        chroma_threshold=float(args.chroma_threshold),
+        max_flicker_ratio=float(args.max_flicker_ratio),
+        max_frames=int(args.max_frames) if args.max_frames is not None else None,
+    )
+    return {"command": "flicker-detect", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_prompt_ab(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.prompt and args.prompt_file:
+        raise CliError("pass either --prompt or --prompt-file, not both")
+    if args.prompt_file:
+        base_prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
+    elif args.prompt:
+        base_prompt = args.prompt
+    else:
+        raise CliError("one of --prompt or --prompt-file is required")
+    variants = generate_prompt_variants(
+        base_prompt,
+        strategies=args.strategies,
+        max_variants=int(args.max_variants),
+    )
+    report = diff_prompt_variants(variants, reference_id=args.reference_id)
+    return {
+        "command": "prompt-ab",
+        "passed": True,
+        "variants": [v.to_dict() for v in variants],
+        "report": report.to_dict(),
+    }, 0
+
+
+def _load_snapshot_arg(path: Path):
+    """Load a snapshot directory or inventory file without dereferencing symlinks.
+
+    Paths stay unresolved so snapshot_verify.py can refuse symlinks itself.
+    """
+    if not path.is_symlink() and path.is_dir():
+        return build_snapshot_inventory(path)
+    return load_snapshot_inventory(path)
+
+
+def cmd_snapshot_verify(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.baseline:
+        baseline_inv = _load_snapshot_arg(Path(args.baseline))
+        cur_arg = args.current or args.root
+        if not cur_arg:
+            raise CliError("--current or --root is required when --baseline is provided")
+        current_inv = _load_snapshot_arg(Path(cur_arg))
+        diff = compare_snapshot_inventories(baseline_inv, current_inv)
+        passed = not diff.drifted
+        return {
+            "command": "snapshot-verify",
+            "mode": "compare",
+            "passed": passed,
+            "diff": diff.to_dict(),
+        }, (0 if passed else 1)
+    if not args.root:
+        raise CliError("--root is required when --baseline is not provided")
+    inv = build_snapshot_inventory(Path(args.root))
+    payload: dict[str, Any] = {
+        "command": "snapshot-verify",
+        "mode": "inventory",
+        "passed": True,
+        "file_count": len(inv.files),
+        "total_bytes": inv.total_bytes,
+        "inventory_sha256": inv.inventory_sha256,
+    }
+    if args.output:
+        out_path = Path(args.output)
+        # Refuse the output and every symlinked ancestor before any mkdir, so a
+        # symlinked parent directory can never receive the inventory.
+        refuse_symlink_ancestors(out_path, "inventory output path")
+        validate_durable_path(out_path.parent.resolve())
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        write_snapshot_inventory(inv, out_path)
+        payload["output_path"] = _portable_label(out_path, Path.cwd())
+    return payload, 0
+
+
+
+# --------------------------------------------------------------------------- #
+# v1.5 (Wave 7) subcommands: all local, deterministic where the underlying
+# module is, and $0 (allow_paid is never enabled).
+# --------------------------------------------------------------------------- #
+def _v15_refuse_symlink_write(path: Path) -> None:
+    """Refuse an output path, or any existing ancestor of it, that is a symlink."""
+    if ".." in path.parts:
+        raise CliError("output path must not contain '..' components")
+    absolute = path if path.is_absolute() else Path.cwd() / path
+    parts = absolute.parts
+    current = Path(parts[0])
+    for part in parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            raise CliError(f"refusing to write through a symlink: {current.name!r}")
+
+
+def _v15_write_text(path_str: str | Path, text: str) -> str:
+    out_path = Path(path_str)
+    _v15_refuse_symlink_write(out_path)
+    validate_durable_path(out_path.parent)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(text, encoding="utf-8", newline="\n")
+    return _portable_label(out_path, Path.cwd())
+
+
+def _v15_json_text(doc: Any) -> str:
+    return json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def _v15_read_text(path_str: str | Path) -> str:
+    p = Path(path_str)
+    if not p.is_file():
+        raise CliError(f"file not found: {p}")
+    try:
+        return p.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise CliError(f"not valid UTF-8 text: {p}") from exc
+
+
+def _v15_plain(value: Any) -> Any:
+    """Turn dataclasses / mappings into JSON-safe plain data."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        to_dict = getattr(value, "to_dict", None)
+        if callable(to_dict):
+            return _v15_plain(to_dict())
+        return {f.name: _v15_plain(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, Mapping):
+        return {str(k): _v15_plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_v15_plain(v) for v in value]
+    if isinstance(value, Path):
+        return value.as_posix()
+    return value
+
+
+def cmd_project_init(args: argparse.Namespace) -> tuple[dict, int]:
+    result = init_project_workspace(
+        args.target_dir,
+        project_name=args.project_name,
+        fps=int(args.fps),
+        width=int(args.width),
+        height=int(args.height),
+        route=args.route,
+        allow_paid=False,
+        include_sample_pack=not bool(args.no_sample_pack),
+        overwrite=bool(args.overwrite),
+    )
+    config_path = Path(args.target_dir) / PROJECT_CONFIG_FILENAME
+    config = load_project_config(config_path)
+    return {
+        "command": "project-init",
+        "passed": True,
+        "allow_paid": config.allow_paid,
+        "result": result.to_dict(),
+        "config": config.to_dict(),
+    }, 0
+
+
+def cmd_project_config(args: argparse.Namespace) -> tuple[dict, int]:
+    overrides: dict[str, Any] = {}
+    for item in args.set or []:
+        if "=" not in item:
+            raise CliError(f"--set expects KEY=VALUE, got {item!r}")
+        key, raw = item.split("=", 1)
+        key = key.strip()
+        if not key:
+            raise CliError("--set key must not be empty")
+        try:
+            overrides[key] = json.loads(raw)
+        except json.JSONDecodeError:
+            overrides[key] = raw
+    effective = resolve_effective_config(
+        project_file=args.config if args.config else None,
+        cli_overrides=overrides or None,
+    )
+    issues = validate_project_config(effective)
+    payload: dict[str, Any] = {
+        "command": "project-config",
+        "passed": not issues,
+        "allow_paid": effective.allow_paid,
+        "config": effective.to_dict(),
+        "issues": list(issues),
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, serialize_project_config(effective))
+    return payload, (0 if not issues else 1)
+
+
+def cmd_preflight(args: argparse.Namespace) -> tuple[dict, int]:
+    config = None
+    if args.config:
+        config = load_project_config(args.config).to_dict()
+    kwargs: dict[str, Any] = {
+        "min_free_mb": float(args.min_free_mb),
+        "check_writable": not bool(args.no_writable_check),
+        "output_dir": args.output_dir,
+        "probe_versions": bool(args.probe_versions),
+        "allow_paid": False,
+        "config": config,
+        "required_paths": args.required_path or None,
+    }
+    if args.required_tool:
+        kwargs["required_tools"] = tuple(args.required_tool)
+    report = run_preflight(args.workspace, **kwargs)
+    return {
+        "command": "preflight",
+        "passed": bool(report.ready),
+        "report": json.loads(serialize_preflight_report(report)),
+    }, (0 if report.ready else 1)
+
+
+def cmd_dag_graph(args: argparse.Namespace) -> tuple[dict, int]:
+    spec = _read_json(Path(args.sequence))
+    graph = build_sequence_dag(
+        spec,
+        graph_id=args.graph_id,
+        default_route=args.default_route,
+        link_shots=not bool(args.no_link_shots),
+    )
+    if args.format == "dot":
+        text = render_dot_dag(graph, rankdir=args.direction)
+    else:
+        text = render_mermaid_dag(graph, direction=args.direction)
+    payload: dict[str, Any] = {
+        "command": "dag-graph",
+        "passed": True,
+        "format": args.format,
+        "graph_id": graph.graph_id,
+        "node_count": len(graph.nodes),
+        "edge_count": len(graph.edges),
+        "diagram": text,
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, text)
+    return payload, 0
+
+
+def cmd_benchmark(args: argparse.Namespace) -> tuple[dict, int]:
+    report = run_local_benchmark(
+        args.work_dir,
+        iterations=int(args.iterations),
+        timeout_s=float(args.timeout),
+        include_ffmpeg=bool(args.include_ffmpeg),
+        include_subprocess=not bool(args.no_subprocess),
+    )
+    return {"command": "benchmark", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_release_notes(args: argparse.Namespace) -> tuple[dict, int]:
+    notes = build_release_notes(
+        Path(args.before),
+        Path(args.after),
+        title=args.title,
+        highlights=tuple(args.highlight or ()),
+    )
+    payload: dict[str, Any] = {"command": "release-notes", "passed": True, **notes.to_dict()}
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, notes.markdown)
+    return payload, 0
+
+
+def cmd_series_continuity(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.new:
+        if args.ledger or args.episode or args.facts:
+            raise CliError("--new cannot be combined with --ledger, --episode, or --facts")
+        ledger = new_series_ledger(args.new)
+    else:
+        if not args.ledger:
+            raise CliError("--ledger or --new is required")
+        ledger = SeriesLedger.from_dict(_read_json(Path(args.ledger)))
+    if bool(args.episode) != bool(args.facts):
+        raise CliError("--episode and --facts must be given together")
+    if args.episode:
+        facts = _read_json(Path(args.facts))
+        if isinstance(facts, dict):
+            facts = facts.get("facts")
+        if not isinstance(facts, list):
+            raise CliError("--facts JSON must be a list or an object with a 'facts' list")
+        ledger = record_episode_state(ledger, args.episode, facts)
+    audit = audit_series_continuity(ledger)
+    payload = {
+        "command": "series-continuity",
+        "passed": bool(audit.passed),
+        "ledger": json.loads(series_ledger_to_json(ledger)),
+        "audit": audit.to_dict(),
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, series_ledger_to_json(ledger))
+    return payload, (0 if audit.passed else 1)
+
+
+def cmd_asset_index(args: argparse.Namespace) -> tuple[dict, int]:
+    index = index_asset_directory(
+        args.root,
+        extensions=tuple(args.extension) if args.extension else None,
+    )
+    duplicates = find_duplicate_assets(index)
+    payload: dict[str, Any] = {
+        "command": "asset-index",
+        "passed": True,
+        "index": index.to_dict(),
+        "duplicates": duplicates.to_dict(),
+    }
+    if args.lookup:
+        payload["lookup"] = [r.to_dict() for r in lookup_asset_by_hash(index, args.lookup)]
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, _v15_json_text(index.to_dict()))
+    return payload, 0
+
+
+def cmd_sfx_cue_sheet(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.sheet))
+    errors = validate_sfx_cue_sheet(raw)
+    payload: dict[str, Any] = {
+        "command": "sfx-cue-sheet",
+        "passed": not errors,
+        "errors": list(errors),
+    }
+    if errors:
+        return payload, 1
+    sheet = SfxCueSheet.from_dict(raw)
+    payload["sheet"] = sheet.to_dict()
+    payload["cue_count"] = len(sheet.cues)
+    if args.edl:
+        payload["edl_path"] = _v15_write_text(args.edl, export_sfx_edl_markers(sheet, title=args.title))
+    return payload, 0
+
+
+def cmd_pose_tween(args: argparse.Namespace) -> tuple[dict, int]:
+    raw = _read_json(Path(args.keyframes))
+    if isinstance(raw, dict):
+        raw = raw.get("keyframes")
+    if not isinstance(raw, list):
+        raise CliError("--keyframes JSON must be a list or an object with a 'keyframes' list")
+    start = int(args.start_frame) if args.start_frame is not None else None
+    end = int(args.end_frame) if args.end_frame is not None else None
+    if start is None or end is None:
+        frames = [kf.get("frame") for kf in raw if isinstance(kf, dict)]
+        if not frames or not all(isinstance(f, int) for f in frames):
+            raise CliError("every keyframe needs an integer 'frame'")
+        start = min(frames) if start is None else start
+        end = max(frames) if end is None else end
+    samples = sample_pose_track(
+        raw,
+        start,
+        end,
+        step=int(args.step),
+        shortest_angle=not bool(args.no_shortest_angle),
+    )
+    payload = {
+        "command": "pose-tween",
+        "passed": True,
+        "start_frame": start,
+        "end_frame": end,
+        "sample_count": len(samples),
+        "samples": [_v15_plain(s) for s in samples],
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, _v15_json_text(payload["samples"]))
+    return payload, 0
+
+
+def cmd_camera_shake(args: argparse.Namespace) -> tuple[dict, int]:
+    spec = ShakeSpec(
+        amplitude_x=float(args.amplitude_x),
+        amplitude_y=float(args.amplitude_y),
+        rotation_deg=float(args.rotation_deg),
+        frequency_hz=float(args.frequency_hz),
+        decay=float(args.decay),
+        seed=int(args.seed),
+        impact_frame=int(args.impact_frame),
+        duration_frames=int(args.duration_frames),
+        fps=float(args.fps),
+    )
+    offsets = generate_shake_offsets(spec)
+    payload = {
+        "command": "camera-shake",
+        "passed": True,
+        "spec": _v15_plain(spec),
+        "offset_count": len(offsets),
+        "offsets": [_v15_plain(o) for o in offsets],
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, _v15_json_text(payload["offsets"]))
+    return payload, 0
+
+
+def cmd_sprite_slice(args: argparse.Namespace) -> tuple[dict, int]:
+    image = Path(args.image)
+    if not image.is_file():
+        raise CliError(f"file not found: {image}")
+    if args.mode == "grid":
+        if args.cell_width is None or args.cell_height is None:
+            raise CliError("--cell-width and --cell-height are required for --mode grid")
+        result = slice_sprite_grid(
+            image,
+            cell_width=int(args.cell_width),
+            cell_height=int(args.cell_height),
+            margin=int(args.margin),
+            spacing=int(args.spacing),
+            skip_empty=not bool(args.keep_empty),
+            alpha_threshold=int(args.alpha_threshold),
+        )
+    else:
+        result = detect_sprite_bboxes(
+            image,
+            alpha_threshold=int(args.alpha_threshold),
+            min_area=int(args.min_area),
+            padding=int(args.padding),
+        )
+    payload = {
+        "command": "sprite-slice",
+        "passed": True,
+        "region_count": len(result.regions),
+        "result": _v15_plain(result.to_dict()),
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, _v15_json_text(payload["result"]))
+    return payload, 0
+
+
+def cmd_loudness_presets(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.preset is None:
+        if args.integrated_lufs is not None or args.true_peak_dbtp is not None:
+            raise CliError("--preset is required when checking measured loudness")
+        presets = [get_loudness_preset(name).to_dict() for name in list_loudness_presets()]
+        return {
+            "command": "loudness-presets",
+            "passed": True,
+            "preset_ids": list(list_loudness_presets()),
+            "presets": presets,
+        }, 0
+    preset = get_loudness_preset(args.preset)
+    if args.integrated_lufs is None and args.true_peak_dbtp is None:
+        return {
+            "command": "loudness-presets",
+            "passed": True,
+            "preset": preset.to_dict(),
+        }, 0
+    if args.integrated_lufs is None or args.true_peak_dbtp is None:
+        raise CliError("--integrated-lufs and --true-peak-dbtp must be given together")
+    compliance = check_loudness_compliance(
+        preset,
+        integrated_lufs=float(args.integrated_lufs),
+        true_peak_dbtp=float(args.true_peak_dbtp),
+        lra_lu=float(args.lra_lu) if args.lra_lu is not None else None,
+    )
+    return {
+        "command": "loudness-presets",
+        "passed": bool(compliance.passed),
+        "compliance": compliance.to_dict(),
+    }, (0 if compliance.passed else 1)
+
+
+def _v15_subtitle_format(text: str, requested: str) -> str:
+    if requested != "same":
+        return requested
+    return "vtt" if text.lstrip("\ufeff").lstrip().startswith("WEBVTT") else "srt"
+
+
+def cmd_subtitle_sync(args: argparse.Namespace) -> tuple[dict, int]:
+    text = _v15_read_text(args.input)
+    result = shift_subtitles(
+        text,
+        offset_ms=int(args.offset_ms),
+        speed_factor=float(args.speed_factor),
+        min_duration_ms=int(args.min_duration_ms),
+    )
+    overlaps_fixed = 0
+    cues = result.cues
+    if args.fix_overlaps:
+        fixed = fix_cue_overlaps(
+            cues,
+            min_gap_ms=int(args.min_gap_ms),
+            min_duration_ms=int(args.min_duration_ms),
+        )
+        overlaps_fixed = fixed.overlaps_fixed
+        cues = fixed.cues
+    fmt = _v15_subtitle_format(text, args.format)
+    rendered = format_vtt(cues) if fmt == "vtt" else format_srt(cues)
+    payload: dict[str, Any] = {
+        "command": "subtitle-sync",
+        "passed": True,
+        "format": fmt,
+        "cue_count": len(cues),
+        "shifted_count": result.shifted_count,
+        "clamped_count": result.clamped_count,
+        "overlaps_fixed": overlaps_fixed,
+        "subtitles": rendered,
+    }
+    if args.output:
+        payload["output_path"] = _v15_write_text(args.output, rendered)
+    return payload, 0
+
+
+def cmd_provider_router(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.list:
+        return {
+            "command": "provider-router",
+            "passed": True,
+            "allow_paid": False,
+            "providers": list(list_routable_providers()),
+        }, 0
+    request = RoutingRequest(
+        route_kind=args.route_kind,
+        needs_control_pass=bool(args.needs_control_pass),
+        duration_s=float(args.duration_s),
+        width=int(args.width),
+        height=int(args.height),
+        allow_paid=False,
+        preferred_provider=args.preferred_provider,
+        require_local=not bool(args.allow_remote),
+    )
+    decision = select_skin_provider(
+        request,
+        available_providers=tuple(args.available) if args.available else None,
+    )
+    return {
+        "command": "provider-router",
+        "passed": True,
+        "allow_paid": False,
+        "decision": decision.to_dict(),
+    }, 0
+
+
+def cmd_subtitle_qa(args: argparse.Namespace) -> tuple[dict, int]:
+    text = _v15_read_text(args.input)
+    report = audit_subtitles(
+        text,
+        max_cps=float(args.max_cps),
+        max_line_length=int(args.max_line_length),
+        max_lines=int(args.max_lines),
+        min_duration_ms=float(args.min_duration_ms),
+        max_duration_ms=float(args.max_duration_ms),
+        min_gap_ms=float(args.min_gap_ms),
+    )
+    return {"command": "subtitle-qa", **report.to_dict()}, (0 if report.passed else 1)
+
+
+def cmd_aspect_audit(args: argparse.Namespace) -> tuple[dict, int]:
+    report = audit_clip_aspect(
+        args.clip,
+        expected_aspect_ratio=float(args.expected_aspect),
+        tolerance=float(args.tolerance),
+        luma_threshold=int(args.luma_threshold),
+        min_bar_px=int(args.min_bar_px),
+        timeout_s=float(args.timeout),
+    )
+    doc = report.to_dict()
+    doc["path"] = _portable_label(args.clip, Path.cwd())
+    return {"command": "aspect-audit", **doc}, (0 if report.passed else 1)
+
+
+def cmd_studio_rpc(args: argparse.Namespace) -> tuple[dict, int]:
+    if args.request is not None and args.file is not None:
+        raise CliError("pass either --request or --file, not both")
+    if args.request is not None:
+        payload_in: Any = args.request
+    elif args.file is not None:
+        payload_in = _v15_read_text(args.file)
+    else:
+        payload_in = sys.stdin.read()
+    response = dispatch_studio_rpc(payload_in)
+    if response is None:
+        return {"command": "studio-rpc", "passed": True, "notification": True, "response": None}, 0
+    items = response if isinstance(response, list) else [response]
+    ok = all(isinstance(item, dict) and "error" not in item for item in items)
+    return {
+        "command": "studio-rpc",
+        "passed": ok,
+        "response": response,
+    }, (0 if ok else 1)
+
+
+def cmd_demo_episode(args: argparse.Namespace) -> tuple[dict, int]:
+    result = generate_demo_episode(
+        args.output_dir,
+        episode_id=args.episode_id,
+        width=int(args.width),
+        height=int(args.height),
+        fps=int(args.fps),
+        frames_per_shot=int(args.frames_per_shot),
+        seed=int(args.seed),
+        allow_paid=False,
+    )
+    doc = _v15_plain(result.to_dict())
+    return {
+        "command": "demo-episode",
+        "passed": bool(result.validation_passed),
+        "allow_paid": False,
+        "demo": doc,
+    }, (0 if result.validation_passed else 1)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="animepipe", description="animepipe v0 headless JSON CLI")
     parser.add_argument("--json", action="store_true", help="emit JSON (always on; accepted for explicitness)")
@@ -1282,6 +2605,348 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--performance-recipe", default=None)
     pc.add_argument("--max-chars", type=int, default=None)
     pc.add_argument("--on-overflow", choices=list(PROMPT_OVERFLOW_POLICIES), default="error")
+
+    bc = sub.add_parser("brief-compile", help="validate and compile a structured brief into a $0 contract or sequence")
+    bc.add_argument("--brief", required=True)
+    bc.add_argument("--mode", choices=["shot", "sequence"], default="sequence")
+    bc.add_argument("--output", default=None)
+
+    rf = sub.add_parser("reframe", help="reframe a clip to a social aspect preset with focal-point cropping")
+    rf.add_argument("--input", required=True)
+    rf.add_argument("--output", required=True)
+    rf.add_argument("--preset", choices=[p.value for p in AspectPreset], default="9:16")
+    rf.add_argument("--focus-x", type=float, default=0.5)
+    rf.add_argument("--focus-y", type=float, default=0.5)
+    rf.add_argument("--width", type=int, default=None)
+    rf.add_argument("--height", type=int, default=None)
+    rf.add_argument("--no-audio", action="store_true")
+
+    ts = sub.add_parser("teaser", help="assemble a deterministic social teaser cutdown from shot clips")
+    ts.add_argument("--shots", required=True)
+    ts.add_argument("--output", required=True)
+    ts.add_argument("--target-s", type=float, default=15.0)
+    ts.add_argument("--fps", type=int, default=24)
+    ts.add_argument("--width", type=int, default=None)
+    ts.add_argument("--height", type=int, default=None)
+    ts.add_argument("--fade-to-black", action="store_true")
+    ts.add_argument("--fade-s", type=float, default=1.0)
+    ts.add_argument("--no-audio", action="store_true")
+
+    th = sub.add_parser("thumbnail", help="extract deterministic thumbnail candidates or pick the hero thumbnail")
+    th.add_argument("--video", required=True)
+    th.add_argument("--output", required=True)
+    th.add_argument("--count", type=int, default=1)
+
+    cb = sub.add_parser("caption-burnin", help="burn styled SRT captions into a video clip offline")
+    cb.add_argument("--input", required=True)
+    cb.add_argument("--srt", required=True)
+    cb.add_argument("--output", required=True)
+    cb.add_argument("--font-size", type=int, default=48)
+    cb.add_argument("--position", choices=["bottom", "top", "center"], default="bottom")
+    cb.add_argument("--platform", default="generic")
+    cb.add_argument("--engine", choices=["auto", "ass", "drawtext"], default="auto")
+
+    pv = sub.add_parser("provenance", help="record, verify, or check clearance on an asset provenance ledger")
+    pv.add_argument("--action", choices=["record", "verify", "clearance"], required=True)
+    pv.add_argument("--ledger", required=True)
+    pv.add_argument("--root", default=".")
+    pv.add_argument("--asset", default=None)
+    pv.add_argument("--origin", default="local synthetic")
+    pv.add_argument("--clearance", choices=list(CLEARANCE_STATUSES), default="cleared")
+
+    ev = sub.add_parser("episode-validate", help="validate an episode manifest JSON and compute runtime")
+    ev.add_argument("--manifest", required=True)
+
+    mc = sub.add_parser("migrate-contract", help="migrate a legacy v0/v1.0/v1.1 ShotContract or SequenceContract to v1.2")
+    mc.add_argument("--input", required=True)
+    mc.add_argument("--kind", choices=["shot", "sequence"], default="shot")
+    mc.add_argument("--output", default=None)
+
+    hp = sub.add_parser("hook-pacing", help="analyze shot durations for hook strength and retention pacing")
+    hp.add_argument("--durations", type=float, nargs="+", required=True)
+    hp.add_argument("--format", choices=sorted(PACING_FORMAT_PRESETS), default="short")
+    hp.add_argument("--intro-silence", type=float, default=0.0)
+    hp.add_argument("--outro-silence", type=float, default=0.0)
+
+    sz = sub.add_parser("safe-zone", help="audit frame UI/caption bounding boxes against platform safe zones")
+    sz.add_argument("--elements", required=True)
+    sz.add_argument("--platform", choices=sorted(PLATFORM_SAFE_ZONES), required=True)
+    sz.add_argument("--width", type=int, required=True)
+    sz.add_argument("--height", type=int, required=True)
+
+    da = sub.add_parser("delivery-audit", help="run pre-publish checksum, media spec, stray-file, and provenance checks")
+    da.add_argument("--package-dir", required=True)
+    da.add_argument("--spec", default=None)
+    da.add_argument("--require-provenance", action="store_true")
+
+    rp = sub.add_parser("release-package", help="build or verify a deterministic release package and optional .tar.gz archive")
+    rp.add_argument("--release-id", default=None)
+    rp.add_argument("--artifacts", default=None)
+    rp.add_argument("--output-dir", default=None)
+    rp.add_argument("--archive", action="store_true")
+    rp.add_argument("--verify", default=None)
+
+    td = sub.add_parser("telemetry-digest", help="aggregate run reports, cost ledgers, and event logs into a telemetry digest")
+    td.add_argument("--reports", nargs="+", required=True)
+    td.add_argument("--ledger", default=None)
+    td.add_argument("--events", default=None)
+    td.add_argument("--markdown", default=None)
+
+    ft = sub.add_parser("fan-triage", help="triage a fan prompt against safety/rate-limit policy and optionally build a response pack")
+    ft.add_argument("--prompt", required=True)
+    ft.add_argument("--history", default=None)
+    ft.add_argument("--policy", default=None)
+    ft.add_argument("--reply", default=None)
+
+    pe = sub.add_parser("playbook-export", help="build and validate a channel-partitioned social playbook export bundle")
+    pe.add_argument("--channels", required=True)
+    pe.add_argument("--items", required=True)
+    pe.add_argument("--bundle-id", default="playbook")
+    pe.add_argument("--output", default=None)
+
+    lv = sub.add_parser("localize-validate", help="validate a localization pack JSON and optionally check cross-locale parity")
+    lv.add_argument("--pack", required=True)
+    lv.add_argument("--check-parity", action="store_true")
+    lv.add_argument("--reference-locale", default=None)
+    lv.add_argument("--required-kinds", nargs="+", default=None)
+    lv.add_argument("--duration-tolerance", type=float, default=0.5)
+
+    cv = sub.add_parser("cast-validate", help="validate a cast sheet JSON and optionally resolve a ShotContract against it")
+    cv.add_argument("--sheet", required=True)
+    cv.add_argument("--shot", default=None)
+    cv.add_argument("--non-strict", action="store_true")
+
+    ce = sub.add_parser("chapters-export", help="validate chapter markers and export FFmetadata and/or YouTube timestamps")
+    ce.add_argument("--chapters", required=True)
+    ce.add_argument("--duration", type=float, default=None)
+    ce.add_argument("--track-id", default=None)
+    ce.add_argument("--format", choices=["ffmetadata", "youtube", "both"], default="both")
+    ce.add_argument("--non-strict", action="store_true")
+    ce.add_argument("--output", default=None)
+
+    dt = sub.add_parser("dialogue-timing", help="compute deterministic spoken dialogue timing beats from script lines")
+    dt.add_argument("--lines", required=True)
+    dt.add_argument("--start-s", type=float, default=0.0)
+    dt.add_argument("--wpm", type=float, default=150.0)
+    dt.add_argument("--gap-s", type=float, default=0.0)
+    dt.add_argument("--speaker-change-gap-s", type=float, default=0.0)
+    dt.add_argument("--fps", type=float, default=None)
+    dt.add_argument("--output", default=None)
+
+    se = sub.add_parser("stems-export", help="mix and export 48 kHz WAV dialogue and M&E stems with manifest ($0 local)")
+    se.add_argument("--stems", required=True)
+    se.add_argument("--output-dir", required=True)
+    se.add_argument("--duration", type=float, default=None)
+    se.add_argument("--sample-rate", type=int, default=48000)
+    se.add_argument("--no-overwrite", action="store_true")
+
+    gp = sub.add_parser("gif-preview", help="render a local $0 animated GIF or WebP preview from a video clip")
+    gp.add_argument("--source", required=True)
+    gp.add_argument("--output", required=True)
+    gp.add_argument("--format", choices=["gif", "webp"], default="gif")
+    gp.add_argument("--start-s", type=float, default=0.0)
+    gp.add_argument("--duration-s", type=float, default=None)
+    gp.add_argument("--fps", type=float, default=12.0)
+    gp.add_argument("--width", type=int, default=None)
+    gp.add_argument("--height", type=int, default=None)
+    gp.add_argument("--max-colors", type=int, default=256)
+    gp.add_argument("--quality", type=int, default=75)
+    gp.add_argument("--loop", type=int, default=0)
+
+    ec = sub.add_parser("end-card", help="render a deterministic local $0 end-card still frame or MP4 video")
+    ec.add_argument("--output", required=True)
+    ec.add_argument("--mode", choices=["video", "frame"], default="video")
+    ec.add_argument("--aspect-ratio", default="16:9")
+    ec.add_argument("--width", type=int, default=None)
+    ec.add_argument("--height", type=int, default=None)
+    ec.add_argument("--title", default="")
+    ec.add_argument("--subtitle", default="")
+    ec.add_argument("--cta", default="")
+    ec.add_argument("--duration-s", type=float, default=5.0)
+    ec.add_argument("--fps", type=float, default=24.0)
+    ec.add_argument("--fade-in-s", type=float, default=0.0)
+    ec.add_argument("--fade-out-s", type=float, default=0.0)
+
+    ac = sub.add_parser("audio-clipping", help="audit an audio/video file for true-peak clipping, DC offset, and dropouts")
+    ac.add_argument("--audio", required=True)
+
+    fd = sub.add_parser("flicker-detect", help="audit a video clip for luma and chroma temporal flicker")
+    fd.add_argument("--video", required=True)
+    fd.add_argument("--fps", type=float, default=None)
+    fd.add_argument("--luma-threshold", type=float, default=2.0)
+    fd.add_argument("--chroma-threshold", type=float, default=1.5)
+    fd.add_argument("--max-flicker-ratio", type=float, default=0.1)
+    fd.add_argument("--max-frames", type=int, default=None)
+
+    pa = sub.add_parser("prompt-ab", help="generate deterministic A/B prompt variants and diff report")
+    pa.add_argument("--prompt", default=None)
+    pa.add_argument("--prompt-file", default=None)
+    pa.add_argument("--strategies", nargs="+", default=None)
+    pa.add_argument("--max-variants", type=int, default=4)
+    pa.add_argument("--reference-id", default=None)
+
+    sv = sub.add_parser("snapshot-verify", help="build a deterministic snapshot inventory or compare two snapshots for drift")
+    sv.add_argument("--root", default=None)
+    sv.add_argument("--output", default=None)
+    sv.add_argument("--baseline", default=None)
+    sv.add_argument("--current", default=None)
+
+    pi = sub.add_parser("project-init", help="bootstrap a deterministic $0 project workspace")
+    pi.add_argument("--target-dir", required=True)
+    pi.add_argument("--project-name", default=None)
+    pi.add_argument("--fps", type=int, default=24)
+    pi.add_argument("--width", type=int, default=1920)
+    pi.add_argument("--height", type=int, default=1080)
+    pi.add_argument("--route", choices=list(SUPPORTED_ROUTES), default="PuppetRoute")
+    pi.add_argument("--no-sample-pack", action="store_true")
+    pi.add_argument("--overwrite", action="store_true")
+
+    pcfg = sub.add_parser("project-config", help="load and validate a layered $0 project config")
+    pcfg.add_argument("--config", default=None)
+    pcfg.add_argument("--set", action="append", default=None, metavar="KEY=VALUE")
+    pcfg.add_argument("--output", default=None)
+
+    pf = sub.add_parser("preflight", help="run the pre-render preflight checks on a workspace")
+    pf.add_argument("--workspace", required=True)
+    pf.add_argument("--config", default=None)
+    pf.add_argument("--required-path", action="append", default=None)
+    pf.add_argument("--required-tool", action="append", default=None)
+    pf.add_argument("--min-free-mb", type=float, default=DEFAULT_PREFLIGHT_MIN_FREE_MB)
+    pf.add_argument("--output-dir", default=None)
+    pf.add_argument("--no-writable-check", action="store_true")
+    pf.add_argument("--probe-versions", action="store_true")
+
+    dg = sub.add_parser("dag-graph", help="render a pipeline DAG as Mermaid or DOT text")
+    dg.add_argument("--sequence", required=True)
+    dg.add_argument("--format", choices=("mermaid", "dot"), default="mermaid")
+    dg.add_argument("--direction", choices=("LR", "TB", "RL", "BT"), default="LR")
+    dg.add_argument("--graph-id", default=None)
+    dg.add_argument("--default-route", choices=("auto", "PuppetRoute", "BlueprintRoute"), default="auto")
+    dg.add_argument("--no-link-shots", action="store_true")
+    dg.add_argument("--output", default=None)
+
+    bm = sub.add_parser("benchmark", help="run the local $0 micro-benchmark suite")
+    bm.add_argument("--work-dir", default=None)
+    bm.add_argument("--iterations", type=int, default=3)
+    bm.add_argument("--timeout", type=float, default=30.0)
+    bm.add_argument("--include-ffmpeg", action="store_true")
+    bm.add_argument("--no-subprocess", action="store_true")
+
+    rn = sub.add_parser("release-notes", help="diff two release manifests into release notes")
+    rn.add_argument("--before", required=True)
+    rn.add_argument("--after", required=True)
+    rn.add_argument("--title", default=None)
+    rn.add_argument("--highlight", action="append", default=None)
+    rn.add_argument("--output", default=None)
+
+    sc = sub.add_parser("series-continuity", help="create, extend, or audit a series continuity ledger")
+    sc.add_argument("--ledger", default=None)
+    sc.add_argument("--new", default=None, metavar="SERIES_ID")
+    sc.add_argument("--episode", default=None)
+    sc.add_argument("--facts", default=None)
+    sc.add_argument("--output", default=None)
+
+    ai = sub.add_parser("asset-index", help="index an asset directory by SHA-256 and report duplicates")
+    ai.add_argument("--root", required=True)
+    ai.add_argument("--extension", action="append", default=None)
+    ai.add_argument("--lookup", default=None)
+    ai.add_argument("--output", default=None)
+
+    sfx = sub.add_parser("sfx-cue-sheet", help="validate an SFX cue sheet and optionally export EDL markers")
+    sfx.add_argument("--sheet", required=True)
+    sfx.add_argument("--edl", default=None)
+    sfx.add_argument("--title", default=None)
+
+    pt = sub.add_parser("pose-tween", help="sample an eased 2D rig pose keyframe track")
+    pt.add_argument("--keyframes", required=True)
+    pt.add_argument("--start-frame", type=int, default=None)
+    pt.add_argument("--end-frame", type=int, default=None)
+    pt.add_argument("--step", type=int, default=1)
+    pt.add_argument("--no-shortest-angle", action="store_true")
+    pt.add_argument("--output", default=None)
+
+    csh = sub.add_parser("camera-shake", help="generate deterministic seeded camera shake offsets")
+    csh.add_argument("--amplitude-x", type=float, default=8.0)
+    csh.add_argument("--amplitude-y", type=float, default=8.0)
+    csh.add_argument("--rotation-deg", type=float, default=1.0)
+    csh.add_argument("--frequency-hz", type=float, default=12.0)
+    csh.add_argument("--decay", type=float, default=0.15)
+    csh.add_argument("--seed", type=int, default=0)
+    csh.add_argument("--impact-frame", type=int, default=0)
+    csh.add_argument("--duration-frames", type=int, default=24)
+    csh.add_argument("--fps", type=float, default=24.0)
+    csh.add_argument("--output", default=None)
+
+    sps = sub.add_parser("sprite-slice", help="slice a sprite sheet by grid or alpha bounding boxes")
+    sps.add_argument("--image", required=True)
+    sps.add_argument("--mode", choices=("grid", "bbox"), default="bbox")
+    sps.add_argument("--cell-width", type=int, default=None)
+    sps.add_argument("--cell-height", type=int, default=None)
+    sps.add_argument("--margin", type=int, default=0)
+    sps.add_argument("--spacing", type=int, default=0)
+    sps.add_argument("--keep-empty", action="store_true")
+    sps.add_argument("--alpha-threshold", type=int, default=1)
+    sps.add_argument("--min-area", type=int, default=1)
+    sps.add_argument("--padding", type=int, default=0)
+    sps.add_argument("--output", default=None)
+
+    lp = sub.add_parser("loudness-presets", help="list loudness presets or check measured loudness compliance")
+    lp.add_argument("--preset", default=None)
+    lp.add_argument("--integrated-lufs", type=float, default=None)
+    lp.add_argument("--true-peak-dbtp", type=float, default=None)
+    lp.add_argument("--lra-lu", type=float, default=None)
+
+    sy = sub.add_parser("subtitle-sync", help="shift, speed-scale, or de-overlap SRT/WebVTT subtitles")
+    sy.add_argument("--input", required=True)
+    sy.add_argument("--offset-ms", type=int, default=0)
+    sy.add_argument("--speed-factor", type=float, default=1.0)
+    sy.add_argument("--min-duration-ms", type=int, default=100)
+    sy.add_argument("--fix-overlaps", action="store_true")
+    sy.add_argument("--min-gap-ms", type=int, default=0)
+    sy.add_argument("--format", choices=("same", "srt", "vtt"), default="same")
+    sy.add_argument("--output", default=None)
+
+    prt = sub.add_parser("provider-router", help="pick a deterministic $0 SkinProvider route for a shot")
+    prt.add_argument("--list", action="store_true")
+    prt.add_argument("--route-kind", choices=("puppet", "blueprint", "hero_frame"), default="puppet")
+    prt.add_argument("--needs-control-pass", action="store_true")
+    prt.add_argument("--duration-s", type=float, default=2.0)
+    prt.add_argument("--width", type=int, default=1920)
+    prt.add_argument("--height", type=int, default=1080)
+    prt.add_argument("--preferred-provider", default=None)
+    prt.add_argument("--available", action="append", default=None)
+    prt.add_argument("--allow-remote", action="store_true")
+
+    sq = sub.add_parser("subtitle-qa", help="audit SRT/WebVTT subtitles for readability")
+    sq.add_argument("--input", required=True)
+    sq.add_argument("--max-cps", type=float, default=20.0)
+    sq.add_argument("--max-line-length", type=int, default=42)
+    sq.add_argument("--max-lines", type=int, default=2)
+    sq.add_argument("--min-duration-ms", type=float, default=500)
+    sq.add_argument("--max-duration-ms", type=float, default=7000)
+    sq.add_argument("--min-gap-ms", type=float, default=0)
+
+    aa = sub.add_parser("aspect-audit", help="audit a clip for letterbox/pillarbox bars and aspect ratio")
+    aa.add_argument("--clip", required=True)
+    aa.add_argument("--expected-aspect", type=float, default=16.0 / 9.0)
+    aa.add_argument("--tolerance", type=float, default=DEFAULT_ASPECT_TOLERANCE)
+    aa.add_argument("--luma-threshold", type=int, default=DEFAULT_ASPECT_LUMA_THRESHOLD)
+    aa.add_argument("--min-bar-px", type=int, default=DEFAULT_ASPECT_MIN_BAR_PX)
+    aa.add_argument("--timeout", type=float, default=DEFAULT_ASPECT_TIMEOUT_S)
+
+    srp = sub.add_parser("studio-rpc", help="dispatch one studio JSON-RPC 2.0 request or batch")
+    srp.add_argument("--request", default=None)
+    srp.add_argument("--file", default=None)
+
+    de = sub.add_parser("demo-episode", help="generate a synthetic $0 2-scene demo episode")
+    de.add_argument("--output-dir", required=True)
+    de.add_argument("--episode-id", default=DEFAULT_DEMO_EPISODE_ID)
+    de.add_argument("--width", type=int, default=320)
+    de.add_argument("--height", type=int, default=180)
+    de.add_argument("--fps", type=int, default=12)
+    de.add_argument("--frames-per-shot", type=int, default=6)
+    de.add_argument("--seed", type=int, default=42)
+
     return parser
 
 
@@ -1316,6 +2981,51 @@ HANDLERS = {
     "profile": cmd_profile,
     "hygiene": cmd_hygiene,
     "prompt-compile": cmd_prompt_compile,
+    "brief-compile": cmd_brief_compile,
+    "reframe": cmd_reframe,
+    "teaser": cmd_teaser,
+    "thumbnail": cmd_thumbnail,
+    "caption-burnin": cmd_caption_burnin,
+    "provenance": cmd_provenance,
+    "episode-validate": cmd_episode_validate,
+    "migrate-contract": cmd_migrate_contract,
+    "hook-pacing": cmd_hook_pacing,
+    "safe-zone": cmd_safe_zone,
+    "delivery-audit": cmd_delivery_audit,
+    "release-package": cmd_release_package,
+    "telemetry-digest": cmd_telemetry_digest,
+    "fan-triage": cmd_fan_triage,
+    "playbook-export": cmd_playbook_export,
+    "localize-validate": cmd_localize_validate,
+    "cast-validate": cmd_cast_validate,
+    "chapters-export": cmd_chapters_export,
+    "dialogue-timing": cmd_dialogue_timing,
+    "stems-export": cmd_stems_export,
+    "gif-preview": cmd_gif_preview,
+    "end-card": cmd_end_card,
+    "audio-clipping": cmd_audio_clipping,
+    "flicker-detect": cmd_flicker_detect,
+    "prompt-ab": cmd_prompt_ab,
+    "snapshot-verify": cmd_snapshot_verify,
+    "project-init": cmd_project_init,
+    "project-config": cmd_project_config,
+    "preflight": cmd_preflight,
+    "dag-graph": cmd_dag_graph,
+    "benchmark": cmd_benchmark,
+    "release-notes": cmd_release_notes,
+    "series-continuity": cmd_series_continuity,
+    "asset-index": cmd_asset_index,
+    "sfx-cue-sheet": cmd_sfx_cue_sheet,
+    "pose-tween": cmd_pose_tween,
+    "camera-shake": cmd_camera_shake,
+    "sprite-slice": cmd_sprite_slice,
+    "loudness-presets": cmd_loudness_presets,
+    "subtitle-sync": cmd_subtitle_sync,
+    "provider-router": cmd_provider_router,
+    "subtitle-qa": cmd_subtitle_qa,
+    "aspect-audit": cmd_aspect_audit,
+    "studio-rpc": cmd_studio_rpc,
+    "demo-episode": cmd_demo_episode,
 }
 
 
