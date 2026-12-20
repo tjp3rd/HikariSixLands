@@ -514,10 +514,10 @@ def _decode_video(path: Path) -> tuple[list[np.ndarray], float]:
     with tempfile.TemporaryFile() as err_file:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err_file)
         watchdog = _DeadlineWatchdog(proc, _DECODE_TIMEOUT_S).start()
-        if proc.stdout is None:
-            proc.kill()
-            raise AvSyncError("ffmpeg stdout pipe unavailable")
         try:
+            if proc.stdout is None:
+                proc.kill()
+                raise AvSyncError("ffmpeg stdout pipe unavailable")
             while True:
                 buf = proc.stdout.read(frame_bytes)
                 if not buf:
@@ -531,7 +531,8 @@ def _decode_video(path: Path) -> tuple[list[np.ndarray], float]:
                 )
         finally:
             watchdog.cancel()
-            proc.stdout.close()
+            if proc.stdout is not None:
+                proc.stdout.close()
             try:
                 returncode = _wait_with_timeout(proc, _DECODE_TIMEOUT_S)
             except subprocess.TimeoutExpired as exc:

@@ -485,6 +485,397 @@ animepipe prompt-compile --contract P [--beat-sheet P] [--provider NAME] [--perf
 
 Compiles and lints a deterministic, clean-room, provider-aware prompt from a `ShotContract`.
 
+### `brief-compile`
+
+```
+animepipe brief-compile --brief BRIEF.json [--mode {shot,sequence}] [--output OUT.json]
+```
+
+Validates a structured brief JSON and compiles it into a `$0` `ShotContract` (`--mode shot`)
+or sequence bundle (`--mode sequence`, default). Never enables paid execution.
+
+### `reframe`
+
+```
+animepipe reframe --input IN.mp4 --output OUT.mp4 [--preset {16:9,9:16,1:1,4:5}] [--focus-x 0.5] [--focus-y 0.5] [--width W] [--height H] [--no-audio]
+```
+
+Reframes a video clip to a social aspect preset (`9:16` default) using deterministic
+focal-point cropping and even-dimension scaling.
+
+### `teaser`
+
+```
+animepipe teaser --shots SHOTS.json --output OUT.mp4 [--target-s 15.0] [--fps 24] [--width W] [--height H] [--fade-to-black] [--fade-s 1.0] [--no-audio]
+```
+
+Plans and assembles a deterministic social teaser cutdown from a JSON list of shot clips.
+
+### `thumbnail`
+
+```
+animepipe thumbnail --video IN.mp4 --output OUT_PNG_OR_DIR [--count 1]
+```
+
+Extracts and scores deterministic thumbnail candidates offline. `--count 1` (default) writes
+the single hero PNG to `--output`; `--count N` (`N > 1`) writes candidate PNGs and a report
+JSON into the `--output` directory.
+
+### `caption-burnin`
+
+```
+animepipe caption-burnin --input IN.mp4 --srt CAPTIONS.srt --output OUT.mp4 [--font-size 48] [--position {bottom,top,center}] [--platform generic] [--engine {auto,ass,drawtext}]
+```
+
+Burns styled SRT captions into a video clip offline with safe-area styling.
+
+### `provenance`
+
+```
+animepipe provenance --action {record,verify,clearance} --ledger LEDGER.json [--root DIR] [--asset PATH] [--origin TEXT] [--clearance {cleared,pending,restricted,rejected}]
+```
+
+Records asset SHA-256 provenance entries (`--action record`), verifies recorded hashes
+against files under `--root` (`--action verify`), or checks whether all entries are
+`"cleared"` (`--action clearance`).
+
+### `episode-validate`
+
+```
+animepipe episode-validate --manifest EPISODE.json
+```
+
+Validates an episode manifest JSON (scene IDs, numbering, durations) and computes total
+episode runtime.
+
+### `migrate-contract`
+
+```
+animepipe migrate-contract --input CONTRACT.json [--kind {shot,sequence}] [--output OUT.json]
+```
+
+Upgrades a legacy v0/v1.0/v1.1 `ShotContract` or `SequenceContract` JSON to `v1.2`,
+validates the result through `ValidationGate`, and optionally writes it to `--output`.
+
+### `hook-pacing`
+
+```
+animepipe hook-pacing --durations D1 D2 ... [--format {short,teaser,episode}] [--intro-silence 0.0] [--outro-silence 0.0]
+```
+
+Analyzes shot durations and dead air to score opening hook strength and pacing rhythm.
+
+### `safe-zone`
+
+```
+animepipe safe-zone --elements ELEMENTS.json --platform {broadcast_16_9,portrait_4_5,square_feed,vertical_short} --width W --height H
+```
+
+Audits UI/caption bounding boxes against platform safe-zone insets and occlusion bands.
+
+### `delivery-audit`
+
+```
+animepipe delivery-audit --package-dir DIR [--spec SPEC.json] [--require-provenance]
+```
+
+Runs pre-publish delivery readiness checks on a release folder: `SHA256SUMS` verification,
+FFprobe media spec checks, stray temp/cache detection, and provenance clearance checks.
+
+### `release-package`
+
+```
+animepipe release-package --release-id ID --artifacts ARTIFACTS.json --output-dir DIR [--archive]
+animepipe release-package --verify PACKAGE_DIR
+```
+
+Builds a deterministic release package with `release_manifest.json`, `SHA256SUMS`,
+package-relative provenance normalization, and an optional reproducible `.tar.gz` archive,
+or verifies an existing package with `--verify`.
+
+### `telemetry-digest`
+
+```
+animepipe telemetry-digest --reports R1.json [R2.json ...] [--ledger LEDGER.json] [--events EVENTS.jsonl] [--markdown OUT.md]
+```
+
+Aggregates run reports, optional cost ledgers, and optional event logs into a deterministic
+production telemetry digest JSON (and optional Markdown summary via `--markdown`).
+
+### `fan-triage`
+
+```
+animepipe fan-triage --prompt PROMPT.json [--history HISTORY.json] [--policy POLICY.json] [--reply TEXT]
+```
+
+Triages a community fan prompt locally (`$0`) against safety and sliding-window rate-limit
+policies, and optionally builds a `FanResponsePack` for human review when `--reply` is passed.
+
+### `playbook-export`
+
+```
+animepipe playbook-export --channels CHANNELS.json --items ITEMS.json [--bundle-id ID] [--output OUT.json]
+```
+
+Builds and validates a channel-partitioned social playbook export bundle locally (`$0`) and
+optionally writes the deterministic JSON bundle to `--output`.
+
+### `localize-validate`
+
+```
+animepipe localize-validate --pack PACK.json [--check-parity] [--reference-locale LOCALE] [--required-kinds KIND ...] [--duration-tolerance S]
+```
+
+Validates a localization pack JSON and optionally runs cross-locale track/line/duration parity
+checks.
+
+### `cast-validate`
+
+```
+animepipe cast-validate --sheet SHEET.json [--shot SHOT.json] [--non-strict]
+```
+
+Validates a continuity `CastSheet` JSON and optionally resolves a `ShotContract`'s cast
+references against it.
+
+### `chapters-export`
+
+```
+animepipe chapters-export --chapters CHAPTERS.json [--duration S] [--track-id ID] [--format ffmetadata|youtube|both] [--non-strict] [--output OUT]
+```
+
+Validates chapter markers and exports FFmpeg `FFMETADATA1` chapters, YouTube timestamp lines,
+or both (default `both`).
+
+### `dialogue-timing`
+
+```
+animepipe dialogue-timing --lines LINES.json [--start-s S] [--wpm WPM] [--gap-s S] [--speaker-change-gap-s S] [--fps FPS] [--output OUT.json]
+```
+
+Computes deterministic spoken dialogue timing beats from script lines locally (`$0`).
+
+### `stems-export`
+
+```
+animepipe stems-export --stems STEMS.json --output-dir DIR [--duration S] [--sample-rate HZ] [--no-overwrite]
+```
+
+Validates and mixes local 48 kHz WAV dialogue and M&E (Music and Effects) stems plus a
+manifest with `allow_paid: false` enforced.
+
+### `gif-preview`
+
+```
+animepipe gif-preview --source VIDEO.mp4 --output OUT.gif|OUT.webp [--format gif|webp] [--start-s S] [--duration-s S] [--fps FPS] [--width W] [--height H] [--max-colors N] [--quality Q] [--loop N]
+```
+
+Renders a deterministic local `$0` animated GIF or WebP preview clip from a source video.
+
+### `end-card`
+
+```
+animepipe end-card --output OUT.mp4|OUT.png [--mode video|frame] [--aspect-ratio RATIO] [--width W] [--height H] [--title TEXT] [--subtitle TEXT] [--cta TEXT] [--duration-s S] [--fps FPS] [--fade-in-s S] [--fade-out-s S]
+```
+
+Renders a deterministic local `$0` end-card still frame (`--mode frame`) or MP4 video
+(`--mode video`).
+
+### `audio-clipping`
+
+```
+animepipe audio-clipping --audio AUDIO_OR_VIDEO
+```
+
+Audits an audio or video file locally for sample-peak clipping, 4x true-peak clipping, DC
+offset, and interior silence dropouts.
+
+### `flicker-detect`
+
+```
+animepipe flicker-detect --video VIDEO.mp4 [--fps FPS] [--luma-threshold V] [--chroma-threshold V] [--max-flicker-ratio R] [--max-frames N]
+```
+
+Audits a video clip locally for temporal luma and chroma flicker reversals.
+
+### `prompt-ab`
+
+```
+animepipe prompt-ab (--prompt TEXT | --prompt-file FILE) [--strategies S ...] [--max-variants N] [--reference-id ID]
+```
+
+Generates deterministic A/B prompt variants and a pairwise diff report locally (`$0`).
+
+### `snapshot-verify`
+
+```
+animepipe snapshot-verify (--root DIR [--output INV.json] | --baseline BASE --current CUR)
+```
+
+Builds a deterministic snapshot inventory (`--root`, optionally written with `--output`) or
+compares a baseline snapshot against a current directory or inventory JSON for drift.
+
+### `project-init`
+
+`
+animepipe project-init --target-dir DIR [--project-name NAME] [--fps FPS] [--width W] [--height H] [--route PuppetRoute|BlueprintRoute] [--no-sample-pack] [--overwrite]
+`
+
+Bootstraps a deterministic `$0` project workspace (`animepipe.project.json`, `README.md`,
+workspace folders, and an optional starter shot). The written project file loads directly
+with `project-config`.
+
+### `project-config`
+
+`
+animepipe project-config [--config CONFIG.json] [--set KEY=VALUE ...] [--output OUT.json]
+`
+
+Loads a project config (including a bootstrap `animepipe.project.json`), applies
+`KEY=VALUE` overrides, and validates the effective `$0` settings. Any attempt to enable
+paid spend is refused.
+
+### `preflight`
+
+`
+animepipe preflight --workspace DIR [--config CONFIG.json] [--required-path P ...] [--required-tool T ...] [--min-free-mb MB] [--output-dir DIR] [--no-writable-check] [--probe-versions]
+`
+
+Runs the pre-render preflight checks on a workspace and exits 1 when a blocking check fails.
+
+### `dag-graph`
+
+`
+animepipe dag-graph --sequence SEQUENCE.json [--format mermaid|dot] [--direction LR|TB|RL|BT] [--graph-id ID] [--default-route auto|PuppetRoute|BlueprintRoute] [--no-link-shots] [--output OUT]
+`
+
+Renders the pipeline DAG for a shot list, SequenceContract, or BeatSheet as Mermaid or DOT text.
+
+### `benchmark`
+
+`
+animepipe benchmark [--work-dir DIR] [--iterations N] [--timeout S] [--include-ffmpeg] [--no-subprocess]
+`
+
+Runs the local `$0` micro-benchmark suite and reports per-sample timing statistics.
+
+### `release-notes`
+
+`
+animepipe release-notes --before MANIFEST.json --after MANIFEST.json [--title TEXT] [--highlight TEXT ...] [--output NOTES.md]
+`
+
+Diffs two release or snapshot manifests into deterministic release notes (optionally written
+as Markdown).
+
+### `series-continuity`
+
+`
+animepipe series-continuity (--ledger LEDGER.json | --new SERIES_ID) [--episode EPISODE_ID --facts FACTS.json] [--output OUT.json]
+`
+
+Creates, extends, or audits a series continuity ledger and exits 1 when the audit finds errors.
+
+### `asset-index`
+
+`
+animepipe asset-index --root DIR [--extension EXT ...] [--lookup SHA256_PREFIX] [--output INDEX.json]
+`
+
+Builds a content-addressed SHA-256 asset index, reports duplicate groups, and optionally looks
+up assets by hash prefix.
+
+### `sfx-cue-sheet`
+
+`
+animepipe sfx-cue-sheet --sheet SHEET.json [--edl OUT.edl] [--title TEXT]
+`
+
+Validates an SFX / Foley cue sheet and optionally exports deterministic CMX 3600 EDL markers.
+
+### `pose-tween`
+
+`
+animepipe pose-tween --keyframes KEYFRAMES.json [--start-frame N] [--end-frame N] [--step N] [--no-shortest-angle] [--output OUT.json]
+`
+
+Samples an eased 2D rig pose keyframe track into per-frame poses.
+
+### `camera-shake`
+
+`
+animepipe camera-shake [--amplitude-x PX] [--amplitude-y PX] [--rotation-deg D] [--frequency-hz HZ] [--decay K] [--seed N] [--impact-frame N] [--duration-frames N] [--fps FPS] [--output OUT.json]
+`
+
+Generates deterministic seeded camera shake offsets per frame.
+
+### `sprite-slice`
+
+`
+animepipe sprite-slice --image SHEET.png [--mode bbox|grid] [--cell-width W --cell-height H] [--margin PX] [--spacing PX] [--keep-empty] [--alpha-threshold A] [--min-area PX] [--padding PX] [--output OUT.json]
+`
+
+Slices a sprite sheet into regions by alpha bounding boxes (default) or by a fixed grid.
+
+### `loudness-presets`
+
+`
+animepipe loudness-presets [--preset ID [--integrated-lufs L --true-peak-dbtp P [--lra-lu R]]]
+`
+
+Lists the broadcast and social loudness presets, shows one preset, or checks measured
+loudness against it (exit 1 when out of compliance).
+
+### `subtitle-sync`
+
+`
+animepipe subtitle-sync --input SUBS.srt|SUBS.vtt [--offset-ms MS] [--speed-factor F] [--min-duration-ms MS] [--fix-overlaps] [--min-gap-ms MS] [--format same|srt|vtt] [--output OUT]
+`
+
+Shifts, speed-scales, and optionally de-overlaps SRT or WebVTT subtitles.
+
+### `provider-router`
+
+`
+animepipe provider-router [--list | --route-kind puppet|blueprint|hero_frame [--needs-control-pass] [--duration-s S] [--width W] [--height H] [--preferred-provider ID] [--available ID ...] [--allow-remote]]
+`
+
+Lists routable SkinProviders or picks a deterministic `$0` route for one shot. Paid routing is
+never enabled.
+
+### `subtitle-qa`
+
+`
+animepipe subtitle-qa --input SUBS.srt|SUBS.vtt [--max-cps CPS] [--max-line-length N] [--max-lines N] [--min-duration-ms MS] [--max-duration-ms MS] [--min-gap-ms MS]
+`
+
+Audits SRT or WebVTT subtitles for readability and timing, and exits 1 on errors.
+
+### `aspect-audit`
+
+`
+animepipe aspect-audit --clip VIDEO.mp4 [--expected-aspect RATIO] [--tolerance T] [--luma-threshold V] [--min-bar-px PX] [--timeout S]
+`
+
+Audits a clip for letterbox / pillarbox bars and aspect-ratio mismatch, and exits 1 when it fails.
+
+### `studio-rpc`
+
+`
+animepipe studio-rpc [--request JSON | --file REQUEST.json]
+`
+
+Dispatches one studio JSON-RPC 2.0 request or batch (stdin when neither flag is given) to the
+`$0` studio handlers, and exits 1 when the response carries an error.
+
+### `demo-episode`
+
+`
+animepipe demo-episode --output-dir DIR [--episode-id ID] [--width W] [--height H] [--fps FPS] [--frames-per-shot N] [--seed N]
+`
+
+Generates a synthetic `$0` 2-scene demo episode with contracts, assets, clips, and a manifest.
+
 ## Headless Agent Contract
 
 Any LLM or orchestrator can drive `animepipe` with these guarantees:

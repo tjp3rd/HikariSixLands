@@ -34,6 +34,7 @@ Use only the 12 locked canonical terms, defined in the [glossary](reference/glos
 ## Tutorials (learning by doing)
 
 - [Quickstart v0](tutorials/quickstart-v0.md): a `$0` synthetic 3-shot run from setup to `gc`.
+- [Full studio demo](tutorials/full-studio-demo.md): bootstrap, preflight, and run a synthetic `$0` demo episode end to end.
 
 ## How-to guides (task runbooks)
 
@@ -49,6 +50,11 @@ Use only the 12 locked canonical terms, defined in the [glossary](reference/glos
 - [Run the QA gate and Keeper regression diff](how-to/run-qa-gate-and-regression.md)
 - [Run an episode sequence](how-to/run-episode-sequence.md)
 - [Master delivery exports](how-to/master-delivery-exports.md)
+- [Intake a brief and build social exports](how-to/intake-brief-and-social-exports.md)
+- [Package and audit a release](how-to/package-and-audit-release.md)
+- [Localize and export stems](how-to/localize-and-export-stems.md)
+- [Triage fan prompts and build playbooks](how-to/triage-fan-prompts-and-playbooks.md)
+- [Bootstrap and preflight a project](how-to/bootstrap-and-preflight-project.md)
 
 ## Reference (authoritative lookup)
 
@@ -58,6 +64,9 @@ Use only the 12 locked canonical terms, defined in the [glossary](reference/glos
 - [Performance vocabulary](reference/performance-vocabulary.md)
 - [SkinProvider matrix](reference/provider-matrix.md)
 - [QA and continuity checks](reference/qa-and-continuity-checks.md)
+- [Ecosystem integration seams](reference/ecosystem-integration-seams.md)
+- [Studio QA and finishing](reference/studio-qa-and-finishing.md)
+- [Release v1 readiness checklist](reference/release-v1-readiness-checklist.md)
 
 ## Explanation (background and rationale)
 
