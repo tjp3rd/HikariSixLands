@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fan-agent-mvp"
+version = "0.1.0"
+description = "30Tics Fan Agent Lean MVP — local, $0, draft-only, 4-gate media-to-draft pipeline and dual Human+Bot Demo Kiosk"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10.0.0"]
+
+[project.scripts]
+fan-agent-mvp = "fan_agent_mvp.cli:main"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-W error -p no:cacheprovider"
