@@ -19,11 +19,18 @@ import threading
 import time
 import urllib.parse
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, cast
 
+from fan_agent_mvp.cash_tipping import (
+    CASH_TIP_HIDDEN_PAYLOAD,
+    CashTipApprovals,
+    CashTipConfig,
+    CashTipDisabledError,
+    build_cash_tip_widget_data,
+)
 from fan_agent_mvp.catalog_api import (
     CatalogError,
     build_cards_v1,
@@ -32,11 +39,21 @@ from fan_agent_mvp.catalog_api import (
     build_provenance_v1,
     render_rss_feed,
 )
+from fan_agent_mvp.collectible_nft import (
+    CollectibleNftError,
+    DevnetCollectibleProof,
+    validate_devnet_proof,
+)
 from fan_agent_mvp.config import (
     LOCALHOST_HOSTS,
     ConfigError,
     FanAgentConfig,
     validate_localhost_bind,
+)
+from fan_agent_mvp.kling_demo import (
+    DEFAULT_DEMO_BASE_URL,
+    KlingDemoError,
+    build_kling_pipeline_demo_v1,
 )
 from fan_agent_mvp.landing_page import (
     LandingPageConfig,
@@ -374,6 +391,7 @@ class _KioskHandler(BaseHTTPRequestHandler):
     server_version = "FanAgentKiosk/0.1"
     sys_version = ""
     protocol_version = "HTTP/1.1"
+    timeout = 10.0
 
     # -- response helpers ---------------------------------------------------
     def _send(
@@ -553,6 +571,9 @@ class _KioskHandler(BaseHTTPRequestHandler):
                         self._kiosk.landing_config,
                         workspace_root=config.workspace_root,
                         tip_config=tipping,
+                        devnet_proofs=self._kiosk.devnet_proofs,
+                        cash_tip_config=self._kiosk.cash_tip_config,
+                        cash_tip_approvals=self._kiosk.cash_tip_approvals,
                     )
                 except LandingPageError:
                     self._error(500, "Landing page unavailable")
@@ -579,6 +600,31 @@ class _KioskHandler(BaseHTTPRequestHandler):
                 self._error(400, "Catalog unavailable")
                 return
             self._send_etag_json(payload)
+            return
+        if path == "/v1/pipeline-demo":
+            try:
+                demo_base_url = self._base_url()
+                if not demo_base_url.lower().startswith("https://"):
+                    # The loopback kiosk origin is plain http://; the pipeline demo
+                    # publishes only strict https:// endpoints, so fall back to the
+                    # neutral https:// demo base URL.
+                    demo_base_url = DEFAULT_DEMO_BASE_URL
+                payload = build_kling_pipeline_demo_v1(base_url=demo_base_url)
+            except KlingDemoError:
+                self._error(400, "Pipeline demo unavailable")
+                return
+            self._send_etag_json(payload)
+            return
+        if path == "/v1/tips/cash":
+            try:
+                cash_payload = build_cash_tip_widget_data(
+                    self._kiosk.cash_tip_config,
+                    self._kiosk.cash_tip_approvals,
+                )
+            except CashTipDisabledError:
+                self._send_json(403, dict(CASH_TIP_HIDDEN_PAYLOAD))
+                return
+            self._send_json(200, cash_payload)
             return
         if path.startswith("/v1/drops/"):
             drop_id = path[len("/v1/drops/") :]
@@ -680,12 +726,18 @@ class _KioskHTTPServer(ThreadingHTTPServer):
         rate_limiter: TokenBucketRateLimiter | None = None,
         demo_mode: bool = False,
         mcp_server: FanAgentMcpServer | None = None,
+        cash_tip_config: CashTipConfig | None = None,
+        cash_tip_approvals: CashTipApprovals | None = None,
+        devnet_proofs: tuple[DevnetCollectibleProof, ...] | None = None,
     ) -> None:
         self.config = config
         self.tipping_config = tipping_config
         self.landing_config = landing_config
         self.rate_limiter = rate_limiter
         self.demo_mode = demo_mode
+        self.cash_tip_config = cash_tip_config
+        self.cash_tip_approvals = cash_tip_approvals
+        self.devnet_proofs = devnet_proofs
         self.mcp_server = (
             mcp_server
             if mcp_server is not None
@@ -731,6 +783,9 @@ def create_kiosk_server(
     rate_limiter: TokenBucketRateLimiter | None = None,
     demo_mode: bool = False,
     mcp_server: FanAgentMcpServer | None = None,
+    cash_tip_config: CashTipConfig | None = None,
+    cash_tip_approvals: CashTipApprovals | None = None,
+    devnet_proofs: Sequence[DevnetCollectibleProof] | None = None,
 ) -> ThreadingHTTPServer:
     """Create (bind) the read-only localhost kiosk server without starting it.
 
@@ -749,16 +804,35 @@ def create_kiosk_server(
         raise KioskServerError("demo_mode must be a boolean")
     if mcp_server is not None and not isinstance(mcp_server, FanAgentMcpServer):
         raise KioskServerError("mcp_server must be a FanAgentMcpServer or None")
-    host, bind_port = _resolve_bind(config, port, allow_ephemeral_port)
+    if cash_tip_config is not None and not isinstance(cash_tip_config, CashTipConfig):
+        raise KioskServerError("cash_tip_config must be a CashTipConfig or None")
+    if cash_tip_approvals is not None and not isinstance(cash_tip_approvals, CashTipApprovals):
+        raise KioskServerError("cash_tip_approvals must be a CashTipApprovals or None")
+    validated_proofs: tuple[DevnetCollectibleProof, ...] | None = None
+    if devnet_proofs is not None:
+        if isinstance(devnet_proofs, str | bytes) or not isinstance(devnet_proofs, Sequence):
+            raise KioskServerError(
+                "devnet_proofs must be a sequence of DevnetCollectibleProof or None"
+            )
+        try:
+            validated_proofs = tuple(validate_devnet_proof(p) for p in devnet_proofs)
+        except CollectibleNftError as exc:
+            raise KioskServerError(f"invalid devnet_proofs: {exc}") from exc
+    host, bound_port = _resolve_bind(config, port, allow_ephemeral_port)
     try:
         return _KioskHTTPServer(
-            (host, bind_port),
+            (host, bound_port),
             config,
             tipping_config,
             landing_config=landing_config,
             rate_limiter=rate_limiter,
             demo_mode=demo_mode,
             mcp_server=mcp_server,
+            cash_tip_config=cash_tip_config,
+            cash_tip_approvals=cash_tip_approvals,
+            devnet_proofs=validated_proofs,
         )
     except OSError as exc:
-        raise KioskServerError(f"cannot bind kiosk on {host}:{bind_port}: {exc}") from exc
+        raise KioskServerError(
+            f"failed to bind kiosk server on {host}:{bound_port}: {exc}"
+        ) from exc

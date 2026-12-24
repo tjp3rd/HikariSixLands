@@ -54,7 +54,7 @@ from animepipe.post.mastering import (
     validate_pixel_format,
     validate_sar,
 )
-from animepipe.post.processor import apply_post_recipe, assemble_dailies_reel
+from animepipe.post.processor import apply_post_recipe, assemble_dailies_reel, trim_reference_board_head
 from animepipe.post.slate_overlay import (
     ACTION_SAFE_RATIO,
     SLATE_FPS,
@@ -263,6 +263,7 @@ __all__ = [
     "apply_seeded_grain",
     "apply_speed_lines",
     "assemble_dailies_reel",
+    "trim_reference_board_head",
     "build_burnin_filter",
     "build_caption_ass",
     "build_lut3d_filter",

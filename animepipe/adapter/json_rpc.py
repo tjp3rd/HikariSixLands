@@ -21,6 +21,8 @@ from __future__ import annotations
 
 import importlib
 import json
+import math
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
@@ -65,25 +67,82 @@ def _invalid_params(message: str) -> _RpcError:
 
 def _is_request_id(value: Any) -> bool:
     # bool is a subclass of int, but JSON true/false is not a valid id.
-    return value is None or isinstance(value, (str, int, float)) and not isinstance(value, bool)
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, float) and not math.isfinite(value):
+        return False
+    return value is None or isinstance(value, (str, int, float))
 
 
-def _jsonable(value: Any) -> Any:
+def _jsonable(value: Any, _seen: set[int] | None = None) -> Any:
     """Convert dataclasses, Paths and containers into JSON-serialisable values."""
+    seen = set() if _seen is None else _seen
     # Prefer an explicit to_dict(): dataclasses such as BatchPlan expose summary
     # fields (dry_run, valid, shot_count, cache_summary, ...) only through to_dict().
     to_dict = getattr(value, "to_dict", None)
     if callable(to_dict) and not isinstance(value, (dict, list, str, tuple)):
-        return _jsonable(to_dict())
+        obj_id = id(value)
+        if obj_id in seen:
+            raise ValueError("circular reference in JSON-RPC payload")
+        seen.add(obj_id)
+        try:
+            return _jsonable(to_dict(), seen)
+        finally:
+            seen.discard(obj_id)
     if is_dataclass(value) and not isinstance(value, type):
-        return _jsonable(asdict(value))
+        obj_id = id(value)
+        if obj_id in seen:
+            raise ValueError("circular reference in JSON-RPC payload")
+        seen.add(obj_id)
+        try:
+            return _jsonable(asdict(value), seen)
+        finally:
+            seen.discard(obj_id)
     if isinstance(value, Path):
         return str(value)
     if isinstance(value, Mapping):
-        return {str(k): _jsonable(v) for k, v in value.items()}
+        obj_id = id(value)
+        if obj_id in seen:
+            raise ValueError("circular reference in JSON-RPC payload")
+        seen.add(obj_id)
+        try:
+            return {str(k): _jsonable(v, seen) for k, v in value.items()}
+        finally:
+            seen.discard(obj_id)
     if isinstance(value, (list, tuple, set, frozenset)):
-        return [_jsonable(v) for v in value]
+        obj_id = id(value)
+        if obj_id in seen:
+            raise ValueError("circular reference in JSON-RPC payload")
+        seen.add(obj_id)
+        try:
+            return [_jsonable(v, seen) for v in value]
+        finally:
+            seen.discard(obj_id)
     return value
+
+
+# ---------------------------------------------------------- path sanitising
+# Host-path tokens: absolute POSIX/Windows paths, home-relative paths, and
+# relative paths that climb out of the working directory with "..".
+_PATH_TOKEN = re.compile(
+    r"(?<![\w.])(?:[A-Za-z]:[\\/]|~[\\/]|/(?!/)|(?:\.\.[\\/])+)"
+    r"[^\s'\"<>|,;:)\]}]*"
+)
+
+
+def _portable_token(token: str) -> str:
+    trailing = ""
+    while token and token[-1] in ".":
+        trailing = token[-1] + trailing
+        token = token[:-1]
+    parts = [s for s in re.split(r"[\\/]+", token) if s not in ("", ".", "..")]
+    return (parts[-1] if parts else "<path>") + trailing
+
+
+def _sanitize_text(text: str) -> str:
+    """Replace host-specific path tokens in a message with their basename."""
+    return _PATH_TOKEN.sub(lambda m: _portable_token(m.group(0)), text)
+
 
 
 # ------------------------------------------------------------------ params
@@ -134,7 +193,8 @@ def _optional_bool(bound: Mapping[str, Any], name: str, default: bool) -> bool:
 # ----------------------------------------------------------------- methods
 def _rpc_doctor(params: Any) -> Any:
     _bind(params, (), frozenset(), frozenset())
-    return run_doctor()
+    # Sanitize recursively: the python check reports the interpreter's host path.
+    return _sanitize_report(_jsonable(run_doctor()))
 
 
 def _rpc_list_recipes(params: Any) -> Any:
@@ -196,7 +256,34 @@ def _rpc_validate_contract(params: Any) -> Any:
         )
     elif "contracts" in bound:
         raise _invalid_params("contracts is only used together with beat_sheet")
-    return report
+    return _sanitize_report(report)
+
+
+def _sanitize_report(value: Any) -> Any:
+    if isinstance(value, str):
+        return _sanitize_text(value)
+    if isinstance(value, Mapping):
+        return {k: _sanitize_report(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_sanitize_report(v) for v in value]
+    return value
+
+
+_PLAN_DIAGNOSTIC_KEYS = frozenset({"errors", "warnings", "reason", "message", "error"})
+
+
+def _sanitize_plan_diagnostics(value: Any, *, diagnostic: bool = False) -> Any:
+    """Scrub host paths only inside diagnostic/error text of a BatchPlan result."""
+    if isinstance(value, str):
+        return _sanitize_text(value) if diagnostic else value
+    if isinstance(value, Mapping):
+        return {
+            k: _sanitize_plan_diagnostics(v, diagnostic=diagnostic or k in _PLAN_DIAGNOSTIC_KEYS)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_sanitize_plan_diagnostics(v, diagnostic=diagnostic) for v in value]
+    return value
 
 
 def _rpc_plan_batch(params: Any) -> Any:
@@ -230,8 +317,12 @@ def _rpc_plan_batch(params: Any) -> Any:
     try:
         plan = plan_sequence(list(contract_paths), run_dir)
     except (TypeError, ValueError, FileNotFoundError, OSError) as exc:
-        raise _invalid_params(f"plan_batch failed: {exc}") from exc
-    return _jsonable(plan)
+        raise _invalid_params(_sanitize_text(f"plan_batch failed: {exc}")) from exc
+    # Structured BatchPlan path fields stay 1:1 with plan_sequence(...).to_dict();
+    # only diagnostic text (errors/warnings/reason/message) is host-path scrubbed.
+    return _sanitize_plan_diagnostics(_jsonable(plan))
+
+
 
 
 _METHODS: dict[str, Callable[[Any], Any]] = {

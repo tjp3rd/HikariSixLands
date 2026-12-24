@@ -28,6 +28,19 @@ The `ShotContract` schema accepts `blueprint.provider` values `grok_imagine`, `k
 The `ControlPass` is the declared control mode together with its start image, last
 frame, keyframes, and reference images.
 
+
+## Kling 4.0 Native Omni & Kling 4.5 Preview
+
+`KlingProvider` consumes compiled 4-block + tail `CONSTRAINTS` prompts from
+`prompt_compiler.py` while keeping `$0` `manual_handoff` and `allow_paid: false`
+as the default:
+
+| Model Target | Role & Capabilities | Guardrails |
+| --- | --- | --- |
+| **Kling 4.0 Native Omni** (`kling-4.0`) | Default production control target (3–30 s): `contents[]` payload with up to 15 Omni references, up to 10 keyframes, multi-image 2D anime character Elements, `feature_video` (depth/white-model), and `base_video` surgical edits. | Zero deprecated fields (`negative_prompt`, `cfg_scale`, `seed`, `camera_control`, `mode`). |
+| **Kling 4.5 Preview** (`kling-4.5-preview`) | `480p` Draft -> 14-day no-reprompt `1080p` conversion, long single takes (3–45 s), and first-frame `Reference Board Policy` (`<= 6` panels @ `480p`, `<= 8` @ `1080p+`, `+1 s` pad + `trim_reference_board_head`). | **Mandatory explicit `duration` guard** (prevents the 30 s default billing trap); zero deprecated fields. |
+| **Kling 3.0 / 2.6** (`kling-3.0`, `kling-2.6`) | Legacy motion-control fallback only when explicit `motion_control` transfer is required. | Same `$0` `manual_handoff` and `allow_paid: false` gate. |
+
 ## `$0` default guardrails
 
 | Rule | Behaviour |
@@ -55,6 +68,22 @@ cheaper, fully deterministic rendering:
 
 Each step records an audit entry `{"rung", "action", "reason", "trigger_hash"}`. See
 [Troubleshoot fallback and GC](../how-to/troubleshoot-fallback-and-gc.md).
+
+
+### Prompt Triage vs Execution Fallback
+
+`animepipe/skinning/fallback_ladder.py` separates creative/lint repair from
+infrastructure fallback (`triage_or_fallback` / `classify_failure`):
+
+- **Prompt Triage (`prompt_triage`):** Pre-Roll Lint failures, missing anchors,
+  entity cardinality or `CONSTRAINTS` violations, and timeline gaps. Never
+  blindly swaps providers or descends the rung ladder — returns the contract
+  unchanged so the prompt is repaired before re-rolling.
+- **Execution Fallback (`execution_fallback`):** Provider outages, timeouts,
+  `429`/`5xx` errors, unsupported model capabilities, or budget/handoff blocks.
+  Routes cleanly across the provider ladder (`kling` -> `grok_imagine` ->
+  `seedance` -> `runway`, preserving valid provider-specific `control_mode`
+  defaults) before descending Rungs 1 -> 4.
 
 ## Related
 

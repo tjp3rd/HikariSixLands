@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -120,6 +121,8 @@ class ProvenanceRecord:
 # Guards
 # ---------------------------------------------------------------------------
 
+_MAX_SCAN_DEPTH = 64
+
 
 def _require_bool(value: object, name: str) -> bool:
     if not isinstance(value, bool):
@@ -130,12 +133,34 @@ def _require_bool(value: object, name: str) -> bool:
 def _validate_base_url(value: object, name: str) -> str:
     if not isinstance(value, str) or not value:
         raise CatalogError(f"{name} must be a non-empty string")
-    if any(ord(ch) < 33 or ord(ch) == 127 for ch in value):
-        raise CatalogError(f"{name} contains whitespace or control characters")
-    parts = urlsplit(value)
-    if parts.scheme not in ("http", "https") or not parts.netloc or parts.username is not None:
+    if any(
+        ch.isspace()
+        or ord(ch) < 33
+        or ord(ch) == 127
+        or unicodedata.category(ch) in {"Cc", "Cf"}
+        for ch in value
+    ):
+        raise CatalogError(f"{name} contains whitespace, control, or invisible characters")
+    if "\\" in value:
+        raise CatalogError(f"{name} must not contain backslashes")
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError as exc:
+        raise CatalogError(f"{name} is not a valid URL") from exc
+    if parts.netloc.endswith(":"):
+        raise CatalogError(f"{name} has an empty port")
+    if port is not None and not 1 <= port <= 65535:
+        raise CatalogError(f"{name} port is out of range")
+    if (
+        parts.scheme not in ("http", "https")
+        or not parts.hostname
+        or parts.username is not None
+        or parts.password is not None
+        or "@" in parts.netloc
+    ):
         raise CatalogError(f"{name} must be an absolute http(s) URL without credentials")
-    if parts.query or parts.fragment:
+    if "?" in value or "#" in value or parts.query or parts.fragment:
         raise CatalogError(f"{name} must not contain a query or fragment")
     return value.rstrip("/")
 
@@ -154,7 +179,24 @@ def _validate_sha256(value: object) -> str:
     return value.lower()
 
 
-def _scan_strings(value: Any, label: str) -> None:
+def _scan_strings(
+    value: Any, label: str, _seen: set[int] | None = None, _depth: int = 0
+) -> None:
+    if _depth == 0:
+        try:
+            _scan_strings_inner(value, label, _seen, _depth)
+        except RecursionError as exc:
+            raise CatalogError(f"{label} is nested too deeply") from exc
+        return
+    _scan_strings_inner(value, label, _seen, _depth)
+
+
+def _scan_strings_inner(
+    value: Any, label: str, _seen: set[int] | None, _depth: int
+) -> None:
+    if _depth > _MAX_SCAN_DEPTH:
+        raise CatalogError(f"{label} is nested too deeply")
+    seen = set() if _seen is None else _seen
     if isinstance(value, str):
         try:
             assert_no_secrets(value, label)
@@ -164,17 +206,35 @@ def _scan_strings(value: Any, label: str) -> None:
             if pattern.search(value):
                 raise CatalogError(f"{label} contains {what}; refused in catalog output")
     elif isinstance(value, Mapping):
-        for key, item in value.items():
-            _scan_strings(str(key), label)
-            _scan_strings(item, f"{label}.{key}")
+        obj_id = id(value)
+        if obj_id in seen:
+            raise CatalogError(f"{label} contains a circular reference")
+        seen.add(obj_id)
+        try:
+            for key, item in value.items():
+                _scan_strings(str(key), label, seen, _depth + 1)
+                _scan_strings(item, f"{label}.{key}", seen, _depth + 1)
+        finally:
+            seen.discard(obj_id)
     elif isinstance(value, (list, tuple)):
-        for index, item in enumerate(value):
-            _scan_strings(item, f"{label}[{index}]")
+        obj_id = id(value)
+        if obj_id in seen:
+            raise CatalogError(f"{label} contains a circular reference")
+        seen.add(obj_id)
+        try:
+            for index, item in enumerate(value):
+                _scan_strings(item, f"{label}[{index}]", seen, _depth + 1)
+        finally:
+            seen.discard(obj_id)
 
 
 def _canonical(payload: Any) -> str:
     try:
-        return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+        )
+    except RecursionError as exc:
+        raise CatalogError("payload is nested too deeply") from exc
     except (TypeError, ValueError) as exc:
         raise CatalogError(f"payload is not JSON-serialisable: {exc}") from exc
 

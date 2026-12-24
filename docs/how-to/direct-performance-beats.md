@@ -180,6 +180,38 @@ The `BeatSheet` schema accepts an optional `performance_recipe` string on each b
 unless it names a recipe ID from `list_recipes()`. You can also put the recipe into the
 beat `label` (for example with `enrich_label`).
 
+## 8. Structure multi-beat prompts with the 4-block + tail `CONSTRAINTS` format
+
+When compiling a `ShotContract` into a creator-facing video prompt, organize the
+text into four deterministic blocks followed by a deduplicated tail `CONSTRAINTS`
+list (12 clauses maximum, zero cross-section repetition):
+
+1. `[Asset Roles]` — named subjects, reference bindings, scale ratios,
+   and an `Entity Cardinality Lock` whenever two or more named characters share
+   the shot.
+2. `[Overall Settings]` — medium (`2d_anime`), aspect/lighting, and persistent
+   landmarks (far, mid, ground) that stay anchored across the take.
+3. `[Sequence of Events]` — gapless, non-overlapping timestamped beats carrying
+   acting cues, camera movement, and `Periodic Anchor Re-Injection`.
+4. `[Audio]` — `Diegetic Foley Default` (beat-mapped physical sound effects with
+   explicit music exclusion when `audio_mode` is `diegetic_foley_only`).
+5. `CONSTRAINTS:` — tail-placed visual/entity invariants only; audio exclusions
+   stay inside `[Audio]`.
+
+Key continuity and performance fields carried from `ShotContract` / `AssetPack`:
+
+| Field | Values / Format | Purpose |
+| --- | --- | --- |
+| `camera_continuity_mode` | `continuous_single_take` or `hard_cut_multi_shot` | Locks whether the take stays unbroken or cuts across angles; never mix `HARD CUT` into `continuous_single_take`. |
+| `screen_direction_lock` | `L_to_R` / `R_to_L` axis mapping | Keeps opposing characters on their locked sides across `hard_cut_multi_shot` clashes. |
+| `kinetic_signature` | Character/prop motion profile | Preserves repeatable weight, follow-through, and weapon/prop velocity across shots. |
+| `acoustic_signature` | Diegetic foley palette | Binds consistent material-specific sound cues (leather, stone, steel, cloth) to beats. |
+
+**Periodic Anchor Re-Injection:** On long single takes (>10 s) or multi-beat
+sequences, re-state each subject's defining silhouette/prop anchor and at least
+one persistent environmental landmark every 10–12s or at every hard cut so appearance tokens do not
+drift under motion blur or occlusion.
+
 ## Checklist before handoff
 
 - Every beat uses a recipe ID returned by `list_recipes()`.

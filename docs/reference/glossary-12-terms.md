@@ -19,3 +19,20 @@ locked are retired and must not appear in `docs/`. The drift check
 | `PostRecipe` | The deterministic shared finishing pass declared in `post`: AI audio strip, duplicate-frame cleanup, `hit_stop` and `impact_flash`, upscale, `camera_shake`, grade, audio mux with `loudnorm`, and `ffprobe` verification. |
 | `ValidationGate` | The deterministic gate that checks `ShotContract`s and `BeatSheet`s against their JSON Schemas plus pipeline rules (resolution, budget, audio, `PostRecipe` bounds, files on disk, axis continuity). |
 | `Keeper` | A finished shot the user selected to keep. `animepipe mark-keeper` pins a copy in `keepers/` and writes `<shot_id>_keeper_handoff.json`. |
+
+## Phase 3 canonical prompting & routing terms (8 locked terms)
+
+The 12 core pipeline terms above remain unchanged. The 8 locked terms below
+govern provider-agnostic prompt compilation, model routing, reference boards,
+and pre-roll verification:
+
+| Term | Definition |
+| --- | --- |
+| `Prompt Brief` | The provider-agnostic sidecar JSON artifact (`<shot_id>.prompt_brief.json`) compiled from a validated `ShotContract`, `BeatSheet`, and `AssetPack` before any provider adapter formats it. |
+| `Model Routing Matrix` | The deterministic table mapping shot duration, reference density, and control requirements to the target `SkinProvider` model (for example Kling 4.0 Native Omni vs Kling 4.5 Preview). |
+| `Pre-Roll Lint Pack` | The deterministic 18-check gate (12 Fail + 6 Warn) run in `ValidationGate` / `prompt_compiler.py` before any roll to block structural, timeline, cardinality, and audio defects. |
+| `Reference Board Policy` | The first-frame multi-panel grid specification (`<= 6` panels at `480p`, `<= 8` at `1080p+`, solid black gutters >= 6 px, clean header-free PNG default, `<board_stem>.panel_map.json` sidecar, `+1 s` pad + `trim_reference_board_head`). |
+| `Periodic Anchor Re-Injection` | Re-stating key subject silhouette/prop anchors and persistent environmental landmarks across beats in long takes so appearance tokens do not drift under motion blur or occlusion. |
+| `Prompt-vs-PostRecipe Split` | Keeping optical finishing (`film grain`, `chromatic aberration`, `halation`, `vignette`, `hit_stop`, `impact_flash`, `camera_shake`, grade, LUFS mastering) in deterministic `PostRecipe` instead of spending prompt tokens on post effects. |
+| `Diegetic Foley Default` | Defaulting `[Audio]` prompts to beat-mapped physical sound effects with explicit music exclusion (`diegetic_foley_only`) so generative video models do not hallucinate background scores. |
+| `Entity Cardinality Lock` | An affirmative count and attribute-binding invariant (for example, exactly one subject A with prop X and one subject B with prop Y) required whenever two or more named characters appear in a shot. |

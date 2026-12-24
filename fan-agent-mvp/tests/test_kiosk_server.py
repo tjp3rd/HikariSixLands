@@ -844,3 +844,157 @@ def test_drop_and_provenance_errors_are_generic(tmp_path: Path) -> None:
     errors = [json.loads(blob.decode("utf-8"))["error"] for _, _, blob in results]
     assert errors[1] == "Drop unavailable"
     assert errors[3] == "Provenance unavailable"
+
+
+# -- /v1/tips/cash and /v1/pipeline-demo endpoints --------------------------
+
+
+def test_kiosk_cash_tip_endpoint_is_403_fail_closed_by_default(config: FanAgentConfig) -> None:
+    srv = create_kiosk_server(config, port=0, allow_ephemeral_port=True, demo_mode=True)
+    with running(srv) as s:
+        status, _, data = request(s, "GET", "/v1/tips/cash")
+    assert status == 403
+    payload = json.loads(data.decode("utf-8"))
+    assert payload["visible"] is False
+    assert payload["enabled"] is False
+    assert payload["status_code"] == 403
+
+
+def test_kiosk_cash_tip_endpoint_returns_200_only_when_enabled_and_all_three_approved(
+    config: FanAgentConfig,
+) -> None:
+    from fan_agent_mvp.cash_tipping import CashTipApprovals, CashTipConfig
+
+    partial = CashTipConfig(
+        enabled=True,
+        verified_checkout_url="https://example.com/pay/example-studio",
+        approvals=CashTipApprovals(mamori_approved=True, kotoha_approved=False, leo_approved=True),
+    )
+    srv_denied = create_kiosk_server(
+        config, port=0, allow_ephemeral_port=True, demo_mode=True, cash_tip_config=partial
+    )
+    with running(srv_denied) as s:
+        status_denied, _, _ = request(s, "GET", "/v1/tips/cash")
+    assert status_denied == 403
+
+    approved = CashTipConfig(
+        enabled=True,
+        provider_label="X Money Hosted Checkout",
+        verified_checkout_url="https://example.com/pay/example-studio",
+        approvals=CashTipApprovals(mamori_approved=True, kotoha_approved=True, leo_approved=True),
+    )
+    srv_ok = create_kiosk_server(
+        config, port=0, allow_ephemeral_port=True, demo_mode=True, cash_tip_config=approved
+    )
+    with running(srv_ok) as s:
+        status_ok, _, data_ok = request(s, "GET", "/v1/tips/cash")
+    assert status_ok == 200
+    payload = json.loads(data_ok.decode("utf-8"))
+    assert payload["visible"] is True
+    assert payload["mode"] == "receive_only"
+    assert payload["checkout_url"] == "https://example.com/pay/example-studio"
+    assert payload["static_uri_scheme_supported"] is False
+
+
+def test_kiosk_pipeline_demo_endpoint_supports_etag_and_304(config: FanAgentConfig) -> None:
+    srv = create_kiosk_server(config, port=0, allow_ephemeral_port=True, demo_mode=True)
+    with running(srv) as s:
+        status, headers, data = request(s, "GET", "/v1/pipeline-demo")
+        assert status == 200
+        etag = headers["etag"]
+        assert etag
+        payload = json.loads(data.decode("utf-8"))
+        assert payload["pipeline"] == "animepipe"
+        assert payload["kling_handoff_spec"]["control_mode_names"] == [
+            "ref_image",
+            "start_end_frame",
+            "video_to_video",
+            "motion_control",
+        ]
+        assert payload["kling_handoff_spec"]["fallback_rung_count"] == 4
+        assert payload["kling_handoff_spec"]["qa_module_count"] == 14
+        assert payload["live_clip_slot"]["status"] == "awaiting_owner_kling_clip"
+
+        status_304, _, data_304 = _request_with_headers(
+            s, "GET", "/v1/pipeline-demo", headers={"If-None-Match": etag}
+        )
+        assert status_304 == 304
+        assert data_304 == b""
+
+
+def test_kiosk_landing_page_wires_devnet_proofs_and_validates_inputs(
+    config: FanAgentConfig,
+) -> None:
+    from typing import cast
+
+    from fan_agent_mvp.collectible_nft import DevnetCollectibleProof
+    from fan_agent_mvp.landing_page import LandingPageConfig
+
+    sig = "9" * 88
+    proof = DevnetCollectibleProof(
+        name="Example Studio Devnet Proof #1",
+        mint_or_asset_address="9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+        signature=sig,
+        explorer_url=f"https://explorer.solana.com/tx/{sig}?cluster=devnet",
+    )
+    srv = create_kiosk_server(
+        config,
+        port=0,
+        allow_ephemeral_port=True,
+        landing_config=LandingPageConfig(),
+        demo_mode=True,
+        devnet_proofs=[proof],
+    )
+    with running(srv) as s:
+        status, _, data = request(s, "GET", "/")
+    assert status == 200
+    body = data.decode("utf-8")
+    assert 'id="devnet-collectibles"' in body
+    assert 'id="kling-pipeline-demo"' in body
+    assert 'id="cash-tipping"' not in body
+
+    with pytest.raises(KioskServerError):
+        create_kiosk_server(
+            config, port=0, allow_ephemeral_port=True, cash_tip_config=cast(Any, "bad")
+        )
+    with pytest.raises(KioskServerError):
+        create_kiosk_server(
+            config, port=0, allow_ephemeral_port=True, devnet_proofs=cast(Any, "not-a-seq")
+        )
+
+
+def test_kiosk_default_demo_landing_shows_three_devnet_proofs_and_empty_tuple_omits(
+    config: FanAgentConfig,
+) -> None:
+    from fan_agent_mvp.collectible_nft import default_example_studio_devnet_proofs
+    from fan_agent_mvp.landing_page import LandingPageConfig
+
+    urls = [p.explorer_url for p in default_example_studio_devnet_proofs()]
+    srv = create_kiosk_server(
+        config,
+        port=0,
+        allow_ephemeral_port=True,
+        landing_config=LandingPageConfig(),
+        demo_mode=True,
+    )
+    with running(srv) as s:
+        status, _, data = request(s, "GET", "/")
+    assert status == 200
+    body = data.decode("utf-8")
+    assert 'id="devnet-collectibles"' in body
+    for url in urls:
+        assert f'href="{url}"' in body
+
+    srv_empty = create_kiosk_server(
+        config,
+        port=0,
+        allow_ephemeral_port=True,
+        landing_config=LandingPageConfig(),
+        demo_mode=True,
+        devnet_proofs=(),
+    )
+    with running(srv_empty) as s:
+        status_empty, _, data_empty = request(s, "GET", "/")
+    assert status_empty == 200
+    body_empty = data_empty.decode("utf-8")
+    assert 'id="devnet-collectibles"' not in body_empty

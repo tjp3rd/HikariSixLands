@@ -32,6 +32,35 @@
     },
     "deltas": {
       "$ref": "#/$defs/slot_map"
+    },
+    "medium": {
+      "type": "string",
+      "enum": [
+        "2d_anime",
+        "3d_cg",
+        "live_action"
+      ]
+    },
+    "kinetic_signature": {
+      "$ref": "#/$defs/kinetic_signature"
+    },
+    "acoustic_signature": {
+      "$ref": "#/$defs/acoustic_signature"
+    },
+    "signature_props": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "anti_mutation_guards": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "$defs": {
@@ -43,6 +72,56 @@
       "additionalProperties": {
         "type": "string",
         "minLength": 1
+      }
+    },
+    "kinetic_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weight_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stance_geometry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attack_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forbidden_motion_primitives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "background_inertia_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "acoustic_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pitch_register": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_foley": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "breath_effort_profile": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     }
   }

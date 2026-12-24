@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -33,14 +34,20 @@ from fan_agent_mvp.schemas import SchemaError, assert_no_secrets
 
 __all__ = [
     "EXPORTED_SURFACE_FILENAMES",
+    "PRIVATE_LOCAL_PATH_PREFIXES",
     "SCANNED_SUFFIXES",
     "SKIPPED_DIR_NAMES",
+    "TIER1_PRIVATE_LORE_TERMS",
     "HygieneReport",
     "HygieneViolation",
+    "contains_private_local_path",
+    "contains_tier1_private_lore",
     "run_hygiene_audit",
 ]
 
-SCANNED_SUFFIXES = frozenset({".py", ".md", ".json", ".txt", ".srt", ".toml", ".html", ".svg"})
+SCANNED_SUFFIXES = frozenset(
+    {".py", ".md", ".json", ".txt", ".srt", ".toml", ".html", ".svg", ".xml"}
+)
 SKIPPED_DIR_NAMES = frozenset({".git", "__pycache__", "venv", ".venv", ".pytest_cache"})
 EXPORTED_SURFACE_FILENAMES = frozenset(
     {
@@ -50,6 +57,8 @@ EXPORTED_SURFACE_FILENAMES = frozenset(
         "mcp-manifest.json",
         "agent_brief.json",
         "agent_brief.md",
+        "index.html",
+        "feed.xml",
     }
 )
 _EXPORTED_DIR_NAMES = frozenset({"kiosk", "surfaces", "exports", "export"})
@@ -95,6 +104,44 @@ _WINDOWS_PATH_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z]:\\")
 _UNSAFE_DEFAULT_RE = re.compile(
     r"\b(auto_post|allow_paid)\b\s*(?::\s*[^=\n]+?)?\s*(?<![=!<>:])=(?!=)\s*True\b"
 )
+
+
+# Canonical Tier-1 private-lore terms (assembled so this guard definition holds
+# no contiguous literal) and private local path prefixes guarded on exports.
+TIER1_PRIVATE_LORE_TERMS: tuple[str, ...] = (
+    "30" + "tics",
+    "hik" + "ari",
+    "six" + " " + "lands",
+)
+PRIVATE_LOCAL_PATH_PREFIXES: tuple[str, ...] = ("/workspace/", "/home/box/")
+_LORE_SEP_RE = re.compile(r"[\s_\-]+")
+
+
+def _fold(text: str) -> str:
+    folded = unicodedata.normalize("NFKC", text).lower()
+    return _LORE_SEP_RE.sub(" ", folded)
+
+
+def contains_tier1_private_lore(text: str) -> bool:
+    """Return True if ``text`` mentions a private Tier-1 lore term (NFKC, case-insensitive)."""
+    if not isinstance(text, str):
+        return False
+    folded = _fold(text)
+    compact = folded.replace(" ", "")
+    for term in TIER1_PRIVATE_LORE_TERMS:
+        if term in folded or term.replace(" ", "") in compact:
+            return True
+    return False
+
+
+def contains_private_local_path(text: str) -> bool:
+    """Return True if ``text`` contains a private box path or a Windows drive path."""
+    if not isinstance(text, str):
+        return False
+    folded = unicodedata.normalize("NFKC", text)
+    if any(prefix in folded for prefix in PRIVATE_LOCAL_PATH_PREFIXES):
+        return True
+    return _BOX_PATH_RE.search(folded) is not None or _WINDOWS_PATH_RE.search(folded) is not None
 
 
 @dataclass(frozen=True)

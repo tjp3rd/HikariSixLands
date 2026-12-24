@@ -774,3 +774,118 @@ def test_regression_rss_accepts_safe_drop_ids() -> None:
     payload = {"drops": [{"drop_id": "drop-ok_1.v2", "title": "t"}]}
     feed = render_rss_feed(payload)
     assert ET.fromstring(feed).findtext("./channel/item/guid") == "drop-ok_1.v2"
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://example.com:99999",
+        "https://[::1",
+        "https://example.com\\evil",
+        "https://:secret@example.com",
+        "https://@example.com",
+        "https://:8080",
+        "https://example.com/\u202eabc",
+    ],
+)
+def test_catalog_base_url_rejects_malformed_credentials_backslash_and_bidi(
+    tmp_path: Path, bad_url: str
+) -> None:
+    with pytest.raises(CatalogError):
+        build_catalog_v1(tmp_path, demo_mode=True, base_url=bad_url)
+
+
+def test_catalog_compute_etag_rejects_nan_and_circular_refs() -> None:
+    with pytest.raises(CatalogError):
+        compute_etag({"v": float("nan")})
+
+    cyclic: dict[str, Any] = {}
+    cyclic["self"] = cyclic
+    with pytest.raises(CatalogError):
+        compute_etag(cyclic)
+
+
+# --- EL-33 Slice 1 polish: base_url edge cases and deep nesting ---------------
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://example.com#",
+        "https://example.com?",
+        "https://example.com/#",
+        "https://example.com/?",
+        "https://example.com/hub#",
+    ],
+)
+def test_catalog_base_url_rejects_bare_query_or_fragment_marker(
+    tmp_path: Path, bad_url: str
+) -> None:
+    with pytest.raises(CatalogError, match="query or fragment"):
+        build_catalog_v1(tmp_path, demo_mode=True, base_url=bad_url)
+    with pytest.raises(CatalogError, match="query or fragment"):
+        render_rss_feed({"drops": []}, site_url=bad_url)
+
+
+@pytest.mark.parametrize("space", ["\u00a0", "\u3000", "\u2003", "\u2028"])
+@pytest.mark.parametrize(
+    "template",
+    ["https://example{s}.com", "https://example.com/{s}hub", "https://example.com/hub{s}"],
+)
+def test_catalog_base_url_rejects_unicode_whitespace(
+    tmp_path: Path, space: str, template: str
+) -> None:
+    bad_url = template.format(s=space)
+    with pytest.raises(CatalogError, match="whitespace"):
+        build_catalog_v1(tmp_path, demo_mode=True, base_url=bad_url)
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://example.com:",
+        "https://example.com:/",
+        "https://example.com:/hub",
+        "http://[::1]:",
+        "http://127.0.0.1:/",
+    ],
+)
+def test_catalog_base_url_rejects_empty_port(tmp_path: Path, bad_url: str) -> None:
+    with pytest.raises(CatalogError, match="empty port"):
+        build_catalog_v1(tmp_path, demo_mode=True, base_url=bad_url)
+
+
+@pytest.mark.parametrize(
+    "good_url",
+    ["https://example.com", "https://example.com:8443/hub/", "http://[::1]:3847/"],
+)
+def test_catalog_base_url_still_accepts_valid_urls(tmp_path: Path, good_url: str) -> None:
+    payload = build_catalog_v1(tmp_path, demo_mode=True, base_url=good_url)
+    assert payload["drops"]
+
+
+def _deeply_nested_list(depth: int) -> list[Any]:
+    node: list[Any] = []
+    for _ in range(depth):
+        node = [node]
+    return node
+
+
+@pytest.mark.parametrize("depth", [100, 5000, 200_000])
+def test_catalog_rss_rejects_deeply_nested_payload(depth: int) -> None:
+    payload = {"drops": [{"drop_id": "d", "extra": _deeply_nested_list(depth)}]}
+    with pytest.raises(CatalogError, match="nested too deeply"):
+        render_rss_feed(payload)
+
+
+@pytest.mark.parametrize("depth", [20_000, 200_000])
+def test_catalog_compute_etag_rejects_deeply_nested_payload(depth: int) -> None:
+    with pytest.raises(CatalogError, match="nested too deeply"):
+        compute_etag({"deep": _deeply_nested_list(depth)})
+
+
+def test_catalog_rss_accepts_moderately_nested_payload() -> None:
+    node: Any = "ok"
+    for _ in range(20):
+        node = {"k": [node]}
+    feed = render_rss_feed({"drops": [{"drop_id": "d", "extra": node}]})
+    assert "<rss" in feed

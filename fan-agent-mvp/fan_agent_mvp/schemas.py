@@ -54,6 +54,14 @@ _BASE58_ALPHABET = "1-9A-HJ-NP-Za-km-z"
 _BASE58_KEY_RE = re.compile(
     rf"(?<![{_BASE58_ALPHABET}])[{_BASE58_ALPHABET}]{{87,88}}(?![{_BASE58_ALPHABET}])"
 )
+# Exempt only a standalone / delimited public Devnet Explorer URL: it must not be
+# glued to any URL prefix, path, query or fragment characters on either side.
+_DEVNET_URL_BOUNDARY_CHARS = '\\s"\'<>()\\[\\]'
+_PUBLIC_DEVNET_EXPLORER_TX_RE = re.compile(
+    rf"(?<![^{_DEVNET_URL_BOUNDARY_CHARS}])"
+    rf"https://explorer\.solana\.com/tx/[{_BASE58_ALPHABET}]{{64,90}}\?cluster=devnet"
+    rf"(?![^{_DEVNET_URL_BOUNDARY_CHARS}])"
+)
 _BYTE_ARRAY_RE = re.compile(r"\[\s*\d{1,3}(?:\s*,\s*\d{1,3})*\s*,?\s*\]")
 _SEED_MARKER_RE = re.compile(
     r"seed[ _-]?phrase|recovery[ _-]?phrase|secret[ _-]?phrase|mnemonic", re.IGNORECASE
@@ -94,7 +102,10 @@ def assert_no_secrets(text: str, field_name: str = "value") -> None:
     checks: list[tuple[bool, str]] = [
         (_PEM_PRIVATE_KEY_RE.search(text) is not None, "a PEM private key block"),
         (_has_hex_key_with_context(text, field_name), "a hex-encoded private key"),
-        (_BASE58_KEY_RE.search(text) is not None, "a base58-encoded private key"),
+        (
+            _BASE58_KEY_RE.search(_PUBLIC_DEVNET_EXPLORER_TX_RE.sub("", text)) is not None,
+            "a base58-encoded private key",
+        ),
         (_has_byte_array_private_key(text), "a byte-array private key"),
         (
             _SEED_MARKER_RE.search(text) is not None or _SEED_WORDS_RE.search(text) is not None,

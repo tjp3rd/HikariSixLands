@@ -274,7 +274,9 @@ def test_manual_handoff_emits_deterministic_spec_and_awaits(tmp_path):
     assert r["status"] == "awaiting_manual_handoff"
     assert r["cost_usd"] == 0.0
     assert r["stochastic"] is True
-    spec_path = Path(r["handoff_spec_path"])
+    assert r["handoff_spec_path"] == "handoff_spec.json"  # portable: relative to output_dir
+    assert r["output_paths"] == ["handoff_spec.json"]
+    spec_path = tmp_path / "skin" / r["handoff_spec_path"]
     assert spec_path.name == "handoff_spec.json" and spec_path.is_file()
     spec = json.loads(spec_path.read_text())
     assert spec["control_mode"] == "pinned_keyframes"
@@ -290,12 +292,13 @@ def test_manual_handoff_emits_deterministic_spec_and_awaits(tmp_path):
     assert spec["keyframes"][0]["slot"] == "<IMAGE_2>" and spec["keyframes"][0]["timestamp_s"] == 1.0
 
     r2 = p.execute(c, tmp_path / "skin2")
-    assert Path(r2["handoff_spec_path"]).read_bytes() == spec_path.read_bytes()
+    assert r2["handoff_spec_path"] == "handoff_spec.json"
+    assert (tmp_path / "skin2" / r2["handoff_spec_path"]).read_bytes() == spec_path.read_bytes()
 
 
 def test_manual_handoff_image_to_video_targets_1080p(tmp_path):
     r = GrokImagineProvider().execute(blueprint_contract("image_to_video"), tmp_path / "i2v")
-    spec = json.loads(Path(r["handoff_spec_path"]).read_text())
+    spec = json.loads((tmp_path / "i2v" / r["handoff_spec_path"]).read_text())
     assert spec["control_mode"] == "image_to_video"
     assert spec["target_resolution"] == "1080p"
     assert spec["last_frame"] is None and spec["keyframes"] == []
@@ -305,7 +308,7 @@ def test_manual_handoff_gap_bridge_recorded(tmp_path):
     r = GrokImagineProvider().execute(
         blueprint_contract(gap_bridge_s=1.5), tmp_path / "gap"
     )
-    spec = json.loads(Path(r["handoff_spec_path"]).read_text())
+    spec = json.loads((tmp_path / "gap" / r["handoff_spec_path"]).read_text())
     assert spec["gap_bridge_s"] == 1.5
     assert spec["duration_s"] == 1.5
 
@@ -320,10 +323,12 @@ def test_manual_handoff_ingests_manual_clip_at_zero_cost(assets, tmp_path):
     assert r["status"] == "ingested_manual_clip"
     assert r["stochastic"] is True
     assert r["cost_usd"] == 0.0
-    dest = Path(r["output_paths"][0])
+    assert r["output_paths"] == ["syn_bridge_skinned.mp4"]  # portable: relative to output_dir
+    dest = tmp_path / "ingest" / r["output_paths"][0]
     assert dest.name == "syn_bridge_skinned.mp4"
     assert dest.read_bytes() == clip_src.read_bytes()
-    assert Path(r["handoff_spec_path"]).is_file()
+    assert r["handoff_spec_path"] == "handoff_spec.json"
+    assert (tmp_path / "ingest" / r["handoff_spec_path"]).is_file()
 
 
 def test_manual_clip_missing_on_disk_awaits(tmp_path):

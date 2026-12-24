@@ -687,3 +687,58 @@ def test_regression_sponsor_guard_case_whitespace_nfkc_and_thread_safety() -> No
         t.join(timeout=5)
     assert results.count(True) == 5
     assert results.count(False) == 7
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://api.mainnet-beta.solana.com:99999",
+        "https://[::1",
+        "https://api.mainnet-beta.solana.com\\evil",
+        "https://@api.mainnet-beta.solana.com",
+        "https://api.mainnet-beta.solana.com/\u202erpc",
+    ],
+)
+def test_solana_ledger_adapter_rejects_unsafe_rpc_urls(bad_url: str) -> None:
+    adapter = SolanaLedgerAdapter()
+    with pytest.raises(LedgerError):
+        adapter.build_blink_action_metadata(
+            title="Test",
+            icon_url=bad_url,
+            description="Test description",
+            action_url="https://example.com/action",
+        )
+
+
+# --- EL-33 Slice 1 polish: empty port in ledger URLs ---------------------------
+
+
+@pytest.mark.parametrize(
+    "bad_url",
+    [
+        "https://example.com:",
+        "https://example.com:/meta.json",
+        "https://[::1]:",
+        "http://127.0.0.1:/meta.json",
+        "ipfs://bafyexample:",
+    ],
+)
+def test_solana_ledger_adapter_rejects_empty_port(bad_url: str) -> None:
+    adapter = SolanaLedgerAdapter()
+    with pytest.raises(LedgerError, match="empty port"):
+        adapter.build_blink_action_metadata(
+            title="Test",
+            icon_url=bad_url,
+            description="Test description",
+            action_url="https://example.com/action",
+        )
+
+
+def test_ledger_url_still_accepts_explicit_port() -> None:
+    adapter = SolanaLedgerAdapter()
+    result = adapter.build_blink_action_metadata(
+        title="Test",
+        icon_url="https://example.com:8443/icon.png",
+        description="Test description",
+        action_url="https://example.com/action",
+    )
+    assert result["icon"] == "https://example.com:8443/icon.png"

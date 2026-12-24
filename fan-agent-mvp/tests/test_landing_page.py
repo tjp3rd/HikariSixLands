@@ -67,7 +67,7 @@ def test_config_defaults_are_lore_free_demo_mode() -> None:
 
 
 def test_demo_mode_rejects_studio_branding() -> None:
-    with pytest.raises(LandingPageError, match="neutral"):
+    with pytest.raises(LandingPageError, match="private lore terms"):
         LandingPageConfig(demo_mode=True, studio_label="the 30Tics team")
 
 
@@ -439,3 +439,172 @@ def test_write_text_safe_refuses_paths_outside_root(tmp_path: Path) -> None:
         lp._write_text_safe(root, "../escape.txt", "x")
     assert not (tmp_path / "escape.txt").exists()
     assert lp._write_text_safe(root, "ok/inside.txt", "x") == "ok/inside.txt"
+
+
+# -- Devnet proofs, cash tipping slot, and Kling AI + animepipe demo --------
+
+
+def _sample_devnet_proofs() -> list[Any]:
+    from fan_agent_mvp.collectible_nft import DevnetCollectibleProof
+
+    proofs = []
+    for idx in (1, 2, 3):
+        sig = str(idx) * 88
+        proofs.append(
+            DevnetCollectibleProof(
+                name=f"Example Studio Collectible Proof #{idx}",
+                mint_or_asset_address=RECIPIENT,
+                signature=sig,
+                explorer_url=f"https://explorer.solana.com/tx/{sig}?cluster=devnet",
+            )
+        )
+    return proofs
+
+
+def test_landing_page_renders_devnet_proofs_and_escapes_html() -> None:
+    from fan_agent_mvp.collectible_nft import DevnetCollectibleProof
+
+    sig = "7" * 88
+    proofs = [
+        *_sample_devnet_proofs(),
+        DevnetCollectibleProof(
+            name="Example <script>alert(1)</script> Collectible",
+            mint_or_asset_address=RECIPIENT,
+            signature=sig,
+            explorer_url=f"https://explorer.solana.com/tx/{sig}?cluster=devnet",
+        ),
+    ]
+    doc = render_landing_page_html(LandingPageConfig(), devnet_proofs=proofs)
+    assert 'id="devnet-collectibles"' in doc
+    assert "$0 Devnet" in doc
+    assert "Example Studio Collectible Proof #1" in doc
+    assert f"https://explorer.solana.com/tx/{'1' * 88}?cluster=devnet" in doc
+    assert "<script>alert(1)</script>" not in doc
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in doc
+
+
+def test_landing_page_rejects_invalid_devnet_proof_fail_closed() -> None:
+    bad_proof = {
+        "name": "Mainnet Leak",
+        "mint_or_asset_address": RECIPIENT,
+        "signature": "8" * 88,
+        "explorer_url": f"https://explorer.solana.com/tx/{'8' * 88}?cluster=mainnet-beta",
+        "network": "solana-mainnet",
+        "err": None,
+    }
+    with pytest.raises(LandingPageError, match="invalid devnet proof"):
+        render_landing_page_html(LandingPageConfig(), devnet_proofs=cast(Any, [bad_proof]))
+
+
+def test_landing_page_cash_tipping_slot_is_hidden_by_default_and_gated() -> None:
+    from fan_agent_mvp.cash_tipping import CashTipApprovals, CashTipConfig
+
+    default_doc = render_landing_page_html(LandingPageConfig())
+    assert 'id="cash-tipping"' not in default_doc
+
+    disabled_doc = render_landing_page_html(
+        LandingPageConfig(),
+        cash_tip_config=CashTipConfig(enabled=False),
+    )
+    assert 'id="cash-tipping"' not in disabled_doc
+
+    unapproved_doc = render_landing_page_html(
+        LandingPageConfig(),
+        cash_tip_config=CashTipConfig(
+            enabled=True,
+            verified_checkout_url="https://example.com/pay/example-studio",
+            approvals=CashTipApprovals(
+                mamori_approved=True, kotoha_approved=True, leo_approved=False
+            ),
+        ),
+    )
+    assert 'id="cash-tipping"' not in unapproved_doc
+
+    approved_doc = render_landing_page_html(
+        LandingPageConfig(),
+        cash_tip_config=CashTipConfig(
+            enabled=True,
+            provider_label="X Money Hosted Tip",
+            verified_checkout_url="https://example.com/pay/example-studio",
+            approvals=CashTipApprovals(
+                mamori_approved=True, kotoha_approved=True, leo_approved=True
+            ),
+        ),
+    )
+    assert 'id="cash-tipping"' in approved_doc
+    assert "https://example.com/pay/example-studio" in approved_doc
+
+
+def test_landing_page_renders_kling_pipeline_demo_and_exports_static_json(
+    tmp_path: Path,
+) -> None:
+    live_doc = render_landing_page_html(LandingPageConfig())
+    assert 'id="kling-pipeline-demo"' in live_doc
+    for mode in ("ref_image", "start_end_frame", "video_to_video", "motion_control"):
+        assert mode in live_doc
+    assert "4-Rung Fallback Ladder" in live_doc
+    assert "14 deterministic animepipe QA modules" in live_doc
+    assert "awaiting_owner_kling_clip" in live_doc
+    assert 'href="/v1/pipeline-demo"' in live_doc
+
+    out_dir = tmp_path / "poc-site"
+    summary = export_static_site(out_dir, devnet_proofs=_sample_devnet_proofs())
+    assert "v1/pipeline-demo.json" in summary["files_written"]
+    assert summary["devnet_proof_count"] == 3
+    assert summary["cash_tipping_enabled"] is False
+    demo_data = json.loads((out_dir / "v1/pipeline-demo.json").read_text(encoding="utf-8"))
+    assert demo_data["kling_handoff_spec"]["qa_module_count"] == 14
+    assert demo_data["live_clip_slot"]["status"] == "awaiting_owner_kling_clip"
+    static_html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert 'href="/v1/pipeline-demo.json"' in static_html
+
+
+def _default_proof_urls() -> list[str]:
+    from fan_agent_mvp.collectible_nft import default_example_studio_devnet_proofs
+
+    return [p.explorer_url for p in default_example_studio_devnet_proofs()]
+
+
+def test_default_demo_landing_page_shows_three_verified_devnet_proofs() -> None:
+    doc = render_landing_page_html(LandingPageConfig())
+    assert 'id="devnet-collectibles"' in doc
+    for idx, url in enumerate(_default_proof_urls(), start=1):
+        assert f'href="{url}"' in doc
+        assert f"Example Studio Collectible #{idx}" in doc
+    assert doc.count("$0 Devnet") == 3
+    assert "30tics" not in doc.lower()
+    assert "hikari" not in doc.lower()
+
+
+def test_explicit_empty_devnet_proofs_omit_section_even_in_demo_mode() -> None:
+    doc = render_landing_page_html(LandingPageConfig(), devnet_proofs=())
+    assert 'id="devnet-collectibles"' not in doc
+    for url in _default_proof_urls():
+        assert url not in doc
+
+
+def test_studio_mode_does_not_default_to_example_studio_devnet_proofs() -> None:
+    doc = render_landing_page_html(LandingPageConfig(demo_mode=False))
+    assert 'id="devnet-collectibles"' not in doc
+
+
+def test_default_static_export_includes_three_devnet_links_and_passes_hygiene(
+    tmp_path: Path,
+) -> None:
+    from fan_agent_mvp.hygiene import run_hygiene_audit
+
+    out_dir = tmp_path / "default-poc-site"
+    summary = export_static_site(out_dir)
+    assert summary["devnet_proof_count"] == 3
+    assert summary["hygiene_passed"] is True
+    index = (out_dir / "index.html").read_text(encoding="utf-8")
+    for url in _default_proof_urls():
+        assert f'href="{url}"' in index
+    report = run_hygiene_audit(out_dir)
+    assert report.passed is True
+    assert report.violations == ()
+
+    empty_dir = tmp_path / "empty-proofs-site"
+    empty_summary = export_static_site(empty_dir, devnet_proofs=())
+    assert empty_summary["devnet_proof_count"] == 0
+    assert 'id="devnet-collectibles"' not in (empty_dir / "index.html").read_text(encoding="utf-8")

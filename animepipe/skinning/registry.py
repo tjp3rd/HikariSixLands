@@ -39,6 +39,7 @@ from animepipe.skinning.provider import (
     EXECUTION_MODES,
     MAX_CLIP_SECONDS,
     GrokImagineProvider,
+    ProviderCapabilities,
 )
 
 # ShotContract `duration_s` schema maximum; used when an adapter declares no own cap.
@@ -55,34 +56,6 @@ __all__ = [
     "register_skin_provider",
     "unregister_skin_provider",
 ]
-
-
-@dataclass(frozen=True)
-class ProviderCapabilities:
-    """Static, lore-free description of one SkinProvider."""
-
-    name: str
-    supported_control_modes: tuple[str, ...]
-    max_duration_sec: float
-    supports_api_live: bool
-    default_free_tier: bool
-    notes: str = ""
-
-    def __post_init__(self) -> None:
-        _validate_name(self.name)
-        modes = tuple(self.supported_control_modes)
-        if not modes or not all(isinstance(m, str) and m for m in modes):
-            raise ValueError("supported_control_modes must be a non-empty sequence of non-empty strings")
-        object.__setattr__(self, "supported_control_modes", modes)
-        duration = float(self.max_duration_sec)
-        if not duration > 0:
-            raise ValueError("max_duration_sec must be > 0")
-        object.__setattr__(self, "max_duration_sec", duration)
-        for field in ("supports_api_live", "default_free_tier"):
-            if not isinstance(getattr(self, field), bool):
-                raise ValueError(f"{field} must be a bool")
-        if not isinstance(self.notes, str):
-            raise ValueError("notes must be a string")
 
 
 @dataclass(frozen=True)
@@ -225,13 +198,17 @@ _register_builtin(
     ProviderCapabilities(
         name="kling",
         supported_control_modes=KLING_CONTROL_MODES,
-        max_duration_sec=SHOT_CONTRACT_MAX_DURATION_S,
+        max_duration_sec=45.0,
         supports_api_live=True,
         default_free_tier=True,
         notes=(
             "Secondary comparator SkinProvider; default manual_handoff ($0); api_live is opt-in and "
-            "budget-gated; max_duration_sec follows the ShotContract duration_s maximum."
+            "budget-gated; Kling 4.0 Native Omni (3-30s) and Kling 4.5 Preview (3-45s)."
         ),
+        supported_models=("kling-4.0", "kling-4.5-preview", "kling-3.0", "kling-2.6"),
+        max_reference_images=15,
+        max_keyframes=10,
+        supported_continuity_modes=("continuous_single_take", "hard_cut_multi_shot"),
     ),
 )
 _register_builtin(

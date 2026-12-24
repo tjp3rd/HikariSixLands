@@ -479,3 +479,37 @@ def test_scaffold_relative_output_dir(tmp_path: Path) -> None:
         "asset_pack": "asset_pack.json", "beat_sheet": "beat_sheet.json", "shot_contract": "shot_contract.json",
     }
     assert (tmp_path / "rel_out" / "shot_contract.json").is_file()
+
+
+# ------------------- consensus fix: plan_batch parity + diagnostic path scrubbing
+def test_rpc_plan_batch_parity_and_diagnostic_host_path_scrubbing(
+    fixtures_copy: Path, smoke_copy: Path, tmp_path: Path
+) -> None:
+    # (a) structured BatchPlan fields match plan_sequence(...).to_dict() 1:1.
+    paths = _contracts(fixtures_copy)
+    resp = handle_rpc_request({"jsonrpc": "2.0", "method": "plan_batch", "id": 1,
+                               "params": {"contract_paths": paths, "run_dir": str(smoke_copy)}})
+    expected = plan_sequence(paths, str(smoke_copy)).to_dict()
+    assert resp["result"] == expected
+    assert resp["result"]["run_dir"] == expected["run_dir"]
+
+    # (b) host paths inside error strings are still scrubbed to basenames.
+    bad = json.loads((fixtures_copy / SHOTS[0]).read_text(encoding="utf-8"))
+    bad["asset_pack"] = "/workspace/secret/pack"
+    (fixtures_copy / SHOTS[0]).write_text(json.dumps(bad), encoding="utf-8")
+    bridge = json.loads((fixtures_copy / SHOTS[1]).read_text(encoding="utf-8"))
+    bridge["blueprint"]["image"] = "/home/box/secret/missing_hero.png"
+    (fixtures_copy / SHOTS[1]).write_text(json.dumps(bridge), encoding="utf-8")
+    resp = handle_rpc_request({"jsonrpc": "2.0", "method": "plan_batch", "id": 2,
+                               "params": {"contract_paths": paths, "run_dir": str(smoke_copy)}})
+    result = resp["result"]
+    assert result["valid"] is False
+    shot_errors = " ".join(e for s in result["shots"] for e in s["errors"])
+    top_errors = " ".join(result["errors"])
+    assert "pack" in shot_errors and "missing_hero.png" in shot_errors
+    for marker in ("/workspace", "/home/box", "/tmp/", str(tmp_path)):
+        assert marker not in shot_errors and marker not in top_errors, marker
+    # Errors still match the planner's own diagnostics once scrubbed the same way.
+    from animepipe.adapter import json_rpc
+    plan_errors = plan_sequence(paths, str(smoke_copy)).to_dict()
+    assert result["errors"] == json_rpc._sanitize_plan_diagnostics(plan_errors, diagnostic=True)["errors"]
