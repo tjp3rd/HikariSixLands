@@ -57,7 +57,7 @@ def _base_blueprint_contract() -> dict:
 def _kling_contract(hero: Path, *, shot_id: str = "kling_s01", manual_clip: Path | None = None) -> dict:
     doc = _base_blueprint_contract()
     doc["shot_id"] = shot_id
-    doc["duration_s"] = 2.0
+    doc["duration_s"] = 3.0
     doc["blueprint"] = {
         "provider": "kling",
         "execution_mode": "manual_handoff",

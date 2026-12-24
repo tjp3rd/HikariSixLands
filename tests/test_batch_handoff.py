@@ -35,6 +35,7 @@ def _project(tmp_path: Path) -> Path:
     kling["blueprint"].update(provider="kling", control_mode="start_end_frame")
     kling["blueprint"].pop("gap_bridge_s")
     kling["blueprint"].pop("manual_clip_path")
+    kling["duration_s"] = 3.0  # kling-4.0 default floor is 3 <= duration_s <= 30
     (proj / "shot_05_kling.json").write_text(json.dumps(kling, indent=2), encoding="utf-8")
 
     v2v = json.loads(json.dumps(kling))

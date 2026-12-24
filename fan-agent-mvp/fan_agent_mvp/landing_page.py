@@ -21,7 +21,7 @@ import json
 import re
 import shutil
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -35,6 +35,12 @@ from fan_agent_mvp.bot_surfaces import (
     build_mcp_manifest,
     build_openapi_spec,
 )
+from fan_agent_mvp.cash_tipping import (
+    CashTipApprovals,
+    CashTipConfig,
+    CashTipDisabledError,
+    build_cash_tip_widget_data,
+)
 from fan_agent_mvp.catalog_api import (
     DEMO_STUDIO,
     CatalogError,
@@ -43,8 +49,19 @@ from fan_agent_mvp.catalog_api import (
     build_drop_detail_v1,
     render_rss_feed,
 )
+from fan_agent_mvp.collectible_nft import (
+    CollectibleNftError,
+    DevnetCollectibleProof,
+    default_example_studio_devnet_proofs,
+    validate_devnet_proof,
+)
 from fan_agent_mvp.config import ConfigError, validate_durable_path
-from fan_agent_mvp.hygiene import run_hygiene_audit
+from fan_agent_mvp.hygiene import (
+    contains_private_local_path,
+    contains_tier1_private_lore,
+    run_hygiene_audit,
+)
+from fan_agent_mvp.kling_demo import KlingDemoError, build_kling_pipeline_demo_v1
 from fan_agent_mvp.schemas import BetaTippingConfig, SchemaError, assert_no_secrets
 from fan_agent_mvp.solana_tipping import TippingError, build_kiosk_tipping_payload
 
@@ -75,6 +92,11 @@ _DISCOVERY_LINKS: tuple[tuple[str, str, str], ...] = (
     ("/openapi.json", "OpenAPI 3.1", "Machine-readable REST endpoint specification"),
     ("/mcp-manifest.json", "MCP Manifest", "Model Context Protocol tools and resources"),
     ("/v1/catalog", "Catalog v1 JSON", "Fail-closed cleared drops feed with ETag"),
+    (
+        "/v1/pipeline-demo",
+        "Pipeline Demo v1 JSON",
+        "Lore-free Kling AI + animepipe ShotContract demo",
+    ),
     ("/feed.xml", "RSS 2.0 Feed", "Syndication feed of cleared drops"),
     ("/agent-brief.json", "Agent Brief JSON", "Structured scope and safety rules for bots"),
 )
@@ -145,6 +167,35 @@ def _validate_text(value: object, name: str, *, max_len: int = _MAX_TEXT_LEN) ->
     except SchemaError as exc:
         raise LandingPageError(str(exc)) from exc
     return text
+
+
+_MAX_DEMO_SCAN_DEPTH = 16
+
+
+def _assert_demo_public_text(value: str, name: str) -> None:
+    """Tier-1 demo isolation: reject private lore terms and private local paths."""
+    if contains_tier1_private_lore(value):
+        raise LandingPageError(
+            f"{name} must not contain private lore terms (Tier-1 public-good isolation)"
+        )
+    if contains_private_local_path(value):
+        raise LandingPageError(f"{name} must not contain private local filesystem paths")
+
+
+def _assert_demo_public_payload(obj: Any, name: str, *, depth: int = 0) -> None:
+    """Recursively apply Tier-1 demo isolation to caller-supplied text."""
+    if depth > _MAX_DEMO_SCAN_DEPTH:
+        raise LandingPageError(f"{name} is nested too deeply")
+    if isinstance(obj, str):
+        _assert_demo_public_text(obj, name)
+    elif isinstance(obj, Mapping):
+        for key, item in obj.items():
+            if isinstance(key, str):
+                _assert_demo_public_text(key, f"{name}.<key>")
+            _assert_demo_public_payload(item, name, depth=depth + 1)
+    elif isinstance(obj, list | tuple):
+        for item in obj:
+            _assert_demo_public_payload(item, name, depth=depth + 1)
 
 
 def _validate_https_url(
@@ -244,11 +295,15 @@ class LandingPageConfig:
                 ("studio_label", studio),
                 ("title", title),
                 ("description", desc),
+                ("base_url", base),
+                ("x_url", self.hub_links.x_url),
+                ("youtube_url", self.hub_links.youtube_url),
+                ("discord_url", self.hub_links.discord_url),
+                ("site_url", self.hub_links.site_url or ""),
+                ("og_image_url", self.hub_links.og_image_url or ""),
             ):
-                if "30tics" in value.lower():
-                    raise LandingPageError(
-                        f"{field_name} must remain neutral (no 30Tics branding) in demo_mode=True"
-                    )
+                if value:
+                    _assert_demo_public_text(value, field_name)
 
         object.__setattr__(self, "studio_label", studio)
         object.__setattr__(self, "title", title)
@@ -330,6 +385,54 @@ def _resolve_drops(
     return [dict(d) for d in built.get("drops", []) if isinstance(d, Mapping)]
 
 
+def _resolve_devnet_proofs(
+    devnet_proofs: Sequence[DevnetCollectibleProof] | None,
+    *,
+    demo_mode: bool = False,
+) -> list[DevnetCollectibleProof]:
+    if devnet_proofs is None:
+        if demo_mode:
+            return list(default_example_studio_devnet_proofs())
+        return []
+    if isinstance(devnet_proofs, str | bytes) or not isinstance(devnet_proofs, Sequence):
+        raise LandingPageError("devnet_proofs must be a sequence of DevnetCollectibleProof or None")
+    validated: list[DevnetCollectibleProof] = []
+    for item in devnet_proofs:
+        try:
+            validated.append(validate_devnet_proof(item))
+        except CollectibleNftError as exc:
+            raise LandingPageError(f"invalid devnet proof: {exc}") from exc
+    return validated
+
+
+def _resolve_cash_tip_payload(
+    cash_tip_config: CashTipConfig | None,
+    cash_tip_approvals: CashTipApprovals | None,
+) -> dict[str, Any] | None:
+    if cash_tip_config is not None and not isinstance(cash_tip_config, CashTipConfig):
+        raise LandingPageError("cash_tip_config must be a CashTipConfig or None")
+    if cash_tip_approvals is not None and not isinstance(cash_tip_approvals, CashTipApprovals):
+        raise LandingPageError("cash_tip_approvals must be a CashTipApprovals or None")
+    try:
+        return build_cash_tip_widget_data(cash_tip_config, cash_tip_approvals)
+    except CashTipDisabledError:
+        return None
+
+
+def _resolve_pipeline_demo(
+    config: LandingPageConfig,
+    pipeline_demo: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    if pipeline_demo is not None:
+        if not isinstance(pipeline_demo, Mapping):
+            raise LandingPageError("pipeline_demo must be a mapping or None")
+        return dict(pipeline_demo)
+    try:
+        return build_kling_pipeline_demo_v1(base_url=config.base_url)
+    except KlingDemoError as exc:
+        raise LandingPageError(f"failed to build pipeline demo: {exc}") from exc
+
+
 def render_landing_page_html(
     config: LandingPageConfig,
     *,
@@ -338,6 +441,10 @@ def render_landing_page_html(
     tip_config: BetaTippingConfig | None = None,
     approvals: Mapping[str, Any] | None = None,
     static_export: bool = False,
+    devnet_proofs: Sequence[DevnetCollectibleProof] | None = None,
+    cash_tip_config: CashTipConfig | None = None,
+    cash_tip_approvals: CashTipApprovals | None = None,
+    pipeline_demo: Mapping[str, Any] | None = None,
 ) -> str:
     """Render the mobile-first dark-fantasy hybrid headless landing page."""
     if not isinstance(config, LandingPageConfig):
@@ -351,6 +458,20 @@ def render_landing_page_html(
     og_image = config.hub_links.og_image_url or f"{config.base_url}/og-preview.png"
     drops = _resolve_drops(config, catalog, workspace_root)
     tip_payload = _resolve_tipping_payload(config, tip_config, approvals)
+    validated_proofs = _resolve_devnet_proofs(devnet_proofs, demo_mode=config.demo_mode)
+    cash_tip_payload = _resolve_cash_tip_payload(cash_tip_config, cash_tip_approvals)
+    demo_payload = _resolve_pipeline_demo(config, pipeline_demo)
+    if config.demo_mode:
+        for drop in drops:
+            _assert_demo_public_payload(drop, "catalog drop")
+        for proof in validated_proofs:
+            _assert_demo_public_payload(proof.to_dict(), "devnet proof")
+        _assert_demo_public_payload(demo_payload, "pipeline_demo")
+        for tip in (tip_payload, cash_tip_payload):
+            if tip is not None:
+                _assert_demo_public_payload(
+                    {k: v for k, v in tip.items() if k != "qr_svg"}, "tip payload"
+                )
     mode_suffix = " · Demo Mode" if config.demo_mode else ""
 
     parts: list[str] = [
@@ -414,12 +535,97 @@ def render_landing_page_html(
         parts.append("</div>")
     parts.append("</section>")
 
+    if validated_proofs:
+        parts.append(
+            '<section id="devnet-collectibles" '
+            'aria-label="Solana Devnet Collectible Proofs">'
+        )
+        parts.append("<h2>Solana Devnet Collectible Proofs ($0 Preview)</h2>")
+        parts.append('<div class="grid">')
+        for proof in validated_proofs:
+            parts.append('<article class="card">')
+            parts.append(f"<h3>{_esc(proof.name)}</h3>")
+            parts.append(
+                '<div><span class="badge ok">$0 Devnet</span>'
+                f'<span class="badge">{_esc(config.studio_label)}</span></div>'
+            )
+            parts.append(
+                f'<p class="meta">Mint/Asset: <code>{_esc(proof.mint_or_asset_address)}</code></p>'
+            )
+            parts.append(
+                f'<p class="meta">Signature: <code>{_esc(proof.signature[:20])}…</code></p>'
+            )
+            parts.append(
+                f'<p class="meta"><a href="{_esc(proof.explorer_url)}" '
+                'target="_blank" rel="noopener noreferrer">Verify on Solana Devnet Explorer</a></p>'
+            )
+            parts.append("</article>")
+        parts.append("</div>")
+        parts.append("</section>")
+
+    handoff = demo_payload.get("kling_handoff_spec", {})
+    modes = handoff.get("control_modes", []) if isinstance(handoff, Mapping) else []
+    ladder = handoff.get("fallback_ladder", []) if isinstance(handoff, Mapping) else []
+    qa_checks = handoff.get("qa_checks", []) if isinstance(handoff, Mapping) else []
+    live_slot = demo_payload.get("live_clip_slot", {})
+    slot_status = (
+        str(live_slot.get("status", "awaiting_owner_kling_clip"))
+        if isinstance(live_slot, Mapping)
+        else "awaiting_owner_kling_clip"
+    )
+    demo_href = f"/v1/pipeline-demo{catalog_suffix}"
+    parts.append(
+        '<section id="kling-pipeline-demo" '
+        'aria-label="Kling AI and animepipe Pipeline Demo">'
+    )
+    parts.append("<h2>Kling AI + animepipe Pipeline Demo</h2>")
+    parts.append(
+        f'<p class="meta">Synthetic <code>ShotContract</code> &rarr; '
+        f'<code>kling_handoff_spec.json</code> ($0 dry-run, <code>allow_paid=False</code>, '
+        f'<code>auto_post=False</code>) · <a href="{_esc(demo_href)}">Pipeline Demo JSON</a></p>'
+    )
+    parts.append('<div class="grid">')
+    for mode in modes:
+        if not isinstance(mode, Mapping):
+            continue
+        m_name = str(mode.get("mode", ""))
+        m_label = str(mode.get("label", m_name))
+        m_summary = str(mode.get("summary", ""))
+        parts.append('<article class="card">')
+        parts.append(f"<h3>{_esc(m_label)}</h3>")
+        parts.append(f"<p>{_esc(m_summary)}</p>")
+        parts.append(
+            f'<div><span class="badge"><code>{_esc(m_name)}</code></span>'
+            '<span class="badge ok">$0 Dry-Run</span></div>'
+        )
+        parts.append("</article>")
+    parts.append("</div>")
+    parts.append("<h3>4-Rung Fallback Ladder</h3>")
+    parts.append('<ul class="links">')
+    for rung in ladder:
+        if not isinstance(rung, Mapping):
+            continue
+        r_num = str(rung.get("rung", ""))
+        r_name = str(rung.get("name", ""))
+        r_trigger = str(rung.get("trigger", ""))
+        parts.append(
+            f"<li><strong>Rung {_esc(r_num)}: {_esc(r_name)}</strong>"
+            f'<br><span class="meta">{_esc(r_trigger)}</span></li>'
+        )
+    parts.append("</ul>")
+    parts.append(
+        f'<p class="meta">QA Validation Gate: <strong>{len(qa_checks)} deterministic '
+        f'animepipe QA modules</strong> · Live Kling Clip Slot: '
+        f'<code>{_esc(slot_status)}</code> (ready for owner clip drop-in).</p>'
+    )
+    parts.append("</section>")
+
     parts.append('<section id="agent-discovery" aria-label="Headless AI-Agent Discovery">')
     parts.append("<h2>Headless AI-Agent Discovery</h2>")
     parts.append('<ul class="links">')
     for href, label, summary in _DISCOVERY_LINKS:
-        if static_export and href == "/v1/catalog":
-            href = "/v1/catalog.json"
+        if static_export and href in {"/v1/catalog", "/v1/pipeline-demo"}:
+            href = f"{href}.json"
         parts.append(
             f'<li><a href="{_esc(href)}"><strong>{_esc(label)}</strong></a>'
             f'<br><span class="meta"><code>{_esc(href)}</code> — {_esc(summary)}</span></li>'
@@ -462,6 +668,23 @@ def render_landing_page_html(
             parts.append(f"<p>SNS: <code>{_esc(sns_name)}</code></p>")
         parts.append(f'<p>Solana Pay URI: <a href="{_esc(uri)}"><code>{_esc(uri)}</code></a></p>')
         parts.append(f'<div class="qr-wrap">{qr_svg}</div>')
+        parts.append("</div>")
+        parts.append("</section>")
+
+    if cash_tip_payload is not None:
+        c_label = str(cash_tip_payload["provider_label"])
+        c_url = str(cash_tip_payload["checkout_url"])
+        c_disclaimer = str(cash_tip_payload["disclaimer"])
+        parts.append(
+            '<section id="cash-tipping" aria-label="Voluntary Receive-Only Cash Tipping">'
+        )
+        parts.append(f"<h2>Voluntary Receive-Only {_esc(c_label)}</h2>")
+        parts.append('<div class="tip-box">')
+        parts.append(f"<p>{_esc(c_disclaimer)}</p>")
+        parts.append(
+            f'<p>Verified checkout link: <a href="{_esc(c_url)}" '
+            f'target="_blank" rel="noopener noreferrer"><code>{_esc(c_url)}</code></a></p>'
+        )
         parts.append("</div>")
         parts.append("</section>")
 
@@ -513,6 +736,8 @@ def _build_static_openapi(base_url: str) -> dict[str, Any]:
         ("/v1/cards", "Off-chain playable card gallery feed (with ETag)"),
         ("/v1/provenance/{sha256}", "Provenance verification record for a SHA-256 digest"),
         ("/feed.xml", "Deterministic RSS 2.0 feed of cleared drops"),
+        ("/v1/pipeline-demo", "Lore-free Kling AI + animepipe ShotContract pipeline demo"),
+        ("/v1/tips/cash", "Fail-closed receive-only cash-format tipping status (HTTP 403)"),
     ):
         paths.setdefault(
             route,
@@ -559,6 +784,9 @@ def export_static_site(
     workspace_root: str | Path | None = None,
     tip_config: BetaTippingConfig | None = None,
     approvals: Mapping[str, Any] | None = None,
+    devnet_proofs: Sequence[DevnetCollectibleProof] | None = None,
+    cash_tip_config: CashTipConfig | None = None,
+    cash_tip_approvals: CashTipApprovals | None = None,
 ) -> dict[str, Any]:
     """Export a complete $0 static bundle and gate it with hygiene.run_hygiene_audit."""
     cfg = LandingPageConfig() if config is None else config
@@ -588,9 +816,11 @@ def export_static_site(
         openapi = _build_static_openapi(cfg.base_url)
         mcp_manifest = build_mcp_manifest()
         agent_brief = build_agent_brief()
-    except (CatalogError, BotSurfaceError) as exc:
+        pipeline_demo = build_kling_pipeline_demo_v1(base_url=cfg.base_url)
+    except (CatalogError, BotSurfaceError, KlingDemoError) as exc:
         raise LandingPageError(f"failed to build static site artifacts: {exc}") from exc
 
+    validated_proofs = _resolve_devnet_proofs(devnet_proofs, demo_mode=cfg.demo_mode)
     index_html = render_landing_page_html(
         cfg,
         catalog=catalog,
@@ -598,8 +828,13 @@ def export_static_site(
         tip_config=tip_config,
         approvals=approvals,
         static_export=True,
+        devnet_proofs=validated_proofs,
+        cash_tip_config=cash_tip_config,
+        cash_tip_approvals=cash_tip_approvals,
+        pipeline_demo=pipeline_demo,
     )
     tipping_active = _resolve_tipping_payload(cfg, tip_config, approvals) is not None
+    cash_tip_active = _resolve_cash_tip_payload(cash_tip_config, cash_tip_approvals) is not None
 
     written: list[str] = []
     try:
@@ -616,6 +851,9 @@ def export_static_site(
             )
             written.append(_write_text_safe(stage, "v1/catalog.json", _dump_json(catalog)))
             written.append(_write_text_safe(stage, "v1/cards.json", _dump_json(cards)))
+            written.append(
+                _write_text_safe(stage, "v1/pipeline-demo.json", _dump_json(pipeline_demo))
+            )
             written.append(_write_text_safe(stage, "feed.xml", rss_xml))
 
             for drop in catalog.get("drops", []):
@@ -640,4 +878,6 @@ def export_static_site(
         "hygiene_files_scanned": report.files_scanned,
         "demo_mode": cfg.demo_mode,
         "tipping_enabled": tipping_active,
+        "cash_tipping_enabled": cash_tip_active,
+        "devnet_proof_count": len(validated_proofs),
     }

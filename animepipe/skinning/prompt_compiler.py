@@ -27,16 +27,25 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import jsonschema
 
 from animepipe.contract.validation_gate import ValidationGate, load_schema
 from animepipe.performance.registry import get_recipe, list_recipes, validate_recipe_id
+from animepipe.skinning.preroll_lint import (
+    ENUMERATED_MUSIC_EXCLUSIONS,
+    PreRollLintFinding,
+    PreRollLintReport,
+    normalize_continuity_mode,
+    run_preroll_lint,
+)
 
 SUPPORTED_PROMPT_PROVIDERS: tuple[str, ...] = ("grok_imagine", "kling", "seedance", "runway", "generic")
 
@@ -553,6 +562,521 @@ def compile_beat_sheet_prompts(
     return compiled
 
 
+
+
+# --------------------------------------------------------------------------- #
+# Canonical 4-Block + Tail CONSTRAINTS Compiler & Sidecar Loader (Kling 4.x)
+# --------------------------------------------------------------------------- #
+_ALLOWED_BRIEF_KEYS = frozenset({
+    "shot_id", "asset_pack", "model", "medium", "shot_mood", "direction_mode",
+    "camera_continuity_mode", "screen_direction_lock", "kinetic_signature",
+    "acoustic_signature", "audio_mode", "native_audio_post_policy", "allow_fog",
+    "style_anchor", "chromatic_budget", "persistent_landmarks", "named_characters",
+    "hero_weapons", "differing_scales", "reference_board", "asset_roles",
+    "shots", "foley_cues", "acoustic_space", "constraints_extra",
+    "anti_mutation_guards", "structural_check_failed", "post_deferrals",
+    "routing_intent", "open_gaps",
+})
+
+
+@dataclass(frozen=True)
+class StructuredCompiledPrompt:
+    """Deterministic 4-block + tail CONSTRAINTS prompt with 18-check Pre-Roll Lint."""
+
+    shot_id: str
+    provider: str
+    model: str
+    prompt: str
+    blocks: dict[str, str]
+    fingerprint: str
+    lint: LintReport
+    preroll_lint: PreRollLintReport
+
+    @property
+    def passed(self) -> bool:
+        return self.lint.passed and self.preroll_lint.passed
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "shot_id": self.shot_id,
+            "provider": self.provider,
+            "model": self.model,
+            "prompt": self.prompt,
+            "blocks": dict(self.blocks),
+            "fingerprint": self.fingerprint,
+            "passed": self.passed,
+            "lint": self.lint.to_dict(),
+            "preroll_lint": self.preroll_lint.to_dict(),
+        }
+
+
+SIDECAR_REQUIRED_KEYS: tuple[str, ...] = (
+    "camera_continuity_mode",
+    "allow_fog",
+    "audio_mode",
+    "native_audio_post_policy",
+)
+_SIDECAR_ENUMS: dict[str, tuple[str, ...]] = {
+    "camera_continuity_mode": ("continuous_single_take", "hard_cut_multi_shot"),
+    "native_audio_post_policy": ("strip_after_sync", "keep_foley_bed_48k"),
+    "audio_mode": ("diegetic_foley_only", "native_lipsync_dialogue"),
+    "medium": ("2d_anime", "3d_cg", "live_action"),
+    "shot_mood": ("sakuga", "combat", "dramatic"),
+    "direction_mode": ("sakuga", "combat", "dramatic"),
+    "model": ("kling-4.0", "kling-4.5-preview", "kling-3.0", "kling-2.6"),
+}
+_SDL_SIDES = ("left", "right")
+
+
+def _safe_label(value: Any) -> str:
+    """Basename-only, surrogate-safe label for error messages (never leaks directories)."""
+    text = str(value).replace("\\", "/")
+    name = text.rstrip("/").rsplit("/", 1)[-1] or "<invalid>"
+    return name.encode("utf-8", "replace").decode("utf-8")
+
+
+def _reject_nonfinite(value: Any, where: str) -> None:
+    if isinstance(value, float) and not math.isfinite(value):
+        raise PromptCompileError(f"malformed prompt_brief sidecar: non-finite number in {where}")
+    if isinstance(value, int) and not isinstance(value, bool):
+        try:
+            finite = math.isfinite(float(value))
+        except OverflowError:
+            finite = False
+        if not finite:
+            raise PromptCompileError(f"malformed prompt_brief sidecar: non-finite number in {where}")
+    if isinstance(value, Mapping):
+        for k, v in value.items():
+            _reject_nonfinite(v, f"{where}.{k}")
+    elif isinstance(value, (list, tuple)):
+        for i, v in enumerate(value):
+            _reject_nonfinite(v, f"{where}[{i}]")
+
+
+def _check_sidecar_path(path: Path) -> None:
+    """Reject '..' segments and symlinks on the sidecar file or any parent component."""
+    raw_parts = str(path).replace("\\", "/").split("/")
+    if ".." in raw_parts or ".." in path.parts:
+        raise PromptCompileError(f"prompt_brief sidecar path must not contain '..': {_safe_label(path)}")
+    absolute = path if path.is_absolute() else Path.cwd() / path
+    current = Path(absolute.anchor)
+    for part in absolute.parts[1:]:
+        current = current / part
+        try:
+            linked = current.is_symlink()
+        except OSError:
+            raise PromptCompileError(f"prompt_brief sidecar path cannot be inspected: {_safe_label(path)}") from None
+        if linked:
+            raise PromptCompileError(
+                f"prompt_brief sidecar path contains a symlink (not followed): {_safe_label(current)}"
+            )
+
+
+def _validate_sdl_shape(sdl: Any, where: str) -> None:
+    if not isinstance(sdl, Mapping):
+        raise PromptCompileError(f"{where} must be an object of per-entity {{side, vector}} entries")
+    for key, entry in sdl.items():
+        if key == "axis_note":
+            if not isinstance(entry, str):
+                raise PromptCompileError(f"{where}.axis_note must be a string")
+            continue
+        if not isinstance(entry, Mapping):
+            raise PromptCompileError(f"{where}.{key} must be an object with side and vector")
+        if entry.get("side") not in _SDL_SIDES or entry.get("vector") not in _SDL_SIDES:
+            raise PromptCompileError(f"{where}.{key} requires side and vector in {list(_SDL_SIDES)}")
+
+
+def _validate_sidecar_contract(data: Mapping[str, Any]) -> None:
+    missing = [k for k in SIDECAR_REQUIRED_KEYS if k not in data]
+    if missing:
+        raise PromptCompileError("prompt_brief sidecar missing required key(s): " + ", ".join(missing))
+    for key, allowed in _SIDECAR_ENUMS.items():
+        if key in data and (not isinstance(data[key], str) or data[key] not in allowed):
+            raise PromptCompileError(f"prompt_brief sidecar {key} has invalid value; allowed: {', '.join(allowed)}")
+    if not isinstance(data["allow_fog"], bool):
+        raise PromptCompileError("prompt_brief sidecar allow_fog must be a boolean")
+    if data["camera_continuity_mode"] == "hard_cut_multi_shot" and "screen_direction_lock" not in data:
+        raise PromptCompileError("prompt_brief sidecar hard_cut_multi_shot requires screen_direction_lock")
+    if "screen_direction_lock" in data:
+        _validate_sdl_shape(data["screen_direction_lock"], "prompt_brief sidecar screen_direction_lock")
+        lock = data["screen_direction_lock"]
+        if not (lock.get("entity_a") and lock.get("entity_b")):
+            raise PromptCompileError("prompt_brief sidecar screen_direction_lock requires entity_a and entity_b")
+    for key in ("kinetic_signature", "acoustic_signature", "reference_board"):
+        if key in data and not isinstance(data[key], Mapping):
+            raise PromptCompileError(f"prompt_brief sidecar {key} must be an object")
+    for key in ("shot_id", "asset_pack", "style_anchor", "chromatic_budget", "acoustic_space", "routing_intent"):
+        if key in data and not isinstance(data[key], str):
+            raise PromptCompileError(f"prompt_brief sidecar {key} must be a string")
+    for key in (
+        "persistent_landmarks", "named_characters", "hero_weapons", "asset_roles", "shots", "foley_cues",
+        "constraints_extra", "anti_mutation_guards", "post_deferrals", "open_gaps",
+    ):
+        if key in data and (isinstance(data[key], (str, bytes)) or not isinstance(data[key], list)):
+            raise PromptCompileError(f"prompt_brief sidecar {key} must be a list")
+    for key in ("differing_scales", "structural_check_failed"):
+        if key in data and not isinstance(data[key], bool):
+            raise PromptCompileError(f"prompt_brief sidecar {key} must be a boolean")
+    for i, shot in enumerate(data.get("shots") or []):
+        if not isinstance(shot, Mapping):
+            raise PromptCompileError(f"prompt_brief sidecar shots[{i}] must be an object")
+        for tk in ("t_start", "t_end"):
+            if tk in shot and (isinstance(shot[tk], bool) or not isinstance(shot[tk], (int, float))):
+                raise PromptCompileError(f"prompt_brief sidecar shots[{i}].{tk} must be a finite number")
+
+
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in out:
+            raise PromptCompileError(f"malformed prompt_brief sidecar JSON: duplicate key {key!r}")
+        out[key] = value
+    return out
+
+
+def _reject_constant(token: str) -> Any:
+    raise PromptCompileError(f"malformed prompt_brief sidecar JSON: non-finite constant {token}")
+
+
+def load_prompt_brief_sidecar(
+    source: str | Path | Mapping[str, Any],
+    *,
+    expected_shot_id: str | None = None,
+) -> dict[str, Any]:
+    """Load and fail-closed validate a transitional <shot_id>.prompt_brief.json sidecar."""
+    if isinstance(source, Mapping):
+        data = dict(source)
+    elif isinstance(source, (str, Path)):
+        path = Path(source)
+        _check_sidecar_path(path)
+        if path.is_dir():
+            raise PromptCompileError(f"prompt_brief sidecar is a directory, not a file: {_safe_label(path)}")
+        if not path.is_file():
+            raise PromptCompileError(f"prompt_brief sidecar not found: {_safe_label(path)}")
+        try:
+            text = path.read_bytes().decode("utf-8")
+            raw = json.loads(text, parse_constant=_reject_constant, object_pairs_hook=_no_duplicate_keys)
+        except PromptCompileError:
+            raise
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, RecursionError, ValueError) as exc:
+            raise PromptCompileError(
+                f"malformed prompt_brief sidecar JSON in {_safe_label(path)}: {type(exc).__name__}"
+            ) from None
+        if not isinstance(raw, dict):
+            raise PromptCompileError("prompt_brief sidecar must be a JSON object")
+        data = raw
+    else:
+        raise PromptCompileError(f"prompt_brief must be a path or mapping, got {type(source).__name__}")
+
+    try:
+        unknown = sorted(str(k) for k in data if k not in _ALLOWED_BRIEF_KEYS)
+        if unknown:
+            raise PromptCompileError(f"malformed prompt_brief sidecar: unknown keys {', '.join(unknown)}")
+        _reject_nonfinite(data, "sidecar")
+        _validate_sidecar_contract(data)
+    except RecursionError:
+        raise PromptCompileError("malformed prompt_brief sidecar: nesting too deep") from None
+    if expected_shot_id is not None and "shot_id" in data and str(data["shot_id"]) != str(expected_shot_id):
+        raise PromptCompileError(
+            f"prompt_brief sidecar shot_id {data['shot_id']!r} does not match contract {expected_shot_id!r}"
+        )
+    return data
+
+
+def finite_seconds(value: Any, label: str) -> float:
+    """Return value as a finite float or raise PromptCompileError (rejects bool, NaN, Inf, overflow)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        raise PromptCompileError(f"{label} must be a finite number")
+    try:
+        out = float(value)
+    except (OverflowError, ValueError):
+        raise PromptCompileError(f"{label} must be a finite number") from None
+    if not math.isfinite(out):
+        raise PromptCompileError(f"{label} must be a finite number")
+    return out
+
+
+def _format_ts(val: float) -> str:
+    return f"{float(val):05.2f}"
+
+
+def _asset_pack_prompt_label(value: Any) -> str:
+    """Portable AssetPack label: absolute host paths are reduced to the directory name."""
+    if not value:
+        return "default"
+    if isinstance(value, str):
+        raw = value.replace("\\", "/")
+        if PurePosixPath(raw).is_absolute() or PureWindowsPath(value).is_absolute():
+            name = PurePosixPath(raw.rstrip("/")).name or PureWindowsPath(value).name
+            return name or "default"
+    return str(value)
+
+
+def compile_structured_prompt(
+    shot_contract: Mapping[str, Any],
+    *,
+    asset_pack: Mapping[str, Any] | None = None,
+    beat_sheet: Mapping[str, Any] | None = None,
+    prompt_brief: Mapping[str, Any] | None = None,
+    prompt_brief_path: str | Path | None = None,
+    provider: str | None = None,
+    model: str | None = None,
+    extra_banned_terms: Iterable[str] | None = None,
+    strict: bool = True,
+    validate: bool = True,
+) -> StructuredCompiledPrompt:
+    """Compile canonical 4-block + tail CONSTRAINTS prompt and run 18-check Pre-Roll Lint."""
+    gate_contract: Any = shot_contract
+    if model is not None and isinstance(shot_contract, Mapping) and isinstance(shot_contract.get("blueprint"), Mapping):
+        # Apply the explicit model override before the gate so the Kling duration
+        # guard uses the effective model (e.g. --model kling-4.5-preview allows 31-45s).
+        gate_contract = dict(shot_contract)
+        gate_bp = dict(shot_contract["blueprint"])
+        gate_bp["model"] = model
+        gate_contract["blueprint"] = gate_bp
+    if validate:
+        _validate_inputs(gate_contract, beat_sheet)
+    elif not isinstance(shot_contract, Mapping) or "shot_id" not in shot_contract:
+        raise PromptCompileError("shot_contract must be a mapping with shot_id")
+
+    shot_id = str(shot_contract["shot_id"])
+    brief: dict[str, Any] = {}
+    if prompt_brief_path is not None:
+        brief.update(load_prompt_brief_sidecar(prompt_brief_path, expected_shot_id=shot_id))
+    if prompt_brief is not None:
+        brief.update(load_prompt_brief_sidecar(prompt_brief, expected_shot_id=shot_id))
+
+    pack = dict(asset_pack) if isinstance(asset_pack, Mapping) else {}
+    bp = shot_contract.get("blueprint") if isinstance(shot_contract.get("blueprint"), Mapping) else {}
+    name = resolve_provider(shot_contract, provider or bp.get("provider") or "kling")
+    eff_model = str(model or bp.get("model") or brief.get("model") or ("kling-4.0" if name == "kling" else "generic"))
+
+    continuity = normalize_continuity_mode(
+        shot_contract.get("camera_continuity_mode") or brief.get("camera_continuity_mode")
+    ) or "continuous_single_take"
+    sdl = shot_contract.get("screen_direction_lock") or brief.get("screen_direction_lock")
+    ksig = shot_contract.get("kinetic_signature") or pack.get("kinetic_signature") or brief.get("kinetic_signature")
+    asig = shot_contract.get("acoustic_signature") or pack.get("acoustic_signature") or brief.get("acoustic_signature")
+    audio_map = shot_contract.get("audio") if isinstance(shot_contract.get("audio"), Mapping) else {}
+    audio_mode = str(
+        shot_contract.get("audio_mode") or audio_map.get("audio_mode") or brief.get("audio_mode") or "diegetic_foley_only"
+    )
+    raw_fog = shot_contract.get("allow_fog", brief.get("allow_fog", False))
+    if not isinstance(raw_fog, bool):
+        raise PromptCompileError("allow_fog must be a boolean")
+    allow_fog = raw_fog
+    medium = str(brief.get("medium") or pack.get("medium") or "2d_anime")
+    shot_mood = str(brief.get("shot_mood") or brief.get("direction_mode") or "").lower()
+    raw_dur = bp.get("duration_s", shot_contract.get("duration_s"))
+    duration_s = finite_seconds(raw_dur, "duration_s") if raw_dur is not None else None
+    if duration_s is not None and duration_s <= 0:
+        raise PromptCompileError("duration_s must be a finite positive number")
+
+    # Block 1: [Asset Roles]
+    role_lines: list[str] = []
+    board = bp.get("reference_board") if isinstance(bp.get("reference_board"), Mapping) else brief.get("reference_board")
+    if isinstance(board, Mapping):
+        role_lines.append(
+            "Reference board design sheet only (not a scene to animate); poses, framing, and camera come strictly from text."
+        )
+        for p in board.get("panels") or ():
+            if isinstance(p, Mapping):
+                role_lines.append(f"- {p.get('panel_id', 'panel')} ({p.get('quadrant', 'panel')}): {p.get('role', '')}")
+    for el in bp.get("elements") or ():
+        if isinstance(el, Mapping):
+            role_lines.append(f"- @{el.get('id')}: {el.get('role') or 'character element'}")
+    for role in brief.get("asset_roles") or ():
+        role_lines.append(f"- {_clean_section(role)}")
+    if not role_lines:
+        role_lines.append(f"- AssetPack {_asset_pack_prompt_label(shot_contract.get('asset_pack'))}: primary subject anchor.")
+    asset_roles_block = "\n".join(role_lines)
+
+    # Block 2: [Overall Settings]
+    setting_parts: list[str] = []
+    if brief.get("style_anchor"):
+        setting_parts.append(_clean_section(brief["style_anchor"]))
+    elif medium == "2d_anime":
+        setting_parts.append(
+            "2D hand-drawn cel-shaded theatrical dark-fantasy anime, crisp variable-weight ink linework, stepped 2-tone cel shading"
+        )
+    if brief.get("chromatic_budget"):
+        setting_parts.append(_clean_section(brief["chromatic_budget"]))
+    setting_parts.append(f"Camera continuity: {continuity}, real-time pacing")
+    if isinstance(sdl, Mapping) and sdl.get("entity_a") and sdl.get("entity_b"):
+        ea, eb = sdl["entity_a"], sdl["entity_b"]
+        setting_parts.append(
+            f"180-degree screen direction lock: {ea.get('name', 'Entity A')} on screen-{ea.get('side')} facing {ea.get('vector')}, "
+            f"{eb.get('name', 'Entity B')} on screen-{eb.get('side')} facing {eb.get('vector')}"
+        )
+    if isinstance(ksig, Mapping):
+        k_bits = [f"{k}={ksig[k]}" for k in ("weight_class", "stance_geometry", "attack_profile") if ksig.get(k)]
+        if k_bits:
+            setting_parts.append("Kinetic signature: " + ", ".join(k_bits))
+    lms = brief.get("persistent_landmarks")
+    if isinstance(lms, Sequence) and not isinstance(lms, (str, bytes)) and lms:
+        setting_parts.append("Landmarks: " + "; ".join(_clean_section(x) for x in lms))
+    overall_block = ". ".join(p for p in setting_parts if p) + "."
+
+    # Block 3: [Sequence of Events]
+    seq_lines: list[str] = []
+    if isinstance(board, Mapping):
+        seq_lines.append("00.00–00.25 | Reference hold: hold reference board static, then HARD CUT to live scene.")
+    brief_shots = brief.get("shots")
+    if isinstance(brief_shots, Sequence) and not isinstance(brief_shots, (str, bytes)) and brief_shots:
+        for idx, sh in enumerate(brief_shots, 1):
+            if not isinstance(sh, Mapping):
+                continue
+            t_start = finite_seconds(sh.get("t_start", 0.0), f"shots[{idx}].t_start")
+            t_end = finite_seconds(sh.get("t_end", duration_s or 4.0), f"shots[{idx}].t_end")
+            if t_end <= t_start:
+                raise PromptCompileError(f"shots[{idx}].t_end must be greater than t_start")
+            ts = f"{_format_ts(t_start)}–{_format_ts(t_end)}"
+            title = _clean_section(sh.get("title") or f"Beat {idx}")
+            action = _clean_section(sh.get("action") or "")
+            if continuity == "hard_cut_multi_shot":
+                fl = _clean_section(sh.get("focal_length") or "35mm")
+                sz = _clean_section(sh.get("shot_size") or "medium shot")
+                ref = _clean_section(sh.get("ref") or "")
+                side = _clean_section(sh.get("screen_side") or "")
+                prefix = f"HARD CUT to a {fl} {sz}"
+                if ref:
+                    prefix += f" anchoring {ref}"
+                if side:
+                    prefix += f" on {side}"
+                seq_lines.append(f"{idx:02d} | {ts} | {title}: {prefix}. {action}".strip())
+            else:
+                seq_lines.append(f"{idx:02d} | {ts} | {title}: {action}".strip())
+    else:
+        start_t = 0.25 if isinstance(board, Mapping) else 0.0
+        end_t = duration_s if duration_s is not None else 4.0
+        base_action = _clean_section(bp.get("prompt") or "Hero subject performs primary beat.")
+        beats = _matching_beats(shot_contract, beat_sheet)
+        if beats:
+            span = max((end_t - start_t) / len(beats), 0.5)
+            for i, b in enumerate(beats):
+                t0 = start_t + i * span
+                t1 = end_t if i == len(beats) - 1 else start_t + (i + 1) * span
+                seq_lines.append(f"{i + 1:02d} | {_format_ts(t0)}–{_format_ts(t1)} | {_clean_section(b.get('label') or 'Beat')}: {base_action}")
+        else:
+            seq_lines.append(f"01 | {_format_ts(start_t)}–{_format_ts(end_t)} | Primary beat: {base_action}")
+    seq_block = "\n".join(seq_lines)
+
+    # Block 4: [Audio] (audio exclusions live ONLY here)
+    audio_parts: list[str] = []
+    if brief.get("acoustic_space"):
+        audio_parts.append(f"Acoustic space: {_clean_section(brief['acoustic_space'])}")
+    cues = brief.get("foley_cues")
+    if isinstance(cues, Sequence) and not isinstance(cues, (str, bytes)) and cues:
+        cue_strs = []
+        for cue in cues:
+            if isinstance(cue, Mapping):
+                cue_strs.append(_clean_section(f"{cue.get('object', '')} {cue.get('sound', '')}"))
+            else:
+                cue_strs.append(_clean_section(cue))
+        audio_parts.append("Foley: " + "; ".join(c for c in cue_strs if c))
+    if isinstance(asig, Mapping):
+        sig_foley = asig.get("signature_foley") or ()
+        a_bits = [x for x in (asig.get("pitch_register"), asig.get("breath_effort_profile"), *sig_foley) if x]
+        if a_bits:
+            audio_parts.append("Acoustic signature: " + ", ".join(_clean_section(x) for x in a_bits))
+    if isinstance(sdl, Mapping) and sdl.get("entity_a"):
+        audio_parts.append(f"Pan directional foley to match screen-{sdl['entity_a'].get('side')} to {sdl['entity_a'].get('vector')} lock")
+    excl_list = list(ENUMERATED_MUSIC_EXCLUSIONS)
+    if audio_mode != "native_lipsync_dialogue":
+        excl_list.append("no spoken dialogue")
+    audio_parts.append(", ".join(excl_list))
+    audio_block = ". ".join(p for p in audio_parts if p) + "."
+
+    # Tail Block 5: CONSTRAINTS (deduplicated, <=12 clauses, <=75 words, zero audio exclusions)
+    clauses: list[str] = []
+
+    def add_clause(c: str) -> None:
+        cleaned = _clean_section(c)
+        if cleaned and cleaned.lower() not in {x.lower() for x in clauses}:
+            clauses.append(cleaned)
+
+    add_clause("no on-screen text and no subtitles and no watermarks")
+    if isinstance(board, Mapping):
+        add_clause("no morphing transitions from the reference board")
+    if shot_mood in ("sakuga", "combat"):
+        add_clause("no slow motion")
+        add_clause("no standing around")
+    if not allow_fog:
+        add_clause("no fog or haze")
+    if medium == "2d_anime":
+        add_clause("no photorealism and no live-action texture and no 3D CGI plastic sheen")
+    named_chars = brief.get("named_characters")
+    if isinstance(named_chars, Sequence) and not isinstance(named_chars, (str, bytes)) and len(named_chars) >= 2:
+        parts: list[str] = []
+        for entry in named_chars:
+            if isinstance(entry, Mapping):
+                nm = _clean_section(entry.get("name") or "")
+                ref = _clean_section(entry.get("ref") or "ref")
+                prop = _clean_section(entry.get("prop") or "signature gear")
+            elif isinstance(entry, str):
+                nm, ref, prop = _clean_section(entry), "ref", "signature gear"
+            else:
+                raise PromptCompileError("named_characters entries must be strings or objects")
+            if not nm:
+                raise PromptCompileError("named_characters entries must have a non-empty name")
+            parts.append(f"exactly one {nm} ({ref}) carrying {prop}")
+        add_clause(
+            parts[0][0].upper() + parts[0][1:] + " and " + " and ".join(parts[1:])
+            + " and never duplicate any character or swap signature props"
+        )
+    guards = list(brief.get("anti_mutation_guards") or pack.get("anti_mutation_guards") or ())
+    for g in guards:
+        add_clause(str(g))
+    for ex in brief.get("constraints_extra") or ():
+        add_clause(str(ex))
+    if len(clauses) > 12 or len(" ".join(clauses).split()) > 75:
+        raise PromptCompileError(
+            f"CONSTRAINTS exceeds budget ({len(clauses)} clauses; cap <=12 clauses, <=75 words); "
+            "reduce exclusions instead of dropping canon guards"
+        )
+    constraints_block = ", ".join(clauses) + "."
+
+    blocks = {
+        "asset_roles": asset_roles_block,
+        "overall_settings": overall_block,
+        "sequence_of_events": seq_block,
+        "audio": audio_block,
+        "constraints": constraints_block,
+    }
+    prompt = (
+        f"[Asset Roles]\n{asset_roles_block}\n\n"
+        f"[Overall Settings]\n{overall_block}\n\n"
+        f"[Sequence of Events]\n{seq_block}\n\n"
+        f"[Audio]\n{audio_block}\n\n"
+        f"CONSTRAINTS: {constraints_block}"
+    )
+
+    limit = max(provider_prompt_limit(name), 4000)
+    base_lint = lint_prompt(prompt, provider=name, max_chars=limit, extra_banned_terms=extra_banned_terms)
+    preroll = run_preroll_lint(
+        prompt,
+        shot_contract,
+        asset_pack=pack or None,
+        prompt_brief=brief or None,
+        model=eff_model,
+    )
+    if strict and (not base_lint.passed or not preroll.passed):
+        msgs = [i.message for i in base_lint.errors] + [f"{f.code}: {f.message}" for f in preroll.fail_findings]
+        raise PromptCompileError("structured prompt failed lint: " + "; ".join(msgs), base_lint.errors)
+
+    fp = fingerprint_prompt({"shot_id": shot_id, "provider": name, "model": eff_model, "prompt": prompt})
+    return StructuredCompiledPrompt(
+        shot_id=shot_id,
+        provider=name,
+        model=eff_model,
+        prompt=prompt,
+        blocks=blocks,
+        fingerprint=fp,
+        lint=base_lint,
+        preroll_lint=preroll,
+    )
+
+
 __all__ = [
     "BUILTIN_BANNED_TERMS",
     "CADENCE_PHRASES",
@@ -571,5 +1095,11 @@ __all__ = [
     "lint_prompt",
     "normalize_prompt_text",
     "provider_prompt_limit",
+    "PreRollLintFinding",
+    "PreRollLintReport",
+    "StructuredCompiledPrompt",
+    "compile_structured_prompt",
+    "load_prompt_brief_sidecar",
     "resolve_provider",
+    "run_preroll_lint",
 ]

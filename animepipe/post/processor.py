@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,10 +36,27 @@ class PostRecipeError(RuntimeError):
     pass
 
 
+_ABS_PATH_RE = re.compile(r"""(?<![\w.:])/(?:[^\s'"/]+/)*([^\s'"/:]*)""")
+
+
+def _sanitize_paths(text: str) -> str:
+    """Replace absolute host paths in tool output with their basenames."""
+    return _ABS_PATH_RE.sub(lambda m: m.group(1) or (m.group(0).rstrip('/').rsplit('/', 1)[-1] or '/'), text)
+
+
+def _ff_arg(path: Path | str) -> str:
+    """Return an ffmpeg/ffprobe-safe path argument (dash-prefixed names get './')."""
+    text = str(path)
+    if text.startswith("-"):
+        return "./" + text
+    return text
+
+
 def _run(cmd: list[str]) -> subprocess.CompletedProcess:
     proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
     if proc.returncode != 0:
-        raise PostRecipeError(f"command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr[-2000:]}")
+        detail = _sanitize_paths(" ".join(cmd)) + "\n" + _sanitize_paths(proc.stderr[-2000:])
+        raise PostRecipeError(f"command failed ({proc.returncode}): {detail}")
     return proc
 
 
@@ -48,7 +66,7 @@ def _now() -> str:
 
 def probe(path: Path) -> dict:
     proc = _run(["ffprobe", "-v", "error", "-count_frames", "-show_streams", "-show_format",
-                 "-of", "json", str(path)])
+                 "-of", "json", _ff_arg(path)])
     return json.loads(proc.stdout)
 
 
@@ -212,22 +230,189 @@ def _verify(path: Path, expected_w: int, expected_h: int, expect_audio: bool | N
             "has_audio": has_audio}
 
 
+
+DEFAULT_HEAD_TRIM_PAD_S = 1.0
+
+
+def _safe_name(path: Path | str) -> str:
+    name = Path(str(path)).name
+    return name if name else "<path>"
+
+
+def _reject_unsafe_path(path: Path | str, label: str) -> Path:
+    """Reject '..' segments and symlinks in the path or any parent component."""
+    p = Path(path)
+    if ".." in p.parts:
+        raise PostRecipeError(f"{label} must not contain '..' segments: {_safe_name(p)}")
+    probe_path = p if p.is_absolute() else Path.cwd() / p
+    for component in (probe_path, *probe_path.parents):
+        if component.is_symlink():
+            raise PostRecipeError(f"{label} must not traverse a symlink ({_safe_name(component)})")
+    return p
+
+
+def _portable_output_path(path: Path | str) -> str:
+    """Keep caller-relative output paths; reduce absolute host paths to the basename."""
+    p = Path(path)
+    return p.as_posix() if not p.is_absolute() else _safe_name(p)
+
+
+def _positive_seconds(value: object, label: str) -> float:
+    """Validate a finite seconds value > 0 (rejects bool, None, strings, NaN/Inf, overflow)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise PostRecipeError(f"{label} must be a positive finite number, got {type(value).__name__}")
+    try:
+        num = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise PostRecipeError(f"{label} is out of range") from exc
+    if not math.isfinite(num) or num <= 0:
+        raise PostRecipeError(f"{label} must be a positive finite number")
+    return num
+
+
+def _strict_bool(value: object, label: str) -> bool:
+    if not isinstance(value, bool):
+        raise PostRecipeError(f"{label} must be a boolean, got {type(value).__name__}")
+    return value
+
+
+def trim_reference_board_head(
+    input_video: Path | str,
+    output_video: Path | str,
+    *,
+    head_trim_required: bool = True,
+    pad_s: float = DEFAULT_HEAD_TRIM_PAD_S,
+    trim_s: float | None = None,
+) -> dict:
+    """Deterministically trim the padded Reference Board head before PostRecipe.
+
+    * When ``head_trim_required`` is ``False``, copies ``input_video`` to
+      ``output_video`` unchanged (no-op passthrough).
+    * When ``head_trim_required`` is ``True``, cuts ``trim_s`` (or ``pad_s``,
+      default ``+1.0s``) using a frame-accurate FFmpeg ``trim`` pass.
+    * Fails closed on missing input, non-bool flags, invalid pad/trim, trim >=
+      clip duration, and symlink / ``..`` traversal on input or output.
+    """
+    head_trim_required = _strict_bool(head_trim_required, "head_trim_required")
+    src = _reject_unsafe_path(input_video, "input_video")
+    dst = _reject_unsafe_path(output_video, "output_video")
+    if not src.is_file():
+        raise PostRecipeError(f"input video not found: {_safe_name(src)}")
+    if dst.exists() and not dst.is_file():
+        raise PostRecipeError(f"output_video is not a regular file: {_safe_name(dst)}")
+    pad = _positive_seconds(pad_s, "pad_s")
+    if trim_s is not None:
+        _positive_seconds(trim_s, "trim_s")
+
+    src = Path(_ff_arg(src))
+    src_info = probe(src)
+    vs = _video_stream(src_info)
+    if vs is None:
+        raise PostRecipeError("input has no video stream")
+    fps = _fps_of(vs)
+    src_dur = float(src_info.get("format", {}).get("duration", 0) or 0)
+    total_frames = int(vs.get("nb_read_frames", 0) or 0)
+    if src_dur <= 0 or total_frames <= 0:
+        raise PostRecipeError("input video has zero duration or frames")
+
+    portable_out = _portable_output_path(output_video)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if not head_trim_required:
+        if src.resolve() != dst.resolve():
+            shutil.copy2(src, dst)
+        return {
+            "trimmed": False,
+            "head_trim_required": False,
+            "pad_s": pad,
+            "trim_s": 0.0,
+            "cut_frames": 0,
+            "input_duration_s": round(src_dur, 6),
+            "output_duration_s": round(src_dur, 6),
+            "output_frames": total_frames,
+            "output_path": portable_out,
+        }
+
+    cut_s = pad if trim_s is None else float(trim_s)
+    cut_frames = int(round(cut_s * fps))
+    if cut_s >= src_dur or cut_frames >= total_frames:
+        raise PostRecipeError(
+            f"head trim {cut_s:.3f}s ({cut_frames} frames) >= clip duration {src_dur:.3f}s ({total_frames} frames)"
+        )
+    if cut_frames <= 0:
+        raise PostRecipeError(f"head trim {cut_s:.6f}s rounds to 0 frames at {fps:.3f} fps")
+
+    actual_cut_s = cut_frames / fps
+    has_audio = any(s.get("codec_type") == "audio" for s in src_info.get("streams", []))
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", _ff_arg(src), "-map", "0:v:0",
+           "-vf", f"trim=start_frame={cut_frames},setpts=PTS-STARTPTS"]
+    if has_audio:
+        cmd += ["-map", "0:a:0", "-af", f"atrim=start={actual_cut_s:.6f},asetpts=PTS-STARTPTS",
+                "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+    else:
+        cmd += ["-an"]
+    cmd += ENCODE + [_ff_arg(dst)]
+    _run(cmd)
+
+    out_info = probe(dst)
+    out_vs = _video_stream(out_info)
+    out_dur = float(out_info.get("format", {}).get("duration", 0) or 0)
+    out_frames = int(out_vs.get("nb_read_frames", 0) or 0) if out_vs else 0
+    if out_frames <= 0 or out_dur <= 0:
+        raise PostRecipeError("head-trimmed output has zero frames or duration")
+    return {
+        "trimmed": True,
+        "head_trim_required": True,
+        "pad_s": pad,
+        "trim_s": round(actual_cut_s, 6),
+        "cut_frames": cut_frames,
+        "input_duration_s": round(src_dur, 6),
+        "output_duration_s": round(out_dur, 6),
+        "output_frames": out_frames,
+        "output_path": portable_out,
+    }
+
+
 def apply_post_recipe(input_video: Path, contract: dict, output_dir: Path) -> dict:
     input_video = Path(input_video)
     output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
     post = contract.get("post") or {}
     shot_id = contract.get("shot_id", "unknown")
     stages: list[str] = []
     errors: list[str] = []
     audit: dict = {}
 
-    if not input_video.exists():
-        raise PostRecipeError(f"input video not found: {input_video}")
+    _reject_unsafe_path(input_video, "input_video")
+    _reject_unsafe_path(output_dir, "output_dir")
+    if not input_video.is_file():
+        raise PostRecipeError(f"input video not found: {_safe_name(input_video)}")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(prefix="postrecipe_", dir=output_dir) as tmp:
         tmpd = Path(tmp)
-        src_info = probe(input_video)
+        active_input = input_video
+        bp_cfg = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
+        rb_present = isinstance(bp_cfg.get("reference_board"), dict)
+        rb_cfg = bp_cfg["reference_board"] if rb_present else {}
+        # reference_board.head_trim_required defaults to true (shot_contract schema default).
+        if rb_present:
+            head_trim_req = _strict_bool(rb_cfg.get("head_trim_required", True), "head_trim_required")
+        elif "head_trim_required" in post:
+            head_trim_req = _strict_bool(post["head_trim_required"], "head_trim_required")
+        else:
+            head_trim_req = False
+        if "head_trim_required" in post and rb_present:
+            head_trim_req = head_trim_req or _strict_bool(post["head_trim_required"], "head_trim_required")
+        if head_trim_req:
+            pad_s = post.get("head_trim_pad_s", rb_cfg.get("head_trim_pad_s", DEFAULT_HEAD_TRIM_PAD_S))
+            trimmed_path = tmpd / "head_trimmed.mp4"
+            audit["reference_board_head_trim"] = trim_reference_board_head(
+                input_video, trimmed_path, head_trim_required=True, pad_s=pad_s
+            )
+            # Keep the audit path portable: relative to output_dir, never a temp host path.
+            audit["reference_board_head_trim"]["output_path"] = "head_trimmed.mp4"
+            stages.append("a0_trim_reference_board_head")
+            active_input = trimmed_path
+        src_info = probe(active_input)
         vs = _video_stream(src_info)
         if vs is None:
             raise PostRecipeError("input has no video stream")
@@ -237,7 +422,7 @@ def apply_post_recipe(input_video: Path, contract: dict, output_dir: Path) -> di
         # a. decode frames; AI audio is never carried into the frame sequence.
         dec = tmpd / "decoded"
         dec.mkdir()
-        _run(["ffmpeg", "-y", "-v", "error", "-i", str(input_video), "-map", "0:v:0",
+        _run(["ffmpeg", "-y", "-v", "error", "-i", str(active_input), "-map", "0:v:0",
               "-fps_mode", "passthrough", "-start_number", "0", str(dec / "f_%06d.png")])
         frames = _read_seq(dec)
         if not frames:
@@ -327,7 +512,7 @@ def apply_post_recipe(input_video: Path, contract: dict, output_dir: Path) -> di
             else:
                 stages.append("e_audio_mux")
         elif not strip and src_has_audio:
-            keep_src = input_video
+            keep_src = active_input
             stages.append("e_keep_source_audio")
         else:
             stages.append("e_no_audio")

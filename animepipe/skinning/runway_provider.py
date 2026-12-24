@@ -36,8 +36,8 @@ from pathlib import Path
 from typing import Any
 
 from animepipe.cache.dag_cache import contract_input_hash, hash_bytes, hash_file
-from animepipe.skinning.kling_provider import portable_relative_path
-from animepipe.skinning.provider import SkinProvider
+from animepipe.skinning.kling_provider import clip_display_name, portable_relative_path
+from animepipe.skinning.provider import SkinProvider, is_symlink_path, validate_seed
 
 STAGE = "skinning"
 PROVIDER_NAME = "runway"
@@ -311,11 +311,15 @@ class RunwayProvider:
         gap = bp.get("gap_bridge_s", contract.get("gap_bridge_s"))
         duration = bp.get("duration_s", contract.get("duration_s"))
         if gap is not None:
+            if isinstance(gap, bool):
+                raise ValueError("gap_bridge_s must be a finite number")
             gap = float(gap)
             if not (GAP_BRIDGE_MIN_S <= gap <= GAP_BRIDGE_MAX_S):
                 raise ValueError(f"gap_bridge_s must be within [{GAP_BRIDGE_MIN_S}, {GAP_BRIDGE_MAX_S}]")
             duration = gap
         if duration is not None:
+            if isinstance(duration, bool):
+                raise ValueError("duration_s must be a finite number")
             duration = float(duration)
             if not (0 < duration <= MAX_DURATION_S):
                 raise ValueError(f"duration_s must be within (0, {MAX_DURATION_S}]")
@@ -354,7 +358,7 @@ class RunwayProvider:
             "gap_bridge_s": gap,
             "aspect_ratio": aspect_ratio,
             "resolution": resolution,
-            "seed": contract.get("seed"),
+            "seed": validate_seed(contract.get("seed")),
             "cost_usd": 0.0,
             "allow_paid": False,
             "instructions": (
@@ -372,10 +376,12 @@ class RunwayProvider:
         """Write `prompt.txt` and `handoff_manifest.json` deterministically; return both paths."""
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
+        # Serialise before writing anything so an invalid manifest leaves no stray prompt.txt.
+        manifest_text = json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n"
         prompt_path = output_dir / PROMPT_FILENAME
         prompt_path.write_text(str(manifest.get("prompt", "")) + "\n", encoding="utf-8")
         manifest_path = output_dir / HANDOFF_MANIFEST_FILENAME
-        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest_path.write_text(manifest_text, encoding="utf-8")
         return [prompt_path, manifest_path]
 
     # ------------------------------------------------------------------ #
@@ -405,9 +411,10 @@ class RunwayProvider:
         common: dict[str, Any] = {"provider": self.name, "execution_mode": DEFAULT_EXECUTION_MODE}
         if control_mode is not None:
             common["control_mode"] = control_mode
-        if not src.is_file():
+        if src.is_symlink() or not src.is_file():
+            reason = "manual clip is a symlink (not followed)" if src.is_symlink() else "manual clip not found"
             return _receipt(shot_id, input_hash, status="manual_clip_missing",
-                            errors=[f"manual clip not found: {portable_relative_path(src)}"], **common)
+                            errors=[f"{reason}: {clip_display_name(src)}"], **common)
         dest_name = f"{safe_shot_id(shot_id)}_skinned{src.suffix or '.mp4'}"
         dest = output_dir / dest_name
         if src.resolve() != dest.resolve():
@@ -453,7 +460,7 @@ class RunwayProvider:
         bp = contract.get("blueprint") or {}
         try:
             manifest = self.compile_handoff_manifest(contract, base_dir=output_dir)
-        except ValueError as exc:
+        except (ValueError, OverflowError) as exc:
             return _receipt(shot_id, contract_input_hash(contract), errors=[str(exc)],
                             status="invalid_blueprint", provider=self.name,
                             execution_mode=DEFAULT_EXECUTION_MODE, control_mode=control_mode)
@@ -468,11 +475,16 @@ class RunwayProvider:
             prompt_path=PROMPT_FILENAME,
         )
         clip = _as_path(bp.get("manual_clip_path"))
-        if clip is not None and Path(clip).is_file():
+        if clip is not None and not is_symlink_path(clip) and Path(clip).is_file():
             result = self.ingest_clip(clip, output_dir, str(shot_id), contract, control_mode)
             result.update(common)
             return result
-        errors = [] if clip is None else [f"manual_clip_path not found: {portable_relative_path(clip)}"]
+        if clip is None:
+            errors = []
+        elif is_symlink_path(clip):
+            errors = [f"manual_clip_path is a symlink (not followed): {clip_display_name(clip)}"]
+        else:
+            errors = [f"manual_clip_path not found: {clip_display_name(clip)}"]
         return _receipt(
             shot_id, contract_input_hash(contract),
             passed=False,
@@ -485,7 +497,7 @@ class RunwayProvider:
 
     def _execute_api_live(self, contract: dict, control_mode: str) -> dict:
         budget = contract.get("budget") or {}
-        if not budget.get("allow_paid", False):
+        if budget.get("allow_paid", False) is not True:
             raise PermissionError(
                 "api_live Runway Skinning is blocked: budget.allow_paid is false (free-only $0 default)"
             )

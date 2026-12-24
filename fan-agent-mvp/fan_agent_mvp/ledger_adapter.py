@@ -11,6 +11,7 @@ import hashlib
 import ipaddress
 import json
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -94,9 +95,25 @@ def _loopback(host: str) -> bool:
 def _url(value: Any, name: str, *, metadata: bool = False) -> str:
     """Accept https URLs, loopback http URLs and (for metadata only) ipfs:// URIs."""
     url = _text(value, name, 2048)
-    _fail(not any(c.isspace() or ord(c) < 32 for c in url), f"{name} has whitespace/control chars")
-    parts = urlsplit(url)
-    _fail(parts.username is None and parts.password is None, f"{name} must not contain credentials")
+    _fail(
+        not any(
+            c.isspace() or ord(c) < 32 or ord(c) == 127 or unicodedata.category(c) in {"Cc", "Cf"}
+            for c in url
+        ),
+        f"{name} has whitespace, control, or invisible chars",
+    )
+    _fail("\\" not in url, f"{name} must not contain backslashes")
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError as exc:
+        raise LedgerError(f"{name} is not a valid URL") from exc
+    _fail(not parts.netloc.endswith(":"), f"{name} has an empty port")
+    _fail(port is None or 1 <= port <= 65535, f"{name} port is out of range")
+    _fail(
+        parts.username is None and parts.password is None and "@" not in parts.netloc,
+        f"{name} must not contain credentials",
+    )
     host = parts.hostname or ""
     ok = (
         (metadata and parts.scheme == "ipfs" and bool(parts.netloc))

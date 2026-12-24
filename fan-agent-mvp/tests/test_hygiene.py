@@ -405,6 +405,7 @@ def test_hygiene_module_is_stdlib_only() -> None:
         "__future__",
         "os",
         "re",
+        "unicodedata",
         "dataclasses",
         "pathlib",
         "typing",

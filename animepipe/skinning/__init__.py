@@ -13,7 +13,20 @@ from .dropbox_matcher import (
     score_clip,
     write_ingest_plan,
 )
-from .fallback_ladder import FallbackLadder, select_fallback_rung
+from .fallback_ladder import (
+    FAILURE_CATEGORY_EXECUTION_FALLBACK,
+    FAILURE_CATEGORY_PROMPT_TRIAGE,
+    FallbackLadder,
+    classify_failure,
+    route_execution_provider,
+    select_fallback_rung,
+    triage_or_fallback,
+)
+from .reference_board import (
+    BOARD_TIER_LIMITS,
+    ReferenceBoardPanel,
+    compose_reference_board,
+)
 from .ingest import (
     PROVIDER_CONTROL_MODES,
     IngestResult,
@@ -67,10 +80,15 @@ from animepipe.skinning.handoff_verify import (
     verify_dropbox_batch,
 )
 from animepipe.skinning.prompt_ab import (
-    PromptVariant,
     PromptABReport,
-    generate_prompt_variants,
+    PromptVariant,
+    RollTelemetryRecord,
+    append_roll_telemetry,
+    build_roll_telemetry,
     diff_prompt_variants,
+    generate_prompt_variants,
+    load_roll_telemetry,
+    summarize_roll_telemetry,
 )
 
 from .provider_router import (
@@ -92,6 +110,9 @@ __all__ = [
     "ClipMatch",
     "CompiledPrompt",
     "DEFAULT_MODE",
+    "BOARD_TIER_LIMITS",
+    "FAILURE_CATEGORY_EXECUTION_FALLBACK",
+    "FAILURE_CATEGORY_PROMPT_TRIAGE",
     "FallbackLadder",
     "GrokImagineProvider",
     "HandoffExpectation",
@@ -109,6 +130,8 @@ __all__ = [
     "PromptABReport",
     "PromptCompileError",
     "PromptVariant",
+    "ReferenceBoardPanel",
+    "RollTelemetryRecord",
     "ProviderCapabilities",
     "ROUTE_KINDS",
     "ROUTING_MODES",
@@ -151,7 +174,15 @@ __all__ = [
     "resolve_prompt_provider",
     "resolve_provider",
     "score_clip",
+    "append_roll_telemetry",
+    "build_roll_telemetry",
+    "classify_failure",
+    "compose_reference_board",
+    "load_roll_telemetry",
+    "route_execution_provider",
     "select_fallback_rung",
+    "summarize_roll_telemetry",
+    "triage_or_fallback",
     "select_skin_provider",
     "to_stage_receipt",
     "unregister_skin_provider",

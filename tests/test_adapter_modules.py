@@ -184,7 +184,9 @@ def test_request_dict_is_not_mutated() -> None:
 # ===========================================================================
 def test_doctor_matches_run_doctor() -> None:
     resp = handle_rpc_request(_req("doctor"))
-    assert resp["result"] == json.loads(json.dumps(run_doctor(), default=str))
+    # doctor is returned with host paths sanitized (e.g. the interpreter path).
+    expected = json_rpc._sanitize_report(json.loads(json.dumps(run_doctor(), default=str)))
+    assert resp["result"] == expected
     assert "error" not in resp
     assert handle_rpc_request(_req("doctor", {}))["result"] == resp["result"]
     assert handle_rpc_request(_req("doctor", []))["result"] == resp["result"]
@@ -361,7 +363,9 @@ def test_plan_batch_returns_serialised_plan(fixtures_copy: Path, smoke_copy: Pat
     paths = [str(p) for p in _contracts(fixtures_copy)]
     resp = handle_rpc_request(_req("plan_batch", {"contract_paths": paths, "run_dir": str(smoke_copy)}))
     plan = plan_sequence(paths, str(smoke_copy))
-    assert resp["result"] == json.loads(plan.to_json())  # to_dict() summaries, not dataclasses.asdict
+    # to_dict() summaries, not dataclasses.asdict; structured BatchPlan fields match to_dict() 1:1
+    # (consensus: only diagnostic error/warning text is host-path scrubbed).
+    assert resp["result"] == json.loads(plan.to_json())
     assert resp["result"]["assemble"]["cache"] == "hit"
     assert [s["shot_id"] for s in resp["result"]["shots"]] == list(SHOT_IDS)
     json.dumps(resp, allow_nan=False)
@@ -709,3 +713,59 @@ def test_plan_sequence_relative_paths_preserved(monkeypatch: pytest.MonkeyPatch,
     assert plan.shots[0].contract_path == "fx/shot_01_dialogue.json"
     assert plan.run_dir == "run"
     assert plan.runs_dir == "run"
+
+
+# --- Pass 2 Should-Fix 8: doctor / plan_batch success host-path leaks -------------
+_RPC_HOST_MARKERS = ("/tmp/", "/workspace", "/home/box", "../")
+
+
+def test_rpc_doctor_does_not_leak_host_paths() -> None:
+    resp = handle_rpc_request(_req("doctor"))
+    assert "result" in resp and "checks" in resp["result"]
+    text = json.dumps(resp)
+    for marker in _RPC_HOST_MARKERS:
+        assert marker not in text, (marker, text)
+    python_check = next(c for c in resp["result"]["checks"] if c["name"] == "python")
+    assert "requires >= 3.11" in python_check["detail"]
+
+
+def test_rpc_doctor_sanitizes_hostile_doctor_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = {
+        "passed": True,
+        "checks": [{"name": "python", "detail": "3.12 (/tmp/eng-venv/bin/python); requires >= 3.11"},
+                    {"name": "x", "detail": "see /workspace/a/b.txt and ../../home/box/c"}],
+        "warnings": ["/home/box/warn"],
+    }
+    monkeypatch.setattr(json_rpc, "run_doctor", lambda: fake)
+    resp = handle_rpc_request(_req("doctor"))
+    text = json.dumps(resp)
+    for marker in _RPC_HOST_MARKERS:
+        assert marker not in text, (marker, text)
+    assert resp["result"]["checks"][0]["detail"] == "3.12 (python); requires >= 3.11"
+
+
+def test_rpc_plan_batch_success_does_not_leak_host_paths(
+    fixtures_copy: Path, smoke_copy: Path, tmp_path: Path
+) -> None:
+    bad = json.loads((fixtures_copy / SHOT_FILES[0]).read_text())
+    bad["asset_pack"] = "/workspace/secret/pack"
+    (fixtures_copy / SHOT_FILES[0]).write_text(json.dumps(bad))
+    bridge = json.loads((fixtures_copy / SHOT_FILES[1]).read_text())
+    bridge["blueprint"]["image"] = "/home/box/secret/missing_hero.png"
+    (fixtures_copy / SHOT_FILES[1]).write_text(json.dumps(bridge))
+    paths = [str(p) for p in _contracts(fixtures_copy)]
+    resp = handle_rpc_request(_req("plan_batch", {"contract_paths": paths, "run_dir": str(smoke_copy)}))
+    assert "result" in resp, resp
+    result = resp["result"]
+    assert result["valid"] is False
+    shot_errors = " ".join(e for s in result["shots"] for e in s["errors"])
+    assert "pack" in shot_errors and "missing_hero.png" in shot_errors
+    # Consensus: structured path fields stay 1:1 with plan_sequence(...).to_dict() (portable
+    # relative paths); every diagnostic error string is still scrubbed of host paths.
+    expected = plan_sequence(paths, str(smoke_copy)).to_dict()
+    assert result["run_dir"] == expected["run_dir"]
+    assert [s["contract_path"] for s in result["shots"]] == [s["contract_path"] for s in expected["shots"]]
+    diagnostics = " ".join([*shot_errors.split("  "), *result["errors"], *result.get("warnings", [])])
+    for marker in (*_RPC_HOST_MARKERS, str(tmp_path)):
+        assert marker not in diagnostics, (marker, diagnostics)
+    assert result == json_rpc._sanitize_plan_diagnostics(expected)

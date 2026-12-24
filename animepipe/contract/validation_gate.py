@@ -8,6 +8,7 @@ ValidationGate, Keeper.
 from __future__ import annotations
 
 import json
+import math
 import re
 import wave
 from dataclasses import dataclass, field
@@ -149,6 +150,40 @@ class ValidationGate:
                         f"post.upscale == 'ffmpeg_lanczos' in v0, got {post.get('upscale')!r}"
                     )
 
+        # (a2) Kling 4.0 / 4.5 duration and screen_direction_lock guards
+        if route == "BlueprintRoute" and isinstance(blueprint, dict) and blueprint.get("provider") == "kling":
+            # Omitted blueprint.model defaults to kling-4.0 (the default production model).
+            kmodel = str(blueprint.get("model") or "kling-4.0").strip().lower()
+            gap_bridge = blueprint.get("gap_bridge_s")
+            is_gap_bridge = (
+                isinstance(gap_bridge, (int, float)) and not isinstance(gap_bridge, bool) and 0.5 <= gap_bridge <= 2.0
+            )
+            if not math.isfinite(duration):
+                errors.append(f"kling_guard: duration_s must be a finite number, got {duration}")
+            elif kmodel == "kling-4.0" and not ((3.0 <= duration or is_gap_bridge) and duration <= 30.0):
+                # gap_bridge_s (0.5-2.0s) exempts only the lower floor, never the upper bound.
+                errors.append(f"kling_guard: kling-4.0 requires 3 <= duration_s <= 30, got {duration}")
+            elif kmodel == "kling-4.5-preview" and not ((3.0 <= duration or is_gap_bridge) and duration <= 45.0):
+                errors.append(f"kling_guard: kling-4.5-preview requires 3 <= duration_s <= 45, got {duration}")
+            elif kmodel not in ("kling-4.0", "kling-4.5-preview", "kling-3.0", "kling-2.6"):
+                errors.append(f"kling_guard: unsupported blueprint.model {kmodel!r}")
+        audio_map_vg = contract.get("audio") if isinstance(contract.get("audio"), dict) else {}
+        if (
+            "native_audio_post_policy" in contract
+            and "native_audio_post_policy" in audio_map_vg
+            and contract["native_audio_post_policy"] != audio_map_vg["native_audio_post_policy"]
+        ):
+            errors.append(
+                "audio_policy: top-level native_audio_post_policy "
+                f"{contract['native_audio_post_policy']!r} conflicts with audio.native_audio_post_policy "
+                f"{audio_map_vg['native_audio_post_policy']!r}"
+            )
+
+        sdl = contract.get("screen_direction_lock")
+        if isinstance(sdl, dict) and isinstance(sdl.get("entity_a"), dict) and isinstance(sdl.get("entity_b"), dict):
+            if sdl["entity_a"].get("side") == sdl["entity_b"].get("side"):
+                errors.append("screen_direction_lock: entity_a and entity_b cannot share the same side")
+
         # (b) $0 budget gate
         execution_mode = blueprint.get("execution_mode") if isinstance(blueprint, dict) else None
         estimated = float(budget["estimated_cost_usd"])
@@ -286,6 +321,26 @@ class ValidationGate:
                 if isinstance(val, str) and val and not Path(val).is_file():
                     errors.append(f"puppet_files: puppet.{key} not found: {val}")
         return errors
+
+    # -------------------------------------------------------------- Pre-Roll Lint Pack
+    def validate_preroll(
+        self,
+        prompt: str,
+        contract: dict,
+        *,
+        asset_pack: dict | None = None,
+        prompt_brief: dict | None = None,
+        model: str | None = None,
+    ) -> ValidationResult:
+        """Run the 18-check Pre-Roll Lint Pack fail-closed (any Fail blocks roll)."""
+        from animepipe.skinning.preroll_lint import run_preroll_lint
+
+        report = run_preroll_lint(
+            prompt, contract, asset_pack=asset_pack, prompt_brief=prompt_brief, model=model
+        )
+        errors = [f"preroll_lint:{f.code}: {f.message}" for f in report.fail_findings]
+        warnings = [f"preroll_lint:{f.code}: {f.message}" for f in report.warn_findings]
+        return ValidationResult(passed=report.passed, errors=errors, warnings=warnings)
 
     # -------------------------------------------------------------- BeatSheet
     def validate_beat_sheet(self, beat_sheet: dict, shot_contracts: list[dict]) -> ValidationResult:

@@ -128,6 +128,7 @@ from animepipe.skinning.ingest import ingest_clip
 from animepipe.skinning.prompt_compiler import (
     OVERFLOW_POLICIES as PROMPT_OVERFLOW_POLICIES,
     compile_provider_prompt,
+    compile_structured_prompt,
 )
 
 from animepipe.adapter.fan_loop import build_fan_response_pack, triage_fan_prompt
@@ -231,6 +232,9 @@ def _build_skin_provider(contract: dict) -> Any:
     budget = contract.get("budget") or {}
     allow_paid = bool(budget.get("allow_paid", False))
     return get_skin_provider(name, allow_paid=allow_paid, execution_mode=execution_mode)
+
+
+PROMPT_COMPILE_KLING_MODELS: tuple[str, ...] = ("kling-4.0", "kling-4.5-preview", "kling-3.0", "kling-2.6")
 
 
 class CliError(Exception):
@@ -1200,17 +1204,79 @@ def cmd_hygiene(args: argparse.Namespace) -> tuple[dict, int]:
     return {"command": "hygiene", **payload}, (0 if report.passed else 1)
 
 
+def _safe_cli_label(path: Any) -> str:
+    """Basename-only, surrogate-safe label (never leaks host directories)."""
+    name = str(path).replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+    if name in ("", ".", ".."):
+        name = "<invalid>"
+    return name.encode("utf-8", "replace").decode("utf-8")
+
+
+def _read_json_sanitized(path: str | Path) -> Any:
+    """Like _read_json, but error messages name only the file basename."""
+    p = Path(path)
+    label = _safe_cli_label(path)
+    if p.is_dir():
+        raise CliError(f"path is a directory, not a file: {label}")
+    if not p.is_file():
+        raise CliError(f"file not found: {label}")
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise CliError(f"not valid JSON: {label}: {exc.msg} (line {exc.lineno})") from exc
+    except (UnicodeDecodeError, OSError, RecursionError) as exc:
+        raise CliError(f"cannot read JSON file: {label}: {type(exc).__name__}") from exc
+
+
 def cmd_prompt_compile(args: argparse.Namespace) -> tuple[dict, int]:
     contract_path = Path(args.contract)
-    contract_doc = _read_json(contract_path)
+    contract_doc = _read_json_sanitized(contract_path)
     if not isinstance(contract_doc, dict):
         raise CliError("ShotContract must be a JSON object")
     beat_doc: dict | None = None
     if args.beat_sheet:
-        raw_beat = _read_json(args.beat_sheet)
+        raw_beat = _read_json_sanitized(args.beat_sheet)
         if not isinstance(raw_beat, dict):
             raise CliError("BeatSheet must be a JSON object")
         beat_doc = raw_beat
+    asset_doc: dict | None = None
+    if getattr(args, "asset_pack", None):
+        raw_pack = _read_json_sanitized(Path(args.asset_pack))
+        if not isinstance(raw_pack, dict):
+            raise CliError("AssetPack must be a JSON object")
+        asset_doc = raw_pack
+    bp_prov = (contract_doc.get("blueprint") or {}).get("provider") if isinstance(contract_doc.get("blueprint"), dict) else None
+    eff_prov = args.provider or bp_prov
+    use_structured = bool(
+        getattr(args, "structured", False)
+        or getattr(args, "asset_pack", None)
+        or getattr(args, "prompt_brief", None)
+        or getattr(args, "model", None)
+        or eff_prov == "kling"
+    )
+    cli_model = getattr(args, "model", None)
+    if cli_model is not None and cli_model not in PROMPT_COMPILE_KLING_MODELS:
+        raise CliError(
+            f"unknown --model {cli_model!r}; supported: {', '.join(PROMPT_COMPILE_KLING_MODELS)}"
+        )
+    bp_model = (contract_doc.get("blueprint") or {}).get("model") if isinstance(contract_doc.get("blueprint"), dict) else None
+    if use_structured and bp_model is not None and bp_model not in PROMPT_COMPILE_KLING_MODELS:
+        raise CliError(
+            f"unknown blueprint.model {bp_model!r}; supported: {', '.join(PROMPT_COMPILE_KLING_MODELS)}"
+        )
+    if use_structured:
+        compiled_s = compile_structured_prompt(
+            contract_doc,
+            asset_pack=asset_doc,
+            beat_sheet=beat_doc,
+            prompt_brief_path=getattr(args, "prompt_brief", None),
+            provider=args.provider,
+            model=getattr(args, "model", None),
+            strict=False,
+        )
+        payload = compiled_s.to_dict()
+        ok = bool(compiled_s.passed)
+        return {"command": "prompt-compile", **payload, "passed": ok}, (0 if ok else 1)
     compiled = compile_provider_prompt(
         contract_doc,
         beat_sheet=beat_doc,
@@ -2604,6 +2670,10 @@ def build_parser() -> argparse.ArgumentParser:
     pc.add_argument("--provider", default=None)
     pc.add_argument("--performance-recipe", default=None)
     pc.add_argument("--max-chars", type=int, default=None)
+    pc.add_argument("--asset-pack", default=None)
+    pc.add_argument("--prompt-brief", default=None)
+    pc.add_argument("--model", default=None)
+    pc.add_argument("--structured", action="store_true")
     pc.add_argument("--on-overflow", choices=list(PROMPT_OVERFLOW_POLICIES), default="error")
 
     bc = sub.add_parser("brief-compile", help="validate and compile a structured brief into a $0 contract or sequence")

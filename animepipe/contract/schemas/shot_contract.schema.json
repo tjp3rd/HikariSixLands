@@ -32,7 +32,7 @@
     "duration_s": {
       "type": "number",
       "exclusiveMinimum": 0,
-      "maximum": 15
+      "maximum": 45
     },
     "fps": {
       "type": "integer",
@@ -119,6 +119,20 @@
         },
         "is_voice": {
           "type": "boolean"
+        },
+        "audio_mode": {
+          "type": "string",
+          "enum": [
+            "diegetic_foley_only",
+            "native_lipsync_dialogue"
+          ]
+        },
+        "native_audio_post_policy": {
+          "type": "string",
+          "enum": [
+            "strip_after_sync",
+            "keep_foley_bed_48k"
+          ]
         }
       }
     },
@@ -561,7 +575,7 @@
         },
         "keyframes": {
           "type": "array",
-          "maxItems": 4,
+          "maxItems": 10,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -583,7 +597,7 @@
         },
         "reference_images": {
           "type": "array",
-          "maxItems": 14,
+          "maxItems": 15,
           "items": {
             "type": "string",
             "minLength": 1
@@ -632,6 +646,72 @@
           "type": "string",
           "minLength": 1,
           "description": "Optional provider-specific target resolution (e.g. '480p', '720p', '768p' for seedance)."
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elements": {
+          "type": "array",
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "images"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "images": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "feature_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "base_video": {
+          "$ref": "#/$defs/kling_video_path"
+        },
+        "reference_board": {
+          "$ref": "#/$defs/reference_board"
+        },
+        "draft_task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draft_created_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "conversion_target": {
+          "type": "string",
+          "enum": [
+            "480p_draft",
+            "1080p_conversion"
+          ]
+        },
+        "draft_resolution": {
+          "type": "string",
+          "enum": [
+            "480p",
+            "1080p"
+          ]
         }
       }
     },
@@ -768,13 +848,246 @@
           "default": 0
         }
       }
+    },
+    "camera_continuity_mode": {
+      "type": "string",
+      "enum": [
+        "continuous_single_take",
+        "hard_cut_multi_shot",
+        "unbroken_long_take"
+      ]
+    },
+    "screen_direction_lock": {
+      "$ref": "#/$defs/screen_direction_lock"
+    },
+    "kinetic_signature": {
+      "$ref": "#/$defs/kinetic_signature"
+    },
+    "acoustic_signature": {
+      "$ref": "#/$defs/acoustic_signature"
+    },
+    "native_audio_post_policy": {
+      "type": "string",
+      "enum": [
+        "strip_after_sync",
+        "keep_foley_bed_48k"
+      ],
+      "default": "strip_after_sync"
+    },
+    "allow_fog": {
+      "type": "boolean",
+      "default": false
+    },
+    "audio_mode": {
+      "type": "string",
+      "enum": [
+        "diegetic_foley_only",
+        "native_lipsync_dialogue"
+      ],
+      "default": "diegetic_foley_only"
     }
   },
   "$defs": {
     "kling_video_path": {
-      "type": "string",
-      "minLength": 1,
-      "description": "kling only: source video for video_to_video / motion_control."
+      "description": "kling only: source video for video_to_video / motion_control, or a Kling 4.0 video ref. Either a path string or an object carrying optional duration_s metadata (Kling 4.0 video refs must be <= 30s).",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uri": {
+              "type": "string",
+              "minLength": 1
+            },
+            "duration_s": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "path"
+              ]
+            },
+            {
+              "required": [
+                "uri"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "screen_direction_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "vector"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "vector": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ]
+        }
+      }
+    },
+    "screen_direction_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entity_a": {
+          "$ref": "#/$defs/screen_direction_entry"
+        },
+        "entity_b": {
+          "$ref": "#/$defs/screen_direction_entry"
+        },
+        "axis_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "kinetic_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weight_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stance_geometry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attack_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forbidden_motion_primitives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "background_inertia_rule": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "acoustic_signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pitch_register": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signature_foley": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "breath_effort_profile": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reference_board": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template": {
+          "type": "string",
+          "enum": [
+            "single_take_scale_board",
+            "multi_cut_turnaround_board"
+          ]
+        },
+        "head_trim_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "panel_id",
+              "quadrant",
+              "role"
+            ],
+            "properties": {
+              "panel_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quadrant": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entity": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "character",
+                  "prop",
+                  "environment",
+                  "scale",
+                  "turnaround"
+                ]
+              },
+              "landmarks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -955,6 +1268,35 @@
                 ]
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "blueprint": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "const": "kling"
+                }
+              },
+              "required": [
+                "provider"
+              ]
+            }
+          },
+          "required": [
+            "blueprint"
+          ]
+        }
+      },
+      "then": {
+        "properties": {
+          "duration_s": {
+            "maximum": 15
           }
         }
       }
