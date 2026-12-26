@@ -1,4 +1,4 @@
-"""Deterministic 18-check Pre-Roll Lint Pack (12 Fail + 6 Warn) for Kling 4.x/4.5.
+"""Deterministic 20-check Pre-Roll Lint Pack (12 Fail + 8 Warn) for Kling 4.x/4.5.
 
 Pure standard library, $0, offline, zero network calls, zero circular imports.
 Imported by prompt_compiler.py, validation_gate.py, and kling_provider.py.
@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 SEVERITY_FAIL = "fail"
@@ -77,12 +77,14 @@ ALL_PREROLL_CODES: tuple[str, ...] = (
     "PREROLL_16_HIGH_RISK_MOTION_ENTROPY",
     "PREROLL_17_OPTICAL_FINISHING_IN_POST",
     "PREROLL_18_SAKUGA_EMPTY_FOLEY",
+    "PREROLL_19_THIN_ARTICULATED_PROP_HAZARD",
+    "PREROLL_20_CAMERA_CUE_COVERAGE",
 )
 
 
 @dataclass(frozen=True)
 class PreRollLintFinding:
-    """One deterministic finding from the 18-check Pre-Roll Lint Pack."""
+    """One deterministic finding from the 20-check Pre-Roll Lint Pack."""
 
     code: str
     severity: str
@@ -95,9 +97,10 @@ class PreRollLintFinding:
 
 @dataclass(frozen=True)
 class PreRollLintReport:
-    """Aggregate result of the 18-check Pre-Roll Lint Pack."""
+    """Aggregate result of the Pre-Roll Lint Pack (plus non-blocking telemetry)."""
 
     findings: tuple[PreRollLintFinding, ...] = ()
+    telemetry: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def fail_findings(self) -> tuple[PreRollLintFinding, ...]:
@@ -117,6 +120,7 @@ class PreRollLintReport:
             "fail_count": len(self.fail_findings),
             "warn_count": len(self.warn_findings),
             "findings": [f.to_dict() for f in self.findings],
+            "telemetry": dict(self.telemetry),
         }
 
 
@@ -201,6 +205,185 @@ def _prose_duration_conflicts(text: str, duration_s: float) -> list[str]:
     return out
 
 
+# Timestamp ranges ("0.0-4.0s", "40.5-45.0s", "01 | 0.00-5.50") and clock stamps ("0:05")
+# are beat markers, never prompt-level duration declarations.
+# Dash class: hyphen-minus, en dash, em dash, unicode minus, horizontal bar.
+_RANGE_DASH = r"[-\u2013\u2014\u2212\u2015]"
+_TIMESTAMP_RANGE_RE = re.compile(
+    rf"\b\d{{1,3}}(?:\.\d+)?\s*s?\s*{_RANGE_DASH}\s*\d{{1,3}}(?:\.\d+)?\s*s?\b",
+    re.IGNORECASE,
+)
+# "to" ranges are beat markers only on a timeline beat line ("01 | 0.00 to 5.50"); prose such as
+# "runs 0 to 30 seconds" or "Range 5 to 10 seconds." stays a duration declaration.
+_BEAT_TO_RANGE_RE = re.compile(
+    r"(?:^|(?<=\n))[ \t]*\d{1,2}\s*\|\s*\d{1,3}(?:\.\d+)?\s*s?\s*to\s*\d{1,3}(?:\.\d+)?\s*s?\b",
+    re.IGNORECASE,
+)
+_CLOCK_STAMP_RE = re.compile(r"\b\d{1,2}:\d{2}(?:\.\d+)?\b")
+
+
+def _mask_timestamps(text: str) -> str:
+    """Blank beat timestamp ranges and clock stamps so they cannot read as durations."""
+    masked = _TIMESTAMP_RANGE_RE.sub(lambda m: " " * len(m.group(0)), text)
+    masked = _BEAT_TO_RANGE_RE.sub(lambda m: " " * len(m.group(0)), masked)
+    return _CLOCK_STAMP_RE.sub(lambda m: " " * len(m.group(0)), masked)
+
+
+_SPEED_RAMP_RE = re.compile(r"speed[\s-]?ramp", re.IGNORECASE)
+# Affirmative single-climax exception only: "except the single brief climax speed-ramp".
+# Bare ("except speed-ramp"), plural/universal ("every", "all", "two", "multiple", "any"),
+# negated ("except no ..."), and plural "speed-ramps" forms never qualify.
+_REALTIME_EXCEPTION_RE = re.compile(
+    r"\b(?:real[\s-]?time|full[\s-]?speed|normal[\s-]?speed)\b[^.;\n]{0,80}?"
+    r"(?<!\bnot\s)(?<!\bnever\s)\bexcept(?:ing)?\s+"
+    r"(?:(?:a|the|one)\s+)?(?:(?:single|brief)\s+){0,2}climax\s+speed[\s-]?ramp\b(?!s)",
+    re.IGNORECASE,
+)
+
+
+def _slow_motion_hits(text: str) -> list[str]:
+    """Slow-motion tokens that are not negated ("no slow motion") mentions."""
+    low = text.lower()
+    hits: list[str] = []
+    for tok in SLOW_MO_TOKENS:
+        for m in re.finditer(re.escape(tok), low):
+            before = low[max(0, m.start() - 12):m.start()]
+            # Strict adjacency (matches the pre-upgrade behavior): "no slow motion" is negated,
+            # but "no hero slow motion" still describes a slow-motion beat.
+            if re.search(r"\b(?:no|zero|without|never)[\s-]+$", before):
+                continue
+            hits.append(tok)
+    return hits
+
+
+THIN_ARTICULATED_PROP_RE = re.compile(r"\b(?:chains?|whips?|tassels?|flails?)\b", re.IGNORECASE)
+_PROP_NEGATION_RE = re.compile(
+    r"(?:\b(?:no|zero|without|never|not|avoid|avoids|avoiding)\b|\bfree\s+(?:of|from)\b)"
+    r"\s*[:\-]?\s*(?:[\w-]+\s+){0,2}$",
+    re.IGNORECASE,
+)
+# Post-mention negation: "chains are absent", "the whip is missing".
+_PROP_ABSENT_AFTER_RE = re.compile(
+    r"^\s*(?:(?:is|are|was|were|be)\s+)?(?:absent|missing)\b|^\s*(?:is|are|was|were)\s+(?:not\s+present|gone)\b",
+    re.IGNORECASE,
+)
+HIGH_VELOCITY_RE = re.compile(
+    r"\b(?:high[\s-]velocity|high[\s-]speed|fast|rapid(?:ly)?|violent(?:ly)?|explosive(?:ly)?|"
+    r"lash(?:es|ing|ed)?|whips|whipping|swings?|swinging|spins?|spinning|snaps?|snapping|"
+    r"flies|flying|hurls?|hurling|dash(?:es|ing)?|shoots|shooting|flings?|flinging|"
+    r"thrash(?:es|ing)?|combat|clash(?:es|ing)?|strikes?|slash(?:es|ing)?)\b",
+    re.IGNORECASE,
+)
+# Genuine prop-rigidity / anchor language only. Bare "solid" counts only before a prop material
+# or prop noun ("solid steel blade", "solid iron"); terrain ("solid ground/stone/floor") never counts.
+_PROP_ANCHOR_RE = re.compile(
+    r"\b(?:rigid(?:ly)?|single[\s-]piece|one[\s-]piece|anchored|anchors|anchoring|(?:fixed|rigid|locked)\s+anchor|anchor\s+(?:lock|point)|locked\s+to|"
+    r"firmly\s+attached|fixed\s+to|stiff|"
+    r"solid[\s-](?:steel|iron|metal|wooden|wood|brass|bronze|blade|shaft|haft|hilt|rod|staff|spear|prop))\b",
+    re.IGNORECASE,
+)
+_ANCHOR_NEGATION_RE = re.compile(
+    r"\b(?:no|not|never|without|zero|non|un)\b[\s-]*$|\bnon-$",
+    re.IGNORECASE,
+)
+
+
+def _has_prop_anchor(text: str) -> bool:
+    """True when an un-negated, genuine prop-rigidity or anchor phrase is present."""
+    for m in _PROP_ANCHOR_RE.finditer(text):
+        before = text[max(0, m.start() - 16):m.start()]
+        if _ANCHOR_NEGATION_RE.search(before):
+            continue
+        return True
+    return False
+
+
+# Noun-phrase determiners for the plural noun "whips". Lowercase only, so a
+# capitalized entity label such as "Hero A whips the spear" stays a verb.
+_WHIP_NOUN_DETERMINER_RE = re.compile(
+    r"(?:\b(?:a|an|the|its|his|her|their|two|three|several|many)\s+|(?:^|[.!?]\s+|[\n|]\s*)(?:A|An|The)\s+)$"
+)
+
+
+def _thin_prop_mentions(text: str) -> list[str]:
+    """Non-negated thin articulated prop mentions (camera whip-pans and chiburi flicks excluded)."""
+    out: list[str] = []
+    for m in THIN_ARTICULATED_PROP_RE.finditer(text):
+        word = m.group(0).lower()
+        before = text[max(0, m.start() - 40):m.start()]
+        after = text[m.end():m.end() + 12]
+        if _PROP_NEGATION_RE.search(before):
+            continue
+        if _PROP_ABSENT_AFTER_RE.search(text[m.end():m.end() + 24]):
+            continue
+        if word.startswith("whip"):
+            if re.match(r"[\s-]*(?:pan|tilt|zoom)", after, re.IGNORECASE):
+                continue
+            if re.search(r"chiburi[\s-]+$", before, re.IGNORECASE):
+                continue
+            # Verb uses ("streaks whip across", "camera whips past") are motion, not a prop.
+            if word == "whip" and re.match(
+                r"\s+(?:across|past|through|around|over|into|toward|towards|by|behind|along)\b", after, re.IGNORECASE
+            ):
+                continue
+            if re.search(r"\b(?:camera|wind)\s+$", before, re.IGNORECASE):
+                continue
+            if word == "whips" and not _WHIP_NOUN_DETERMINER_RE.search(before):
+                continue
+        out.append(word)
+    return out
+
+
+CAMERA_CUE_RE = re.compile(
+    r"\b(?:cameras?|framing|framed|close[\s-]?ups?|wide\s+shot|medium\s+shot|medium-wide|"
+    r"low[\s-]angle|high[\s-]angle|worm'?s[\s-]eye|bird'?s[\s-]eye|overhead\s+shot|"
+    r"crash[\s-]?zooms?|whip[\s-]?pans?|handheld|dolly|tracking\s+shot|rack\s+focus|"
+    r"lens(?:[\s-]plane)?|push[\s-]in|pull[\s-]back|pulls?\s+(?:slowly\s+)?back|"
+    r"crane\s+shot|over[\s-]the[\s-]shoulder)\b",
+    re.IGNORECASE,
+)
+
+
+# Compiler boilerplate "Camera continuity: <mode>" is a continuity-mode label, never camera direction.
+_CAMERA_CONTINUITY_BOILERPLATE_RE = re.compile(r"\bcameras?\s+continuity\b", re.IGNORECASE)
+
+
+def _camera_cue_text(text: str) -> str:
+    """Blank the ``Camera continuity`` boilerplate so it cannot count as a camera cue."""
+    return _CAMERA_CONTINUITY_BOILERPLATE_RE.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def prompt_telemetry(prompt: str) -> dict[str, Any]:
+    """Non-blocking prompt telemetry: block char shares, timed beats, camera cues, speed-ramps.
+
+    ``camera_cue_count`` ignores the compiler's ``Camera continuity:`` boilerplate. Non-``str``
+    input raises ``ValueError``, the same convention ``run_preroll_lint`` uses.
+    """
+    if not isinstance(prompt, str):
+        raise ValueError(f"prompt must be a string, got {type(prompt).__name__}")
+    seq_block = _extract_block(prompt, "[Sequence of Events]")
+    overall_block = _extract_block(prompt, "[Overall Settings]")
+    constraints_text, constraints_pos = _extract_constraints(prompt)
+    total = len(prompt)
+    spans = _parse_timeline(seq_block)
+    seq_chars = len(seq_block)
+    body_end = constraints_pos if constraints_pos >= 0 else total
+    setup_chars = max(0, body_end - seq_chars)
+    camera_hits = CAMERA_CUE_RE.findall(_camera_cue_text(overall_block) + "\n" + _camera_cue_text(seq_block))
+    beats_with_camera = sum(1 for _, _, line in spans if CAMERA_CUE_RE.search(_camera_cue_text(line)))
+    return {
+        "char_count": total,
+        "sequence_chars": seq_chars,
+        "sequence_share": round(seq_chars / total, 4) if total else 0.0,
+        "setup_share": round(setup_chars / total, 4) if total else 0.0,
+        "timed_beat_count": len(spans),
+        "camera_cue_count": len(camera_hits),
+        "beats_with_camera_cue": beats_with_camera,
+        "speed_ramp_mentions": len(_SPEED_RAMP_RE.findall(prompt)),
+        "slow_motion_banned": "no slow motion" in constraints_text.lower(),
+    }
+
+
 def run_preroll_lint(
     prompt: str,
     shot_contract: Mapping[str, Any],
@@ -210,7 +393,7 @@ def run_preroll_lint(
     model: str | None = None,
     extra_ip_terms: Iterable[str] = (),
 ) -> PreRollLintReport:
-    """Run all 18 deterministic Pre-Roll Lint checks (12 Fail + 6 Warn)."""
+    """Run all deterministic Pre-Roll Lint checks (12 Fail + 8 Warn) and attach telemetry."""
     if not isinstance(prompt, str):
         raise ValueError(f"prompt must be a string, got {type(prompt).__name__}")
     if not isinstance(shot_contract, Mapping):
@@ -254,7 +437,7 @@ def run_preroll_lint(
     if duration_invalid:
         add("PREROLL_01_DURATION_AND_PARAMS", SEVERITY_FAIL, "duration_s must be a finite number", "duration_s")
     if duration_s is not None:
-        for phrase in _prose_duration_conflicts(body_no_constraints, duration_s):
+        for phrase in _prose_duration_conflicts(_mask_timestamps(body_no_constraints), duration_s):
             add("PREROLL_01_DURATION_AND_PARAMS", SEVERITY_FAIL, f"prompt duration {phrase!r} conflicts with contract duration_s {duration_s}", "duration_s")
             break
     if eff_model == "kling-4.5-preview":
@@ -318,7 +501,11 @@ def run_preroll_lint(
             if tok in lower_prompt:
                 add("PREROLL_04_MOOD_TEMPO_CONFLICT", SEVERITY_FAIL, f"dramatic shot carries sakuga anti-idle token {tok!r}", "constraints")
                 break
-    if ("real-time" in overall_block.lower() or "no slow motion" in constraints_text.lower()) and any(t in seq_block.lower() for t in SLOW_MO_TOKENS):
+    slow_hits = _slow_motion_hits(seq_block)
+    banned = "no slow motion" in constraints_text.lower() or "no slow-mo" in constraints_text.lower()
+    realtime_setting = "real-time" in overall_block.lower() or "real time" in overall_block.lower()
+    ramp_exception = bool(_REALTIME_EXCEPTION_RE.search(overall_block))
+    if slow_hits and (banned or (realtime_setting and not ramp_exception)):
         add("PREROLL_04_MOOD_TEMPO_CONFLICT", SEVERITY_FAIL, "beat requests slow motion against real-time setting", "sequence_of_events")
 
     # 5. Fail: [Audio] music exclusion, diegetic_foley_only violations, orphan foley cues
@@ -490,10 +677,8 @@ def run_preroll_lint(
             continue
         if dur < 1.5:
             add("PREROLL_14_BEAT_DURATION_BOUNDS", SEVERITY_WARN, f"beat {start:.2f}-{end:.2f}s shorter than 1.5s", "sequence_of_events")
-            break
-        if shot_mood in ("sakuga", "combat") and dur > 6.0:
+        elif shot_mood in ("sakuga", "combat") and dur > 6.0:
             add("PREROLL_14_BEAT_DURATION_BOUNDS", SEVERITY_WARN, f"dense combat beat {start:.2f}-{end:.2f}s exceeds 6.0s", "sequence_of_events")
-            break
 
     # 15. Warn: Fewer than 3 persistent landmarks on clips > 10s or continuous_single_take
     if (duration_s is not None and duration_s > 10.0) or continuity == "continuous_single_take":
@@ -524,7 +709,27 @@ def run_preroll_lint(
         if not has_foley:
             add("PREROLL_18_SAKUGA_EMPTY_FOLEY", SEVERITY_WARN, "sakuga combat shot has empty foley list", "audio")
 
-    return PreRollLintReport(findings=tuple(findings))
+    # 19. Warn: thin articulated multi-link / trailing prop under high-velocity motion without a rigid anchor
+    props = _thin_prop_mentions(body_no_constraints)
+    if props and HIGH_VELOCITY_RE.search(seq_block or body_no_constraints) and not _has_prop_anchor(body_no_constraints):
+        add(
+            "PREROLL_19_THIN_ARTICULATED_PROP_HAZARD",
+            SEVERITY_WARN,
+            f"thin articulated prop ({', '.join(sorted(set(props)))}) under high-velocity motion without a rigid/single-piece or anchor lock",
+            "sequence_of_events",
+        )
+
+    # 20. Warn: multi-beat prompt (>=3 timed beats) with zero camera/framing cues
+    telemetry = prompt_telemetry(prompt)
+    if telemetry["timed_beat_count"] >= 3 and telemetry["camera_cue_count"] == 0:
+        add(
+            "PREROLL_20_CAMERA_CUE_COVERAGE",
+            SEVERITY_WARN,
+            f"{telemetry['timed_beat_count']} timed beats with zero camera/framing cues",
+            "sequence_of_events",
+        )
+
+    return PreRollLintReport(findings=tuple(findings), telemetry=telemetry)
 
 
 __all__ = [
@@ -534,6 +739,7 @@ __all__ = [
     "SEVERITY_WARN",
     "PreRollLintFinding",
     "PreRollLintReport",
+    "prompt_telemetry",
     "normalize_continuity_mode",
     "run_preroll_lint",
 ]

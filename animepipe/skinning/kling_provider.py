@@ -268,7 +268,7 @@ class KlingProvider:
         model: str | None = None,
         base_dir: str | Path | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
-        """Compile 4-block prompt, run 18-check Pre-Roll Lint fail-closed, and build Kling 4.0/4.5 payload."""
+        """Compile 4-block prompt, run 20-check Pre-Roll Lint fail-closed, and build Kling 4.0/4.5 payload."""
         from animepipe.skinning.prompt_compiler import compile_structured_prompt
 
         bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}

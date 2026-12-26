@@ -30,7 +30,7 @@ and pre-roll verification:
 | --- | --- |
 | `Prompt Brief` | The provider-agnostic sidecar JSON artifact (`<shot_id>.prompt_brief.json`) compiled from a validated `ShotContract`, `BeatSheet`, and `AssetPack` before any provider adapter formats it. |
 | `Model Routing Matrix` | The deterministic table mapping shot duration, reference density, and control requirements to the target `SkinProvider` model (for example Kling 4.0 Native Omni vs Kling 4.5 Preview). |
-| `Pre-Roll Lint Pack` | The deterministic 18-check gate (12 Fail + 6 Warn) run in `ValidationGate` / `prompt_compiler.py` before any roll to block structural, timeline, cardinality, and audio defects. |
+| `Pre-Roll Lint Pack` | The deterministic 20-check gate (12 Fail + 8 Warn) run in `ValidationGate` / `prompt_compiler.py` before any roll to block structural, timeline, cardinality, and audio defects. |
 | `Reference Board Policy` | The first-frame multi-panel grid specification (`<= 6` panels at `480p`, `<= 8` at `1080p+`, solid black gutters >= 6 px, clean header-free PNG default, `<board_stem>.panel_map.json` sidecar, `+1 s` pad + `trim_reference_board_head`). |
 | `Periodic Anchor Re-Injection` | Re-stating key subject silhouette/prop anchors and persistent environmental landmarks across beats in long takes so appearance tokens do not drift under motion blur or occlusion. |
 | `Prompt-vs-PostRecipe Split` | Keeping optical finishing (`film grain`, `chromatic aberration`, `halation`, `vignette`, `hit_stop`, `impact_flash`, `camera_shake`, grade, LUFS mastering) in deterministic `PostRecipe` instead of spending prompt tokens on post effects. |
