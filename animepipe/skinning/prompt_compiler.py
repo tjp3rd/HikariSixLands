@@ -32,7 +32,7 @@ import re
 import unicodedata
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 import jsonschema
@@ -58,6 +58,18 @@ PROVIDER_PROMPT_LIMITS: dict[str, int] = {
     "runway": 2000,
     "generic": 2000,
 }
+
+# Official Kling model prompt budgets (characters). Kling 4.0 accepts up to 8,000
+# tokens (~26,000 English chars); Kling 4.5 Preview up to 16,000 tokens (~52,000
+# English chars). "compact" keeps the conservative API-safe ceiling; "structured"
+# and "master" use the official model budget. These apply only when a Kling 4.x
+# model (or explicit profile) is supplied; otherwise the legacy defaults hold.
+KLING_MODEL_PROMPT_BUDGETS: dict[str, dict[str, int]] = {
+    "kling-4.0": {"compact": 4000, "structured": 26000, "master": 26000},
+    "kling-4.5-preview": {"compact": 4000, "structured": 52000, "master": 52000},
+}
+PROMPT_BUDGET_PROFILES: tuple[str, ...] = ("compact", "structured", "master")
+STRUCTURED_PROMPT_DEFAULT_LIMIT = 4000
 
 # Provider-specific joiner between prompt sections.
 PROVIDER_SECTION_JOINER: dict[str, str] = {
@@ -218,13 +230,36 @@ def resolve_provider(shot_contract: Mapping[str, Any], provider: str | None = No
     return provider
 
 
-def provider_prompt_limit(provider: str, max_chars: int | None = None) -> int:
-    """Return the effective character limit for ``provider`` (override wins)."""
+def provider_prompt_limit(
+    provider: str,
+    max_chars: int | None = None,
+    *,
+    model: str | None = None,
+    profile: str | None = None,
+) -> int:
+    """Return the effective character limit for ``provider`` (override wins).
+
+    With no ``model``/``profile`` the legacy provider default is returned
+    (``kling`` -> 2500). When ``model`` is ``kling-4.0`` or ``kling-4.5-preview``
+    the official model budget for ``profile`` is returned (default profile
+    ``compact``). ``profile="structured"`` without a budgeted model returns the
+    legacy structured floor of 4000.
+    """
     if provider not in PROVIDER_PROMPT_LIMITS:
         raise PromptCompileError(
             f"unknown prompt provider {provider!r}; supported: {', '.join(SUPPORTED_PROMPT_PROVIDERS)}"
         )
+    if profile is not None and profile not in PROMPT_BUDGET_PROFILES:
+        raise PromptCompileError(
+            f"unknown prompt budget profile {profile!r}; supported: {', '.join(PROMPT_BUDGET_PROFILES)}"
+        )
     if max_chars is None:
+        model_key = model.strip().lower() if isinstance(model, str) else None
+        budgets = KLING_MODEL_PROMPT_BUDGETS.get(model_key or "") if provider == "kling" else None
+        if budgets is not None:
+            return budgets[profile or "compact"]
+        if profile in ("structured", "master"):
+            return max(PROVIDER_PROMPT_LIMITS[provider], STRUCTURED_PROMPT_DEFAULT_LIMIT)
         return PROVIDER_PROMPT_LIMITS[provider]
     if isinstance(max_chars, bool) or not isinstance(max_chars, int) or max_chars < 1:
         raise PromptCompileError(f"max_chars must be a positive integer, got {max_chars!r}")
@@ -267,11 +302,13 @@ def lint_prompt(
     max_chars: int | None = None,
     extra_banned_terms: Iterable[str] | None = None,
     require_nonempty: bool = True,
+    model: str | None = None,
+    profile: str | None = None,
 ) -> LintReport:
     """Lint a prompt: emptiness, length limit, built-in banned terms, caller banned terms."""
     if not isinstance(prompt, str):
         raise PromptCompileError(f"prompt must be a string, got {type(prompt).__name__}")
-    limit = provider_prompt_limit(provider, max_chars)
+    limit = provider_prompt_limit(provider, max_chars, model=model, profile=profile)
     extra = _check_terms(extra_banned_terms)
     normalized = normalize_prompt_text(prompt)
     issues: list[LintIssue] = []
@@ -581,7 +618,7 @@ _ALLOWED_BRIEF_KEYS = frozenset({
 
 @dataclass(frozen=True)
 class StructuredCompiledPrompt:
-    """Deterministic 4-block + tail CONSTRAINTS prompt with 18-check Pre-Roll Lint."""
+    """Deterministic 4-block + tail CONSTRAINTS prompt with 20-check Pre-Roll Lint."""
 
     shot_id: str
     provider: str
@@ -800,16 +837,46 @@ def _format_ts(val: float) -> str:
     return f"{float(val):05.2f}"
 
 
+_FILE_URI_RE = re.compile(r"^file:(?://(?P<auth>[^/]*))?(?P<path>.*)$", re.IGNORECASE | re.DOTALL)
+_DRIVE_PREFIX_RE = re.compile(r"^[A-Za-z]:")
+_HOME_PREFIX_RE = re.compile(r"^~[^/]*")
+
+
 def _asset_pack_prompt_label(value: Any) -> str:
-    """Portable AssetPack label: absolute host paths are reduced to the directory name."""
+    """Portable AssetPack label: host paths (absolute, ``file:`` URIs with or without a host,
+    ``~``/``~user`` home paths, and Windows drive prefixes) are reduced to the final path name.
+
+    Leading/trailing whitespace is stripped and any CR/LF/Unicode line separator inside the
+    value becomes ``/`` so the ``[Asset Roles]`` line can never split across lines.
+    """
     if not value:
         return "default"
-    if isinstance(value, str):
-        raw = value.replace("\\", "/")
-        if PurePosixPath(raw).is_absolute() or PureWindowsPath(value).is_absolute():
-            name = PurePosixPath(raw.rstrip("/")).name or PureWindowsPath(value).name
-            return name or "default"
-    return str(value)
+    if not isinstance(value, str):
+        return str(value)
+    raw = re.sub(r"[\r\n\u0085\u2028\u2029]+", "/", value.strip()).replace("\\", "/").strip()
+    host_bound = False
+    uri = _FILE_URI_RE.match(raw)
+    if uri:
+        host_bound = True
+        authority = uri.group("auth") or ""
+        path = uri.group("path")
+        # ``file://~/packs/x`` keeps the home path; any other authority is a host name to drop.
+        raw = f"~{authority[1:]}{path}" if authority.startswith("~") else path
+    raw = raw.strip()
+    if _DRIVE_PREFIX_RE.match(raw):
+        host_bound = True
+        raw = raw[2:]
+    home = _HOME_PREFIX_RE.match(raw)
+    if home:
+        host_bound = True
+        raw = raw[home.end():]
+    if raw.startswith("/") or host_bound:
+        name = PurePosixPath(raw.rstrip("/")).name if raw.strip("/") else ""
+        name = re.sub(r"[\r\n\u0085\u2028\u2029]", "", name).strip()
+        if not name or name.startswith("~") or name.lower().startswith("file:"):
+            return "default"
+        return name
+    return raw or "default"
 
 
 def compile_structured_prompt(
@@ -825,7 +892,7 @@ def compile_structured_prompt(
     strict: bool = True,
     validate: bool = True,
 ) -> StructuredCompiledPrompt:
-    """Compile canonical 4-block + tail CONSTRAINTS prompt and run 18-check Pre-Roll Lint."""
+    """Compile canonical 4-block + tail CONSTRAINTS prompt and run 20-check Pre-Roll Lint."""
     gate_contract: Any = shot_contract
     if model is not None and isinstance(shot_contract, Mapping) and isinstance(shot_contract.get("blueprint"), Mapping):
         # Apply the explicit model override before the gate so the Kling duration
@@ -1051,7 +1118,10 @@ def compile_structured_prompt(
         f"CONSTRAINTS: {constraints_block}"
     )
 
-    limit = max(provider_prompt_limit(name), 4000)
+    declared_model = model or bp.get("model") or brief.get("model")
+    limit = provider_prompt_limit(
+        name, profile="structured", model=str(declared_model) if declared_model else None
+    )
     base_lint = lint_prompt(prompt, provider=name, max_chars=limit, extra_banned_terms=extra_banned_terms)
     preroll = run_preroll_lint(
         prompt,
@@ -1081,6 +1151,8 @@ __all__ = [
     "BUILTIN_BANNED_TERMS",
     "CADENCE_PHRASES",
     "OVERFLOW_POLICIES",
+    "KLING_MODEL_PROMPT_BUDGETS",
+    "PROMPT_BUDGET_PROFILES",
     "PROVIDER_PROMPT_LIMITS",
     "PROVIDER_SECTION_JOINER",
     "SCREEN_DIRECTION_PHRASES",

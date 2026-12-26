@@ -1,4 +1,4 @@
-"""Tests for Phase 3 Chunk 3 Slice 1: schemas, 4-block compiler, 18-check Pre-Roll Lint, Kling 4.0/4.5 wiring.
+"""Tests for Phase 3 Chunk 3 Slice 1: schemas, 4-block compiler, 20-check Pre-Roll Lint, Kling 4.0/4.5 wiring.
 
 All fixtures are 100% synthetic and lore-free.
 """
@@ -187,9 +187,11 @@ def test_sidecar_loader_fails_closed_on_malformed_or_mismatch(tmp_path):
         load_prompt_brief_sidecar(_brief(shot_id="S2"), expected_shot_id="S1")
 
 
-# ------------------------------------------------------------------ All 18 Pre-Roll Lint Checks
+# ------------------------------------------------------------------ All 20 Pre-Roll Lint Checks
 def test_all_18_preroll_lint_codes_trigger_deterministically():
-    assert len(ALL_PREROLL_CODES) == 18
+    assert len(ALL_PREROLL_CODES) == 20
+    assert "PREROLL_19_THIN_ARTICULATED_PROP_HAZARD" in ALL_PREROLL_CODES
+    assert "PREROLL_20_CAMERA_CUE_COVERAGE" in ALL_PREROLL_CODES
     base_contract = _kling_contract()
     good = compile_structured_prompt(
         base_contract,

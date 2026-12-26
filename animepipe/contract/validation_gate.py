@@ -332,7 +332,7 @@ class ValidationGate:
         prompt_brief: dict | None = None,
         model: str | None = None,
     ) -> ValidationResult:
-        """Run the 18-check Pre-Roll Lint Pack fail-closed (any Fail blocks roll)."""
+        """Run the 20-check Pre-Roll Lint Pack fail-closed (any Fail blocks roll)."""
         from animepipe.skinning.preroll_lint import run_preroll_lint
 
         report = run_preroll_lint(
