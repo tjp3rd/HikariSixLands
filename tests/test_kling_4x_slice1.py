@@ -189,7 +189,9 @@ def test_sidecar_loader_fails_closed_on_malformed_or_mismatch(tmp_path):
 
 # ------------------------------------------------------------------ All 18 Pre-Roll Lint Checks
 def test_all_18_preroll_lint_codes_trigger_deterministically():
-    assert len(ALL_PREROLL_CODES) == 18
+    assert len(ALL_PREROLL_CODES) == 20
+    assert "PREROLL_19_THIN_ARTICULATED_PROP_HAZARD" in ALL_PREROLL_CODES
+    assert "PREROLL_20_CAMERA_CUE_COVERAGE" in ALL_PREROLL_CODES
     base_contract = _kling_contract()
     good = compile_structured_prompt(
         base_contract,
