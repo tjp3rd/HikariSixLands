@@ -250,7 +250,7 @@ def _run(request, api=None):
 
 
 def _roundtrip(request, api=None):
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     _await(backend, request)
     _run(request, api=api)
     return backend.render(request)
@@ -262,7 +262,7 @@ def test_job_and_instructions_are_written_without_launching(request_cc4, monkeyp
 
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     monkeypatch.delitem(sys.modules, "RLPy", raising=False)
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     assert isinstance(backend, MouthSetBackend)
 
     request = replace(
@@ -306,7 +306,7 @@ def test_capabilities_record_license_tiers(request_cc4, tier):
         **request_cc4.license_record,
         "items": [{"item_id": "item_placeholder_01", "tier": tier}],
     }
-    caps = CC4RLPyBackend().capabilities(replace(request_cc4, license_record=record))
+    caps = CC4RLPyBackend(run_mode="test").capabilities(replace(request_cc4, license_record=record))
     assert caps.backend == "cc4_rlpy"
     assert caps.capable is True
     assert caps.license_ok is True
@@ -330,7 +330,7 @@ def test_capabilities_record_license_tiers(request_cc4, tier):
 )
 def test_invalid_license_fails_closed(request_cc4, record):
     request = replace(request_cc4, license_record=record)
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     caps = backend.capabilities(request)
     assert not caps.capable and not caps.license_ok and caps.reasons
     with pytest.raises(CC4Error):
@@ -450,7 +450,7 @@ def test_b_m_p_alias_and_custom_mapping(request_cc4, tmp_path, rlpy):
 
 
 def test_missing_sliders_fail_before_any_render(request_cc4, rlpy):
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     _await(backend, request_cc4)
     rlpy.state.names = [n for n in rlpy.state.names if n != "Mouth_Pucker"]
     with pytest.raises(ValueError, match="Mouth_Pucker.*W_OO"):
@@ -464,7 +464,7 @@ def test_missing_sliders_fail_before_any_render(request_cc4, rlpy):
 @pytest.mark.parametrize("problem", ["render", "rgb", "size", "camera", "microphone"])
 def test_plugin_failure_publishes_nothing(request_cc4, rlpy, problem):
     request = replace(request_cc4, mic_variant=problem == "microphone")
-    _await(CC4RLPyBackend(), request)
+    _await(CC4RLPyBackend(run_mode="test"), request)
     if problem == "render":
         rlpy.state.fail_render_at = 2
     elif problem == "rgb":
@@ -503,7 +503,7 @@ def test_outputs_are_deterministic(request_cc4, tmp_path, rlpy):
 
     assert _snapshot(second_request.work_dir) == first_files
     assert first.receipt == second.receipt
-    again = CC4RLPyBackend().render(request_cc4)
+    again = CC4RLPyBackend(run_mode="test").render(request_cc4)
     assert again == first
     assert _snapshot(request_cc4.work_dir) == first_files
 
@@ -541,7 +541,7 @@ def test_collection_rejects_invalid_results(request_cc4, rlpy, tamper):
         receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
 
     with pytest.raises(CC4Error):
-        CC4RLPyBackend().render(request_cc4)
+        CC4RLPyBackend(run_mode="test").render(request_cc4)
 
 
 def test_collects_from_alternate_results_directory(request_cc4, tmp_path, rlpy):
@@ -550,7 +550,7 @@ def test_collects_from_alternate_results_directory(request_cc4, tmp_path, rlpy):
     alternate = tmp_path / "returned"
     local.rename(alternate)
     expected = _snapshot(alternate)
-    backend = CC4RLPyBackend(results_dir=alternate)
+    backend = CC4RLPyBackend(run_mode="test", results_dir=alternate)
     result = backend.render(request_cc4)
     assert _snapshot(local) == expected
     assert all(local in path.parents for path in result.files.values())
@@ -558,7 +558,7 @@ def test_collects_from_alternate_results_directory(request_cc4, tmp_path, rlpy):
 
 
 def test_changed_inputs_do_not_replace_existing_job(request_cc4, rlpy):
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     _await(backend, request_cc4)
     before = _snapshot(request_cc4.work_dir)
     with pytest.raises(CC4Error, match="different mouth_job"):
@@ -591,7 +591,7 @@ def test_changed_inputs_do_not_replace_existing_job(request_cc4, rlpy):
 )
 def test_invalid_requests_fail_closed(request_cc4, changes):
     request = replace(request_cc4, **changes)
-    backend = CC4RLPyBackend()
+    backend = CC4RLPyBackend(run_mode="test")
     caps = backend.capabilities(request)
     assert not caps.capable and caps.reasons
     with pytest.raises(CC4Error):
@@ -613,7 +613,7 @@ def test_invalid_mapping_fails_closed(request_cc4, tmp_path, content):
     path.write_text(content, encoding="utf-8")
     request = replace(request_cc4, shapes=("open",), mapping_file=path)
     with pytest.raises(CC4Error):
-        CC4RLPyBackend().render(request)
+        CC4RLPyBackend(run_mode="test").render(request)
     assert not request.work_dir.exists()
 
 
@@ -640,7 +640,7 @@ def test_scripts_are_standalone_and_do_not_run_on_startup(request_cc4, rlpy, mon
     }
     assert not backend_imports & {"socket", "subprocess", "urllib", "requests"}
 
-    _await(CC4RLPyBackend(), request_cc4)
+    _await(CC4RLPyBackend(run_mode="test"), request_cc4)
     plugin = _load_plugin(request_cc4.work_dir / "render_mouths_cc4.py")
     plugin.initialize_plugin()
     assert rlpy.state.loaded == []
@@ -676,5 +676,5 @@ def test_invalid_shared_mapping_fails_closed(request_cc4, tmp_path, entry):
     path = tmp_path / "shared_mapping.json"
     path.write_text(json.dumps({"schema_version": 1, "shapes": {"open": entry}}), encoding="utf-8")
     with pytest.raises(CC4Error):
-        CC4RLPyBackend().render(replace(request_cc4, shapes=("open",), mapping_file=path))
+        CC4RLPyBackend(run_mode="test").render(replace(request_cc4, shapes=("open",), mapping_file=path))
     assert not request_cc4.work_dir.exists()

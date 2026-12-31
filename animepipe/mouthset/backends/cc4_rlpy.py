@@ -29,6 +29,11 @@ from PIL import Image
 
 from animepipe.contract.validation_gate import load_schema
 from animepipe.lipsync.component_registry import ComponentRegistryError, load_component_registry
+from animepipe.lipsync.component_registry import (
+    ComponentRegistry,
+    ComponentRegistryError,
+    load_component_registry,
+)
 from animepipe.mouthset.mapping import load_mapping as load_shared_mapping
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
@@ -392,8 +397,32 @@ class CC4RLPyBackend:
 
     name = "cc4_rlpy"
 
-    def __init__(self, results_dir: str | Path | None = None):
+    def __init__(
+        self,
+        results_dir: str | Path | None = None,
+        *,
+        run_mode: str = "production",
+        registry: ComponentRegistry | str | Path | None = None,
+    ):
+        if run_mode not in ("production", "test"):
+            raise ValueError(f"run_mode must be 'production' or 'test', got {run_mode!r}")
         self.results_dir = None if results_dir is None else _path(results_dir, "results_dir")
+        self.run_mode = run_mode
+        self.registry = registry
+
+    def _check_registry(self) -> tuple[bool, str]:
+        if self.run_mode == "test":
+            return True, "bypassed_test_mode"
+        try:
+            reg = (
+                self.registry
+                if isinstance(self.registry, ComponentRegistry)
+                else load_component_registry(self.registry)
+            )
+            reg.require("cc4_rlpy")
+            return True, "cleared"
+        except ComponentRegistryError as exc:
+            return False, f"registry: {exc}"
 
     def capabilities(self, request: MouthSetRequest) -> BackendCapabilities:
         reasons: list[str] = []
@@ -406,7 +435,13 @@ class CC4RLPyBackend:
             "attended": True,
             "sliders": "checked inside CC4 during the attended run",
             "registry": _registry_status(),
+            "run_mode": self.run_mode,
+            "test_only": self.run_mode == "test",
         }
+        reg_ok, reg_reason = self._check_registry()
+        checks["registry_gate"] = reg_ok
+        if not reg_ok:
+            reasons.append(reg_reason)
         license_ok = False
         try:
             record = _clone(request.license_record)
@@ -510,6 +545,9 @@ class CC4RLPyBackend:
         return job_path
 
     def render(self, request: MouthSetRequest) -> MouthSetResult:
+        reg_ok, reg_reason = self._check_registry()
+        if not reg_ok:
+            raise CC4Error(f"cc4_rlpy cannot run in production mode: {reg_reason}")
         prepared = _prepare(request)
         job_path = self._write(prepared)
         work: Path = prepared["work"]

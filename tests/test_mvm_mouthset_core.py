@@ -141,6 +141,7 @@ def _request(tmp_path: Path, *, license_record: dict | None = None, shapes=ALL_S
 
 
 def _options(tmp_path: Path, name: str = "pack", **kw) -> RenderOptions:
+    kw.setdefault("run_mode", "test")
     return RenderOptions(
         pack_dir=tmp_path / name,
         mouth_center=CENTER,

@@ -33,6 +33,12 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+
+from animepipe.lipsync.component_registry import (
+    ComponentRegistry,
+    ComponentRegistryError,
+    load_component_registry,
+)
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -67,6 +73,11 @@ from animepipe.mouthset.post import (
 
 REQUESTED_BACKENDS: tuple[str, ...] = ("auto", *BACKEND_NAMES)
 AUTO_ORDER: tuple[str, ...] = ("blender_headless", "cc4_rlpy")
+RUN_MODES: tuple[str, ...] = ("production", "test")
+BACKEND_REGISTRY_ID: dict[str, str] = {
+    "blender_headless": "blender",
+    "cc4_rlpy": "cc4_rlpy",
+}
 ANGLES: tuple[str, ...] = ("front", "three_quarter", "profile")
 MAX_ATTEMPTS = 2  # first try plus one retry
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\s\S])")
@@ -101,6 +112,8 @@ class RenderOptions:
     base_still: Path | None = None
     base_mouth_center: tuple[float, float] | None = None
     camera_id: str | None = None
+    run_mode: str = "production"
+    registry: ComponentRegistry | str | Path | None = None
 
 
 @dataclass(frozen=True)
@@ -349,12 +362,39 @@ def render_mouth_set(
     pack = Path(options.pack_dir)
     pack.mkdir(parents=True, exist_ok=True)
     input_hash = _input_hash(request, options, mapping_sha)
+    test_only = options.run_mode == "test"
     pending_caps: _PendingSignal | None = None
     try:
         caps = _check_capabilities(backends, effective_request)
     except _PendingSignal as sig:
         pending_caps = sig
         caps = {}
+    if options.run_mode == "production" and pending_caps is None:
+        try:
+            reg = (
+                options.registry
+                if isinstance(options.registry, ComponentRegistry)
+                else load_component_registry(options.registry)
+            )
+            reg_err: str | None = None
+        except ComponentRegistryError as exc:
+            reg = None
+            reg_err = str(exc)
+        for name, cap in list(caps.items()):
+            comp_id = BACKEND_REGISTRY_ID[name]
+            reason: str | None = reg_err
+            if reason is None and reg is not None:
+                try:
+                    reg.require(comp_id)
+                except ComponentRegistryError as exc:
+                    reason = str(exc)
+            if reason is not None:
+                caps[name] = replace(
+                    cap,
+                    capable=False,
+                    reasons=(*cap.reasons, f"registry: {reason}"),
+                    checks={**cap.checks, "registry": False, "registry_reason": reason},
+                )
     fallbacks: list[dict[str, Any]] = []
     attempts: list[dict[str, Any]] = []
     errors: list[str] = []
@@ -375,6 +415,8 @@ def render_mouth_set(
             license_record=request.license_record,
             mapping_sha256=mapping_sha,
             settings_sha256=_settings_hashes(request),
+            run_mode=options.run_mode,
+            test_only=test_only,
         )
         path = pack / receipt_mod.RECEIPT_DIR / receipt_mod.receipt_filename(used, request.job_id)
         receipt_mod.write_receipt(path, rec)
@@ -503,6 +545,8 @@ def render_mouth_set(
             license_record=request.license_record,
             mapping_sha256=mapping_sha,
             settings_sha256=_settings_hashes(request),
+            run_mode=options.run_mode,
+            test_only=test_only,
         )
         rec["status"] = "pending"
         rec["pending_reason"] = PENDING_STATUS
@@ -666,9 +710,11 @@ def render_mouth_set(
             backend_requested=options.backend,
             fallback_reason="; ".join(switch_reasons) or None,
             character_sha256=request.character_sha256,
+            template_sha256=request.character_sha256,
             mapping_sha256=mapping_sha,
             license_ref=license_ref,
             camera_id=options.camera_id,
+            run_mode=options.run_mode,
         )
     except pack_writer.PackWriteError as exc:
         raise finish_failure(f"pack write refused: {exc}", used=used)
@@ -712,6 +758,8 @@ def render_mouth_set(
         outputs=outputs,
         patch_boxes=[{**box.to_dict(), "shapes": sorted(shapes, key=pack_writer.shape_order)}],
         qc=qc_out,
+        run_mode=options.run_mode,
+        test_only=test_only,
     )
     receipt_path = pack / receipt_mod.RECEIPT_DIR / receipt_mod.receipt_filename(used, request.job_id)
     receipt_mod.write_receipt(receipt_path, rec)

@@ -57,6 +57,11 @@ from animepipe._mvm_subprocess import (
     run_bounded_subprocess,
     scrubbed_env,
 )
+from animepipe.lipsync.component_registry import (
+    ComponentRegistry,
+    ComponentRegistryError,
+    load_component_registry,
+)
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
     MouthSetRequest,
@@ -65,7 +70,10 @@ from animepipe.mouthset.backend_base import (
 
 BACKEND_NAME = "blender_headless"
 BLENDER_ENV_VAR = "ANIMEPIPE_BLENDER"
-MIN_BLENDER_VERSION = (4, 5)
+MIN_BLENDER_VERSION = (5, 2)
+PRODUCTION_BLENDER_SERIES = (5, 2)
+TEST_ALLOWED_EXTRA_VERSIONS = ((5, 3, 1),)
+RUN_MODES = ("production", "test")
 ANGLES = ("front", "three_quarter", "profile")
 SHAPES = ("closed", "half", "open", "A", "B", "C", "D", "E", "F", "G", "H", "X")
 EXPORTABLE_TIERS = frozenset({"Standard", "Enterprise", "own_made"})
@@ -77,6 +85,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent / "blender_scripts"
 RENDER_SCRIPT = SCRIPT_DIR / "render_mouths.py"
 PLACEHOLDER_SCRIPT = SCRIPT_DIR / "make_placeholder_template.py"
 _VERSION_RE = re.compile(r"^Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", re.MULTILINE)
+_PINNED_VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
@@ -172,12 +181,18 @@ class BlenderHeadlessBackend:
         list_timeout_s: float = DEFAULT_LIST_TIMEOUT_S,
         render_timeout_s: float = DEFAULT_RENDER_TIMEOUT_S,
         enable_autoexec: bool = False,
+        run_mode: str = "production",
+        registry: ComponentRegistry | str | Path | None = None,
     ) -> None:
+        if run_mode not in RUN_MODES:
+            raise ValueError(f"run_mode must be one of {RUN_MODES}, got {run_mode!r}")
         self._blender_bin = os.fspath(blender_bin) if blender_bin is not None else None
         self.version_timeout_s = float(version_timeout_s)
         self.list_timeout_s = float(list_timeout_s)
         self.render_timeout_s = float(render_timeout_s)
         self.enable_autoexec = bool(enable_autoexec)
+        self.run_mode = run_mode
+        self.registry = registry
 
     # ------------------------------------------------------------------ #
     # Locating and running Blender
@@ -307,6 +322,34 @@ class BlenderHeadlessBackend:
         reasons: list[str] = []
         checks: dict = {}
 
+        checks["run_mode"] = self.run_mode
+        checks["test_only"] = self.run_mode == "test"
+        pinned_version: tuple[int, int, int] | None = None
+        if self.run_mode == "production":
+            try:
+                reg = (
+                    self.registry
+                    if isinstance(self.registry, ComponentRegistry)
+                    else load_component_registry(self.registry)
+                )
+                comp = reg.require("blender")
+                _pm = _PINNED_VERSION_RE.fullmatch((comp.version or "").strip())
+                parsed_pin = (int(_pm.group(1)), int(_pm.group(2)), int(_pm.group(3))) if _pm else None
+                if parsed_pin is None or parsed_pin[:2] != PRODUCTION_BLENDER_SERIES:
+                    checks["registry"] = False
+                    reasons.append(
+                        f"registry: blender pinned version {comp.version!r} must be a 5.2 LTS patch (5.2.x)"
+                    )
+                else:
+                    checks["registry"] = True
+                    checks["pinned_version"] = ".".join(str(v) for v in parsed_pin)
+                    pinned_version = parsed_pin
+            except ComponentRegistryError as exc:
+                checks["registry"] = False
+                reasons.append(f"registry: {exc}")
+        else:
+            checks["registry"] = "bypassed_test_mode"
+
         blender, source = self.locate_blender()
         checks["blender_source"] = source
         version_str: str | None = None
@@ -319,13 +362,26 @@ class BlenderHeadlessBackend:
                 checks["software"] = False
                 reasons.append(err or "Blender version unknown")
                 version_str = version_str or None
-            elif version[:2] < MIN_BLENDER_VERSION:
-                checks["software"] = False
-                reasons.append(
-                    f"Blender {version_str} is older than {MIN_BLENDER_VERSION[0]}.{MIN_BLENDER_VERSION[1]}"
-                )
+            elif self.run_mode == "production":
+                if pinned_version is None:
+                    checks["software"] = False
+                    reasons.append("Blender production version pin is not cleared in registry")
+                elif version != pinned_version:
+                    checks["software"] = False
+                    expected_str = ".".join(str(v) for v in pinned_version)
+                    reasons.append(
+                        f"Blender {version_str} does not match registered production pin {expected_str} (5.2 LTS)"
+                    )
+                else:
+                    checks["software"] = True
             else:
-                checks["software"] = True
+                if version[:2] == PRODUCTION_BLENDER_SERIES or version in TEST_ALLOWED_EXTRA_VERSIONS:
+                    checks["software"] = True
+                else:
+                    checks["software"] = False
+                    reasons.append(
+                        f"Blender {version_str} is not allowed in test mode (allowed: 5.2 LTS or 5.3.1)"
+                    )
 
         license_ok, license_reason = check_license(request.license_record)
         checks["license"] = license_ok
@@ -380,7 +436,7 @@ class BlenderHeadlessBackend:
             if unmapped:
                 reasons.append("mapping has no entry for shapes: " + ", ".join(unmapped))
             elif checks["software"] and license_ok and template_ok and blender is not None and template is not None:
-                required = sorted({k for s in shapes for k in mapping["shapes"][s]})
+                required = sorted({k for s in shapes for k in mapping["shapes"][s]["blender_headless"]["shape_keys"]})
                 try:
                     listing = self._run_job(
                         blender,

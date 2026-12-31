@@ -149,6 +149,7 @@ def _update_pack_manifest(
     license_ref: str | None,
     *,
     removed: tuple[str, ...] = (),
+    run_mode: str = "production",
 ) -> Path:
     path = pack / PACK_MANIFEST_NAME
     if path.is_symlink():
@@ -180,6 +181,9 @@ def _update_pack_manifest(
     doc["files"] = {k: files[k] for k in sorted(files)}
     if license_ref and "license_ref" not in doc and "license" not in doc:
         doc["license_ref"] = license_ref
+    if run_mode == "test":
+        doc["run_mode"] = "test"
+        doc["test_only"] = True
     _atomic_write(path, dump_json(doc))
     return path
 
@@ -206,9 +210,12 @@ def write_mouth_set(
     backend_requested: str | None = None,
     fallback_reason: str | None = None,
     character_sha256: str | None = None,
+    template_sha256: str | None = None,
     mapping_sha256: str | None = None,
     license_ref: str | None = None,
     camera_id: str | None = None,
+    approval: Mapping[str, Any] | None = None,
+    run_mode: str = "production",
 ) -> PackWriteResult:
     """Write patches and the manifest for one character-angle set.
 
@@ -285,6 +292,9 @@ def write_mouth_set(
         manifest["fallback_reason"] = fallback_reason
     if character_sha256:
         manifest["character_sha256"] = character_sha256
+    if template_sha256:
+        manifest["template_sha256"] = template_sha256
+    manifest["approval"] = dict(approval) if approval is not None else {"status": "pending"}
     if mapping_sha256:
         manifest["mapping_sha256"] = mapping_sha256
     if license_ref:
@@ -313,7 +323,7 @@ def write_mouth_set(
     manifest_bytes = dump_json(manifest)
     _atomic_write(manifest_path, manifest_bytes)
     pack_entries[manifest_path.relative_to(pack).as_posix()] = sha256_bytes(manifest_bytes)
-    pack_manifest = _update_pack_manifest(pack, pack_entries, license_ref, removed=tuple(removed_rels))
+    pack_manifest = _update_pack_manifest(pack, pack_entries, license_ref, removed=tuple(removed_rels), run_mode=run_mode)
     return PackWriteResult(
         set_dir=target,
         manifest_path=manifest_path,

@@ -165,7 +165,7 @@ LICENSES = [
     ({"items": [{"item_id": "a", "tier": "Standard"}]}, True),
     ({"items": [{"item_id": "a", "tier": "Enterprise"}]}, True),
     ({"items": [{"item_id": "a", "tier": "own_made"}]}, True),
-    ({"items": []}, True),
+    ({"items": []}, False),
     ({"items": [{"item_id": "a", "tier": "iContent"}]}, False),
     ({"items": [{"item_id": "a", "tier": "Standard"}, {"item_id": "b", "tier": "iContent"}]}, False),
     ({"items": [{"item_id": "a", "tier": "unknown"}]}, False),
@@ -239,10 +239,10 @@ def test_blender_older_than_4_5_is_not_capable(tmp_path: Path) -> None:
     fake.chmod(0o755)
     template = tmp_path / "t.blend"
     template.write_bytes(b"BLENDER")
-    caps = BlenderHeadlessBackend(fake).capabilities(_request(tmp_path, template))
+    caps = BlenderHeadlessBackend(fake, run_mode="test").capabilities(_request(tmp_path, template))
     assert caps.capable is False
     assert caps.software_version == "4.4.3"
-    assert any("older than 4.5" in r for r in caps.reasons)
+    assert any("5.2 LTS" in r or "not allowed" in r for r in caps.reasons)
 
 
 # --------------------------------------------------------------------------- #
@@ -250,7 +250,7 @@ def test_blender_older_than_4_5_is_not_capable(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 @needs_blender
 def test_placeholder_template_is_synthetic_and_lists_shape_keys(template: Path, tmp_path: Path) -> None:
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     listing = backend._run_job(BLENDER or "", template, tmp_path / "list", {"mode": "list"}, 120)
     assert {"mouth_half", "mouth_open", "mouth_A", "mouth_X"} <= set(listing["shape_keys"])
     assert {"cam_front", "cam_three_quarter", "cam_profile"} <= set(listing["cameras"])
@@ -260,7 +260,7 @@ def test_placeholder_template_is_synthetic_and_lists_shape_keys(template: Path, 
 
 @needs_blender
 def test_capabilities_pass_for_placeholder(template: Path, tmp_path: Path) -> None:
-    caps = BlenderHeadlessBackend(BLENDER).capabilities(_request(tmp_path, template))
+    caps = BlenderHeadlessBackend(BLENDER, run_mode="test").capabilities(_request(tmp_path, template))
     assert caps.capable is True, caps.reasons
     assert caps.license_ok is True
     assert caps.unattended is True
@@ -271,7 +271,7 @@ def test_capabilities_pass_for_placeholder(template: Path, tmp_path: Path) -> No
 
 @needs_blender
 def test_render_writes_one_rgba_png_per_shape(template: Path, tmp_path: Path) -> None:
-    result = BlenderHeadlessBackend(BLENDER).render(_request(tmp_path, template))
+    result = BlenderHeadlessBackend(BLENDER, run_mode="test").render(_request(tmp_path, template))
     assert result.backend == "blender_headless"
     assert tuple(result.files) == SHAPES
     for shape, path in result.files.items():
@@ -290,7 +290,7 @@ def test_render_writes_one_rgba_png_per_shape(template: Path, tmp_path: Path) ->
 
 @needs_blender
 def test_render_twice_gives_identical_png_hashes(template: Path, tmp_path: Path) -> None:
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     first = backend.render(_request(tmp_path, template, work="run1"))
     second = backend.render(_request(tmp_path, template, work="run2"))
     for shape in SHAPES:
@@ -302,7 +302,7 @@ def test_render_twice_gives_identical_png_hashes(template: Path, tmp_path: Path)
 @pytest.mark.parametrize("engine", ["BLENDER_EEVEE", "CYCLES"])
 def test_template_engine_is_kept_and_deterministic(tmp_path: Path, engine: str) -> None:
     template = _build_template(tmp_path, f"template_{engine}", engine=engine)
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     shapes = ("closed", "open")
     first = backend.render(_request(tmp_path, template, work="run1", shapes=shapes))
     second = backend.render(_request(tmp_path, template, work="run2", shapes=shapes))
@@ -315,7 +315,7 @@ def test_template_engine_is_kept_and_deterministic(tmp_path: Path, engine: str) 
 @needs_blender
 def test_missing_shape_key_fails_closed(tmp_path: Path) -> None:
     template = _build_template(tmp_path, "template_missing", shape_keys=["mouth_half", "mouth_A"])
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     caps = backend.capabilities(_request(tmp_path, template))
     assert caps.capable is False
     assert any("missing shape keys" in r and "mouth_open" in r for r in caps.reasons), caps.reasons
@@ -365,11 +365,11 @@ def test_autoexec_with_and_without_y(tmp_path: Path) -> None:
     """PLAN-v3 section 4.10 $0 test: compare renders with and without -y."""
     template = _build_template(tmp_path, "template_autorun", embedded_script=True)
     marker = Path(str(template) + ".autorun")
-    without = BlenderHeadlessBackend(BLENDER, enable_autoexec=False).render(
+    without = BlenderHeadlessBackend(BLENDER, run_mode="test", enable_autoexec=False).render(
         _request(tmp_path, template, work="no_y")
     )
     assert not marker.exists(), "embedded script ran even though auto-run was disabled (-Y)"
-    with_y = BlenderHeadlessBackend(BLENDER, enable_autoexec=True).render(
+    with_y = BlenderHeadlessBackend(BLENDER, run_mode="test", enable_autoexec=True).render(
         _request(tmp_path, template, work="with_y")
     )
     assert marker.exists(), "embedded registered script did not run with -y; comparison is not meaningful"
@@ -379,7 +379,7 @@ def test_autoexec_with_and_without_y(tmp_path: Path) -> None:
 
 @needs_blender
 def test_license_refusal_blocks_render(template: Path, tmp_path: Path) -> None:
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     for license_record in (
         {"items": [{"item_id": "a", "tier": "iContent"}]},
         {"items": [{"item_id": "a", "tier": "unknown"}]},
@@ -396,7 +396,7 @@ def test_license_refusal_blocks_render(template: Path, tmp_path: Path) -> None:
 
 @needs_blender
 def test_template_hash_mismatch_is_not_capable(template: Path, tmp_path: Path) -> None:
-    caps = BlenderHeadlessBackend(BLENDER).capabilities(
+    caps = BlenderHeadlessBackend(BLENDER, run_mode="test").capabilities(
         _request(tmp_path, template, character_sha256="0" * 64)
     )
     assert caps.capable is False
@@ -405,7 +405,7 @@ def test_template_hash_mismatch_is_not_capable(template: Path, tmp_path: Path) -
 
 @needs_blender
 def test_angles_use_mapped_cameras_and_mic_variant(template: Path, tmp_path: Path) -> None:
-    backend = BlenderHeadlessBackend(BLENDER)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test")
     front = backend.render(_request(tmp_path, template, work="front"))
     profile = backend.render(_request(tmp_path, template, work="profile", angle="profile"))
     mic = backend.render(_request(tmp_path, template, work="mic", mic_variant=True))
@@ -419,14 +419,14 @@ def test_angles_use_mapped_cameras_and_mic_variant(template: Path, tmp_path: Pat
 @needs_blender
 def test_mic_variant_without_mic_object_fails_closed(tmp_path: Path) -> None:
     template = _build_template(tmp_path, "template_no_mic", omit_mic=True)
-    caps = BlenderHeadlessBackend(BLENDER).capabilities(_request(tmp_path, template, mic_variant=True))
+    caps = BlenderHeadlessBackend(BLENDER, run_mode="test").capabilities(_request(tmp_path, template, mic_variant=True))
     assert caps.capable is False
     assert any("microphone" in r for r in caps.reasons), caps.reasons
 
 
 @needs_blender
 def test_render_timeout_fails_closed(template: Path, tmp_path: Path) -> None:
-    backend = BlenderHeadlessBackend(BLENDER, render_timeout_s=0.001)
+    backend = BlenderHeadlessBackend(BLENDER, run_mode="test", render_timeout_s=0.001)
     started = time.monotonic()
     with pytest.raises(BlenderBackendError, match="timed out"):
         backend.render(_request(tmp_path, template))

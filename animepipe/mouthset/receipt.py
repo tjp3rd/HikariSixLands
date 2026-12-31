@@ -65,6 +65,8 @@ def build_receipt(
     outputs: Iterable[Mapping[str, Any]] = (),
     patch_boxes: Iterable[Mapping[str, Any]] = (),
     qc: Mapping[str, Any] | None = None,
+    run_mode: str = "production",
+    test_only: bool = False,
 ) -> dict[str, Any]:
     """Build the receipt dict. Output entries are {"path", "sha256"}."""
     outs = [dict(o) for o in outputs]
@@ -76,6 +78,8 @@ def build_receipt(
         "output_paths": [str(o["path"]) for o in outs],
         "output_hashes": [str(o["sha256"]) for o in outs],
         "stochastic": False,
+        "run_mode": run_mode,
+        "test_only": bool(test_only),
         "passed": bool(passed),
         "errors": [str(e) for e in errors],
         "cost_usd": 0,

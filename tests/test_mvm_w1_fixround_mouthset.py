@@ -179,7 +179,7 @@ def test_renderer_rejects_unexpected_pending_marker(tmp_path: Path):
         work_dir=work,
         license_record={"items": [{"item_id": "x", "tier": "Standard"}]},
     )
-    opts = RenderOptions(pack_dir=tmp_path / "pack", mouth_center=(16, 16), patch_size=(8, 8))
+    opts = RenderOptions(pack_dir=tmp_path / "pack", mouth_center=(16, 16), patch_size=(8, 8), run_mode="test")
     with pytest.raises(MouthSetError, match="unexpected pending marker"):
         render_mouth_set(req, opts, {"blender_headless": _Dummy("blender_headless"), "cc4_rlpy": _Dummy("cc4_rlpy")})
 
