@@ -446,10 +446,8 @@ def test_relative_runs_dir_argument_matches_absolute(run: Path, tmp_path: Path, 
     assert a == b
 
 
-def test_real_smoke_run_if_present(tmp_path: Path) -> None:
-    smoke = Path(__file__).resolve().parents[1] / "runs" / "v0_smoke_clean"
-    if not smoke.is_dir():
-        pytest.skip("smoke run not present")
+def test_real_smoke_run_if_present(tmp_path: Path, smoke_run: Path) -> None:
+    smoke = smoke_run
     copy = tmp_path / "smoke"
     shutil.copytree(smoke, copy)
     out = tmp_path / "index"

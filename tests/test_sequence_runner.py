@@ -27,7 +27,6 @@ from animepipe.contract.sequence import SequenceContract
 
 ROOT = Path(__file__).resolve().parents[1]
 SYN = ROOT / "tests" / "fixtures" / "synthetic_3shot"
-SMOKE_RUN = ROOT / "runs" / "v0_smoke_clean"
 SHOT_FILES = ("shot_01_dialogue.json", "shot_02_bridge.json", "shot_03_hold.json")
 SHOT_IDS = ("syn_shot_01_dialogue", "syn_shot_02_bridge", "syn_shot_03_hold")
 MODULE_PATH = ROOT / "animepipe" / "adapter" / "sequence_runner.py"
@@ -41,9 +40,9 @@ def seq_dir(tmp_path: Path) -> Path:
 
 
 @pytest.fixture()
-def smoke_copy(tmp_path: Path) -> Path:
+def smoke_copy(tmp_path: Path, smoke_run: Path) -> Path:
     dst = tmp_path / "smoke"
-    shutil.copytree(SMOKE_RUN, dst)
+    shutil.copytree(smoke_run, dst)
     return dst
 
 
