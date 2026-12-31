@@ -186,6 +186,11 @@ def _validate(request: MouthSetRequest, options: RenderOptions) -> None:
         )
     if not isinstance(options.allow_fallback, bool):
         raise MouthSetError("allow_fallback must be a boolean")
+    if type(options.run_mode) is not str or options.run_mode not in RUN_MODES:
+        raise MouthSetError(
+            f"run_mode {options.run_mode!r} is not allowed; expected exact match in "
+            f"{', '.join(RUN_MODES)}"
+        )
     if not isinstance(request.job_id, str) or not _ID_RE.fullmatch(request.job_id):
         raise MouthSetError(f"invalid job_id {request.job_id!r}")
     if not isinstance(request.character_id, str) or not _ID_RE.fullmatch(request.character_id):
@@ -339,6 +344,18 @@ def render_mouth_set(
             raise MouthSetError(f"unknown backend {name!r} supplied")
         if getattr(backend, "name", None) != name:
             raise MouthSetError(f"backend registered as {name!r} has name {getattr(backend, 'name', None)!r}")
+        if hasattr(backend, "run_mode"):
+            b_mode = getattr(backend, "run_mode")
+            if type(b_mode) is not str or b_mode not in RUN_MODES:
+                raise MouthSetError(
+                    f"backend {name!r} has invalid run_mode {b_mode!r}; "
+                    f"expected exact match in {', '.join(RUN_MODES)}"
+                )
+            if b_mode != options.run_mode:
+                raise MouthSetError(
+                    f"run_mode mismatch: renderer is in {options.run_mode!r} mode "
+                    f"but backend {name!r} is in {b_mode!r} mode"
+                )
 
     try:
         mapping: ShapeMapping = load_mapping(
