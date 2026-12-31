@@ -46,6 +46,8 @@ The v0 synthetic vertical slice has passed automated tests (425/425) and codebas
 
 `Skinning` is the call to the chosen `SkinProvider`. Kling 4.0 is the studio's primary video provider. Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion) is secondary, used mostly for testing. Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
 
+The pipeline works with Kling; the studio has tested that path with live Kling generations. On 2026-12-26 an 8-shot test roll was generated with Kling 4.5 Preview, after `animepipe`'s pre-roll lint passed with no failures. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter (`KlingProvider`) targets `kling-4.0`, `kling-4.5-preview`, `kling-3.0`, and `kling-2.6`, with control modes `ref_image`, `start_end_frame`, `video_to_video`, and `motion_control`. Default execution is `$0` `manual_handoff`. The paid Kling connector (`animepipe/connectors/kling_paid/`) validates requests and dry-runs offline. Live paid calls stay blocked unless paid spend is explicitly allowed.
+
 ## Simulated Architectural Benefits (labeled simulated)
 
 A reproducible 10,000-trial Monte Carlo simulation (`seed=30`) on a representative 30-shot (~2-minute) sequence routed 40 % `PuppetRoute` (12 shots), 25 % zero-credit `harmony_hold` + 2-layer parallax (8 shots), and 35 % surgical 1–2 s `BlueprintRoute` bridges (10 shots), versus a traditional manual AI-video workflow that rolls every shot:

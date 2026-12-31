@@ -46,6 +46,8 @@ The v0 synthetic vertical slice passed automated tests (425/425) and codebase re
 
 Kling 4.0 is the studio's primary video provider (`SkinProvider`). Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`) is secondary, used mostly for testing. Midjourney is strictly optional and outside the automated path.
 
+The pipeline works with Kling; the studio has tested that path with live Kling generations. On 2026-12-26 an 8-shot test roll was generated with Kling 4.5 Preview, after `animepipe`'s pre-roll lint passed with no failures. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter targets Kling 4.0, Kling 4.5 Preview, Kling 3.0, and Kling 2.6, and defaults to `$0` `manual_handoff`. A paid Kling connector is included as an offline scaffold. Live paid calls stay blocked unless paid spend is explicitly allowed.
+
 ---
 
 ## Architectural Simulation (labeled simulated)
