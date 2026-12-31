@@ -2,16 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://animepipe.local/schemas/mouthset_manifest.schema.json",
   "title": "MouthSetManifest",
-  "description": "Manifest of one mouth set for one character and angle: per-file name, shape, sha256, size and alpha, plus source route, backend, template hash, license_ref, anchors and approval status. Both backends write the same format. Provisional name, pending terminology consensus.",
+  "description": "Manifest of one mouth set for one character and angle: per-file name, shape, sha256, size and alpha, plus source, backend, template hash, license_ref, anchors and approval status. Both backends write the same format. Relative paths resolve against the directory containing this document.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "character_id",
     "angle",
-    "backend",
     "files"
   ],
   "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of this document format. Must be the integer 1."
+    },
     "manifest_id": {
       "$ref": "#/$defs/id"
     },
@@ -29,17 +34,17 @@
     "mic_variant": {
       "type": "boolean"
     },
-    "source_route": {
+    "source": {
       "type": "string",
       "enum": [
         "mouth_set_renderer",
         "midjourney_edit"
       ],
-      "description": "mouth_set_renderer for either automated backend; midjourney_edit only for the manual look fallback."
+      "description": "How the mouth set images were made: mouth_set_renderer for either automated backend; midjourney_edit only for the manual look fallback. Separate from the ShotContract route. Adding enum values later is non-breaking."
     },
     "backend": {
       "$ref": "#/$defs/backend",
-      "description": "The single backend that rendered every file in this set."
+      "description": "The single backend that rendered every file in this set. Required when source is mouth_set_renderer. Forbidden when source is midjourney_edit, because neither backend made those images."
     },
     "backend_requested": {
       "type": "string",
@@ -47,7 +52,8 @@
         "auto",
         "blender_headless",
         "cc4_rlpy"
-      ]
+      ],
+      "description": "Backend requested by the mouth job. Forbidden when source is midjourney_edit."
     },
     "fallback_reason": {
       "type": "string",
@@ -85,11 +91,11 @@
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
     },
     "sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
     },
     "shape": {
       "type": "string",
@@ -126,8 +132,8 @@
     "rel_path": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$",
-      "description": "Relative path inside the pack; no absolute paths, drive letters, backslashes or .. segments."
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+(?![\\s\\S])",
+      "description": "Relative path inside the pack; no absolute paths, drive letters, backslashes or .. segments. Relative paths resolve against the directory containing this document."
     },
     "file": {
       "type": "object",
@@ -185,7 +191,8 @@
       "additionalProperties": false,
       "required": [
         "mouth_center",
-        "mouth_box"
+        "mouth_box",
+        "coordinate_space"
       ],
       "description": "Registration anchors shared by every patch of the set. Each patch is centred on the mouth centre.",
       "properties": {
@@ -209,8 +216,8 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "width",
-            "height"
+            "w",
+            "h"
           ],
           "properties": {
             "x": {
@@ -219,15 +226,16 @@
             "y": {
               "type": "number"
             },
-            "width": {
+            "w": {
               "type": "number",
               "exclusiveMinimum": 0
             },
-            "height": {
+            "h": {
               "type": "number",
               "exclusiveMinimum": 0
             }
-          }
+          },
+          "description": "Mouth box; x, y, w and h match puppet.mouth_box in shot_contract."
         },
         "coordinate_space": {
           "type": "string",
@@ -235,7 +243,8 @@
             "patch_px",
             "base_still_px",
             "base_still_normalized"
-          ]
+          ],
+          "description": "Coordinate system of mouth_center and mouth_box. base_still_normalized values are fractions of the base still and must each be within [0, 1]."
         },
         "base_still": {
           "type": "object",
@@ -253,7 +262,57 @@
             }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "coordinate_space"
+            ],
+            "properties": {
+              "coordinate_space": {
+                "const": "base_still_normalized"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "mouth_center": {
+                "properties": {
+                  "x": {
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "mouth_box": {
+                "properties": {
+                  "x": {
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "w": {
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "h": {
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "approval": {
       "type": "object",
@@ -280,5 +339,52 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "const": "mouth_set_renderer"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "backend"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "source"
+        ],
+        "properties": {
+          "source": {
+            "const": "midjourney_edit"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "backend"
+              ]
+            },
+            {
+              "required": [
+                "backend_requested"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }
