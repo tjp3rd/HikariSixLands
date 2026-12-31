@@ -2,7 +2,8 @@
 
 Private terms are represented ONLY by SHA-256 hex digests of their lowercase form, so
 this file (and the rest of the repository) stores no plain or split private name.
-The scan covers animepipe/, tests/, and the animepipe Diataxis docs (.py, .md, and .json files).
+The scan covers animepipe/, tests/, configs/, and the animepipe Diataxis docs
+(.py, .md, .json, and .txt files), as well as every other file under configs/.
 Pre-existing repository docs and the root README stay outside this check:
 * lowercase word tokens and adjacent two-word combinations joined with a space;
 * for .py files, string constants (including implicitly joined literals) and joined
@@ -15,6 +16,8 @@ import ast
 import hashlib
 import re
 import sys
+
+import pytest
 from pathlib import Path
 
 from animepipe.ops import hygiene
@@ -150,8 +153,13 @@ def _scanned_files() -> list[Path]:
     for base in ("animepipe", "tests"):
         files.extend(
             p for p in (ROOT / base).rglob("*")
-            if p.is_file() and p.suffix in (".py", ".md", ".json") and "__pycache__" not in p.parts
+            if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt") and "__pycache__" not in p.parts
         )
+    # Configuration uses several formats, including YAML; scan every file.
+    files.extend(
+        p for p in (ROOT / "configs").rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    )
     docs = ROOT / "docs"
     index = docs / "INDEX.md"
     if index.is_file():
@@ -159,7 +167,7 @@ def _scanned_files() -> list[Path]:
     for folder in ANIMEPIPE_DOC_DIRS:
         files.extend(
             p for p in (docs / folder).rglob("*")
-            if p.is_file() and p.suffix in (".md", ".json")
+            if p.is_file() and p.suffix in (".md", ".json", ".txt")
         )
     return sorted(set(files))
 
@@ -186,6 +194,13 @@ def test_no_private_names_in_published_tree() -> None:
     assert any(r.startswith("tests/") for r in rels)
     assert any(r.startswith("docs/") for r in rels)
     assert "README.md" not in rels
+    assert "animepipe/lipsync/data/mvm_components.json" in rels
+    assert "tests/fixtures/synthetic_song/lyrics.txt" in rels
+    assert {
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "configs").rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    } <= rels
     hits: list[str] = []
     for path in files:
         hits.extend(_scan_file(path, PRIVATE_TERM_HASHES))
@@ -214,6 +229,50 @@ def test_detector_catches_synthetic_plain_and_split_forms(tmp_path: Path) -> Non
     clean = tmp_path / "clean.py"
     clean.write_text('X = ("synt", "hetic")\n', encoding="utf-8")
     assert _scan_file(clean, synthetic) == []
+
+
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "tests/fixtures/synthetic_song/lyrics.txt",
+        "animepipe/lyrics.txt",
+        "docs/reference/lyrics.txt",
+        "configs/agents.yaml",
+        "configs/nested/settings.toml",
+    ],
+)
+def test_scan_catches_planted_synthetic_term(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative: str
+) -> None:
+    for folder in ("tests", "docs"):
+        (tmp_path / folder).mkdir()
+    (tmp_path / "tests" / "existing.txt").write_text("zavolu mibeka\n", encoding="utf-8")
+    (tmp_path / "docs" / "INDEX.md").write_text("index\n", encoding="utf-8")
+    for required in (
+        "animepipe/lipsync/data/mvm_components.json",
+        "tests/fixtures/synthetic_song/lyrics.txt",
+    ):
+        target = tmp_path / required
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("zavolu", encoding="utf-8")
+    planted = tmp_path / relative
+    planted.parent.mkdir(parents=True, exist_ok=True)
+    planted.write_text("zavolu mibeka\n", encoding="utf-8")
+
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    monkeypatch.setattr(
+        sys.modules[__name__], "PRIVATE_TERM_HASHES", frozenset({SYNTHETIC_HASH})
+    )
+    # Bound the full privacy gate to this temporary tree and its synthetic term.
+    test_no_private_names_in_published_tree()
+
+    planted.write_text("zavolu\nSyntheticSecret\n", encoding="utf-8")
+    assert planted in _scanned_files()
+    hits = _scan_file(planted, frozenset({SYNTHETIC_HASH}))
+    assert f"{relative}:2: private term token" in hits
+    with pytest.raises(AssertionError) as err:
+        test_no_private_names_in_published_tree()
+    assert f"{relative}:2:" in str(err.value)
 
 
 def test_extra_retired_terms_are_caller_supplied(tmp_path: Path) -> None:

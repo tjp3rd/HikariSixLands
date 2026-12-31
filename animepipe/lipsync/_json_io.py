@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
+import stat
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -49,17 +51,89 @@ def parse_json(text: str, source: str = "<json>") -> Any:
         raise LipsyncDataError(f"{source}: invalid JSON: {exc}") from exc
 
 
-def read_json(path: str | Path) -> Any:
-    source = Path(path)
+DEFAULT_MAX_BYTES = 4 * 1024 * 1024
+
+
+def check_max_bytes(max_bytes: int) -> None:
+    if type(max_bytes) is not int or max_bytes < 1:
+        raise LipsyncDataError(
+            f"max_bytes: expected a positive integer, got {max_bytes!r}"
+        )
+
+
+def _size_error(name: str, max_bytes: int) -> LipsyncDataError:
+    return LipsyncDataError(
+        f"{name}: file exceeds the {max_bytes}-byte limit; "
+        "use a smaller file or increase max_bytes"
+    )
+
+
+def _check_regular(info: os.stat_result, name: str, max_bytes: int) -> None:
+    if stat.S_ISLNK(info.st_mode):
+        raise LipsyncDataError(
+            f"{name}: symbolic links are not allowed; expected a regular file"
+        )
+    if not stat.S_ISREG(info.st_mode):
+        raise LipsyncDataError(
+            f"{name}: expected a regular file; directories, FIFOs, devices "
+            "and sockets are not allowed"
+        )
+    check_size(info.st_size, name, max_bytes)
+
+
+def check_size(size: int, name: str, max_bytes: int) -> None:
+    if size > max_bytes:
+        raise _size_error(name, max_bytes)
+
+
+def read_stream_json(stream: Any, name: str, max_bytes: int) -> Any:
+    # Read one extra byte to detect a file that grew after its size was checked.
+    data = stream.read(max_bytes + 1)
+    check_size(len(data), name, max_bytes)
     try:
-        text = source.read_text(encoding="utf-8")
+        text = data.decode("utf-8")
     except UnicodeDecodeError as exc:
-        raise LipsyncDataError(f"{source.name}: file is not valid UTF-8") from exc
+        raise LipsyncDataError(f"{name}: file is not valid UTF-8") from exc
+    return parse_json(text, name)
+
+
+def read_json(path: str | Path, *, max_bytes: int = DEFAULT_MAX_BYTES) -> Any:
+    """Read a bounded UTF-8 JSON document from a regular file.
+
+    The file itself must not be a symbolic link. Symbolic links in parent
+    directories are allowed. The size is checked before any content is read.
+    """
+    check_max_bytes(max_bytes)
+    name = "<path>"
+    fd: int | None = None
+    try:
+        source = Path(path)
+        name = source.name or str(source)
+        if "\x00" in str(source):
+            raise LipsyncDataError(
+                f"invalid file path {str(source)!r}: path contains a NUL character"
+            )
+        _check_regular(source.lstat(), name, max_bytes)
+        flags = os.O_RDONLY
+        for flag in ("O_BINARY", "O_CLOEXEC", "O_NOCTTY", "O_NOFOLLOW", "O_NONBLOCK"):
+            flags |= getattr(os, flag, 0)
+        fd = os.open(source, flags)
+        _check_regular(os.fstat(fd), name, max_bytes)
+        stream = os.fdopen(fd, "rb")
+        fd = None
+        with stream:
+            return read_stream_json(stream, name, max_bytes)
+    except LipsyncDataError:
+        raise
     except OSError as exc:
         raise LipsyncDataError(
-            f"{source.name}: cannot read file: {exc.strerror or exc}"
+            f"{name}: cannot read file: {exc.strerror or exc}"
         ) from exc
-    return parse_json(text, source.name)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise LipsyncDataError(f"{name!r}: cannot read file: invalid path or limit: {exc}") from exc
+    finally:
+        if fd is not None:
+            os.close(fd)
 
 
 def obj(

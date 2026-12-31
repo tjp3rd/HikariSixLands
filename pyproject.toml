@@ -25,6 +25,7 @@ include = ["animepipe*"]
 [tool.setuptools.package-data]
 "animepipe.contract" = ["schemas/*.json"]
 "animepipe.performance" = ["data/*.json"]
+"animepipe.lipsync" = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

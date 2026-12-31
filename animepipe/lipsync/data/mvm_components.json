@@ -124,14 +124,14 @@
     {
       "id": "blender",
       "kind": "renderer",
-      "version": "5.2 LTS",
+      "version": null,
       "license": "GPL",
       "weights_license": "not_applicable",
       "license_status": "unreviewed",
       "rights_record_id": null,
       "install_env": "mvm-blender",
       "enabled": false,
-      "notes": "Headless mouth-set renderer. Use the engine saved in the template."
+      "notes": "Headless mouth-set renderer. Use the engine saved in the template. Previously recorded series: 5.2 LTS. Record an exact version before enabling."
     },
     {
       "id": "cc_blender_tools",
@@ -148,26 +148,26 @@
     {
       "id": "cc4_rlpy",
       "kind": "plugin",
-      "version": "4",
+      "version": null,
       "license": "Reallusion proprietary",
       "weights_license": "not_applicable",
       "license_status": "unreviewed",
       "rights_record_id": null,
       "install_env": "mvm-cc4-rlpy",
       "enabled": false,
-      "notes": "Attended Character Creator 4 backup renderer. Character and store-item license tiers need separate review."
+      "notes": "Attended Character Creator 4 backup renderer. Character and store-item license tiers need separate review. Previously recorded series: 4. Record an exact version before enabling."
     },
     {
       "id": "musetalk",
       "kind": "renderer",
-      "version": "1.5",
+      "version": null,
       "license": "MIT",
       "weights_license": "MIT",
       "license_status": "unreviewed",
       "rights_record_id": null,
       "install_env": "mvm-musetalk",
       "enabled": false,
-      "notes": "Optional fallback renderer. Training-data and helper-model rights need review; keep optional GFPGAN enhancement off."
+      "notes": "Optional fallback renderer. Training-data and helper-model rights need review; keep optional GFPGAN enhancement off. Previously recorded series: 1.5. Record an exact version before enabling."
     },
     {
       "id": "latentsync",
