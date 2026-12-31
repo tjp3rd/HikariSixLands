@@ -29,6 +29,7 @@ from PIL import Image
 
 from animepipe.contract.validation_gate import load_schema
 from animepipe.lipsync.component_registry import ComponentRegistryError, load_component_registry
+from animepipe.mouthset.mapping import load_mapping as load_shared_mapping
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
     MouthSetRequest,
@@ -125,7 +126,7 @@ def _prepare(request: MouthSetRequest) -> dict[str, Any]:
     mapping_out = "cc4_inputs/mapping.json"
 
     if request.mapping_file is None:
-        mapping_bytes = _p.dump(_p.default_mapping())
+        mapping_bytes = _p.dump(load_shared_mapping(None).to_dict())
         mapping_doc = _p.parse(mapping_bytes, "default mapping")
     else:
         mapping_doc, mapping_bytes = _p.read_doc(_path(request.mapping_file, "mapping_file"))

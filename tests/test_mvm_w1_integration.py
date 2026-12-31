@@ -37,7 +37,7 @@ def test_mapping_loaded_by_shared_layer_is_consumed_by_blender(tmp_path: Path) -
     job = bh.validate_mapping(json.loads(path.read_text(encoding="utf-8")))
     for shape in mapping_mod.SHAPES:
         expected = loaded.backend_values(shape, "blender_headless").get("shape_keys", {})
-        assert job["shapes"][shape] == expected, shape
+        assert job["shapes"][shape]["blender_headless"]["shape_keys"] == expected, shape
     assert job["cameras"] == {"front": "cam_front", "profile": "cam_profile"}
     assert job["mic_object"] == "mic_placeholder"
 
@@ -62,7 +62,9 @@ def test_blender_backend_loads_shared_mapping_file(tmp_path: Path) -> None:
     assert reason == "mapping loaded"
     assert sha == loaded.sha256
     assert job_mapping is not None
-    assert job_mapping["shapes"]["A"] == loaded.backend_values("A", "blender_headless")["shape_keys"]
+    assert job_mapping["shapes"]["A"]["blender_headless"]["shape_keys"] == loaded.backend_values("A", "blender_headless")["shape_keys"]
+    assert job_mapping["cameras"] == {"front": "cam_front", "profile": "cam_profile"}
+    assert job_mapping["mic_object"] == "mic_placeholder"
 
 
 def test_blender_rejects_its_old_flat_mapping_format(tmp_path: Path) -> None:
@@ -81,7 +83,7 @@ def test_mapping_loaded_by_shared_layer_is_consumed_by_cc4(tmp_path: Path) -> No
         assert parsed[shape]["expressions"] == sliders, shape
 
 
-def test_aligners_use_the_shared_phoneme_mapping() -> None:
+def test_aligners_use_the_shared_phoneme_mapping(monkeypatch: pytest.MonkeyPatch) -> None:
     assert not hasattr(hubertfa, "_ARPABET_TO_RHUBARB")
     for phone in ARPABET:
         expected = phoneme_to_rhubarb(phone)
@@ -91,6 +93,11 @@ def test_aligners_use_the_shared_phoneme_mapping() -> None:
     # visemes_and_sync.json names OW as an example phoneme of F (puckered lips).
     assert hubertfa._phone_event("ow", 0, 1)["rhubarb_shape"] == "F"
     assert ARPABET_TO_RHUBARB["ow"] == "F"
+    # Prove single source of truth: patching track.ARPABET_TO_RHUBARB changes both HubertFA and MFA.
+    monkeypatch.setitem(ARPABET_TO_RHUBARB, "ow", "E")
+    assert hubertfa._phone_event("ow", 0, 1)["rhubarb_shape"] == "E"
+    assert hubertfa._phone_event(hubertfa._ARPABET_TO_MFA["ow"], 0, 1, mfa=True)["rhubarb_shape"] == "E"
+    assert hubertfa._phone_event("əw", 0, 1, mfa=True)["rhubarb_shape"] == "E"
 
 
 def test_shared_package_exports() -> None:

@@ -39,19 +39,20 @@ WINDOWS_RESERVED = frozenset(
     + ["LPT%d" % i for i in range(1, 10)]
 )
 
-# Proposed starting weights (0..1); tune during the attended look test.
+# Must stay byte-for-byte identical to animepipe.mouthset.mapping.DEFAULT_MAPPING
+# (locked by tests/test_mvm_w1_fixround_mapping.py).
 _DEFAULT = {
     "closed": ({}, {}),
-    "half": ({"Mouth_Stretch_L": 0.3, "Mouth_Stretch_R": 0.3, "Jaw_Open": 0.2}, {"EE": 0.6}),
-    "open": ({"Jaw_Open": 0.7, "V_Open": 0.4}, {"Ah": 1.0}),
-    "A": ({"Mouth_Close": 0.6, "Mouth_Press_L": 0.5, "Mouth_Press_R": 0.5}, {"M_B_P": 1.0}),
-    "B": ({"Mouth_Stretch_L": 0.6, "Mouth_Stretch_R": 0.6, "Jaw_Open": 0.15}, {"EE": 1.0}),
-    "C": ({"Jaw_Open": 0.4}, {"AE": 1.0}),
-    "D": ({"Jaw_Open": 0.8, "V_Open": 0.5}, {"Ah": 1.0}),
+    "half": ({"Jaw_Open": 0.5}, {"AE": 1.0}),
+    "open": ({"Jaw_Open": 1.0, "V_Open": 1.0}, {"Ah": 1.0}),
+    "A": ({"Mouth_Close": 1.0, "Mouth_Press_L": 1.0, "Mouth_Press_R": 1.0}, {"M_B_P": 1.0}),
+    "B": ({"Mouth_Stretch_L": 0.6, "Mouth_Stretch_R": 0.6, "Jaw_Open": 0.2}, {"EE": 1.0}),
+    "C": ({"Jaw_Open": 0.5}, {"AE": 1.0}),
+    "D": ({"Jaw_Open": 1.0, "V_Open": 1.0}, {"Ah": 1.0}),
     "E": ({"Mouth_Funnel": 0.6}, {"Oh": 1.0}),
-    "F": ({"Mouth_Pucker": 0.7}, {"W_OO": 1.0}),
-    "G": ({"Mouth_Roll_In_Lower": 0.5}, {"F_V": 1.0}),
-    "H": ({"Jaw_Open": 0.4, "V_Tongue_up": 0.5}, {"T_L_D_N": 1.0}),
+    "F": ({"Mouth_Pucker": 0.8}, {"W_OO": 1.0}),
+    "G": ({"Mouth_Roll_In_Lower": 0.7}, {"F_V": 1.0}),
+    "H": ({"Jaw_Open": 0.5}, {"T_L_D_N": 1.0}),
     "X": ({}, {}),
 }
 VISEME_ALIASES = {
@@ -91,7 +92,8 @@ def default_mapping():
 
 
 def _shared_to_cc4(mapping):
-    """Translate the shared per-shape mapping into the CC4 control form."""
+    """Validate the shared per-shape mapping (matching animepipe.mouthset.mapping.load_mapping)
+    and translate it into the CC4 control form."""
     if not {"schema_version", "shapes"} <= set(mapping) or set(mapping) - {
         "schema_version", "shapes", "cameras", "mic_object"
     }:
@@ -99,22 +101,57 @@ def _shared_to_cc4(mapping):
             "mapping: shared format requires schema_version and shapes "
             "(optional cameras, mic_object)"
         )
+    if type(mapping.get("schema_version")) is not int or mapping["schema_version"] != 1:
+        raise CC4Error("mapping.schema_version: expected 1")
+    if "cameras" in mapping:
+        cameras = mapping["cameras"]
+        if not isinstance(cameras, dict):
+            raise CC4Error("mapping.cameras: expected an object")
+        for angle, cam in cameras.items():
+            if angle not in ANGLES:
+                raise CC4Error("mapping.cameras: unknown angle %r" % (angle,))
+            if not nonblank(cam):
+                raise CC4Error("mapping.cameras.%s: expected a non-blank camera name" % angle)
+    if "mic_object" in mapping and not nonblank(mapping["mic_object"]):
+        raise CC4Error("mapping.mic_object: expected a non-blank string")
     shapes = mapping["shapes"]
     if not isinstance(shapes, dict):
         raise CC4Error("mapping.shapes: expected an object")
+    missing_all = [s for s in SHAPES if s not in shapes]
+    if missing_all:
+        raise CC4Error("mapping.shapes: missing shape(s): %s" % ", ".join(missing_all))
+    unknown_all = [s for s in shapes if s not in SHAPES]
+    if unknown_all:
+        raise CC4Error("mapping.shapes: unknown shape(s): %s" % ", ".join(sorted(map(str, unknown_all))))
     converted = {}
-    for shape, entry in shapes.items():
+    for shape in SHAPES:
+        entry = shapes[shape]
         where = "mapping.shapes.%s" % shape
         if not isinstance(entry, dict):
             raise CC4Error("%s: expected an object" % where)
-        extra = set(entry) - {"basic_shape", "cc4_rlpy", "blender_headless"}
-        if extra:
-            raise CC4Error("%s: unknown field(s): %s" % (where, ", ".join(sorted(extra))))
-        if "basic_shape" in entry and entry["basic_shape"] not in ("closed", "half", "open"):
+        required_keys = {"basic_shape", "cc4_rlpy", "blender_headless"}
+        if set(entry) != required_keys:
+            missing_k = sorted(required_keys - set(entry))
+            extra_k = sorted(set(entry) - required_keys)
+            if missing_k:
+                raise CC4Error("%s: missing field(s): %s" % (where, ", ".join(missing_k)))
+            raise CC4Error("%s: unknown field(s): %s" % (where, ", ".join(extra_k)))
+        if entry["basic_shape"] not in ("closed", "half", "open"):
             raise CC4Error("%s.basic_shape: invalid basic shape" % where)
-        values = entry.get("cc4_rlpy")
+        bh = entry["blender_headless"]
+        if not isinstance(bh, dict):
+            raise CC4Error("%s.blender_headless: expected an object" % where)
+        bh_extra = set(bh) - {"shape_keys", "bone_poses", "armature"}
+        if bh_extra:
+            raise CC4Error("%s.blender_headless: unknown field(s): %s" % (where, ", ".join(sorted(bh_extra))))
+        for wk in ("shape_keys", "bone_poses"):
+            if wk in bh:
+                _weights(bh[wk], "%s.blender_headless.%s" % (where, wk))
+        if "armature" in bh and not nonblank(bh["armature"]):
+            raise CC4Error("%s.blender_headless.armature: expected a non-blank string" % where)
+        values = entry["cc4_rlpy"]
         if not isinstance(values, dict):
-            raise CC4Error("%s: missing cc4_rlpy section" % where)
+            raise CC4Error("%s.cc4_rlpy: expected an object" % where)
         extra = set(values) - {"viseme", "sliders"}
         if extra:
             raise CC4Error(
@@ -430,12 +467,13 @@ def _weights(value, where):
 
 
 def parse_mapping(mapping, shapes):
-    """Validate a shared mapping; the blender_headless section belongs to Blender."""
+    """Validate a shared mapping; legacy top-level cc4_rlpy format is rejected."""
     if not isinstance(mapping, dict):
         raise CC4Error("mapping: expected a JSON object")
-    if "shapes" in mapping:
-        mapping = _shared_to_cc4(mapping)
-    unknown = set(mapping) - {"schema_version", "cc4_rlpy", "blender_headless"}
+    if "shapes" not in mapping:
+        raise CC4Error("mapping: expected shared format with 'shapes' (legacy cc4_rlpy format is not supported)")
+    mapping = _shared_to_cc4(mapping)
+    unknown = set(mapping) - {"schema_version", "cc4_rlpy"}
     if unknown:
         raise CC4Error("mapping: unknown field(s): %s" % ", ".join(sorted(unknown)))
     if type(mapping.get("schema_version")) is not int or mapping["schema_version"] != 1:

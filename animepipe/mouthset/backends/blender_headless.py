@@ -145,19 +145,8 @@ def check_license(license_record: object) -> tuple[bool, str]:
 
 
 def blender_job_mapping(parsed: ShapeMapping) -> dict:
-    """Reduce a validated shared mapping to the Blender job form."""
-    job: dict = {
-        "schema_version": 1,
-        "shapes": {
-            shape: dict(parsed.backend_values(shape, "blender_headless").get("shape_keys", {}))
-            for shape in parsed.shapes
-        },
-    }
-    if parsed.cameras:
-        job["cameras"] = dict(parsed.cameras)
-    if parsed.mic_object is not None:
-        job["mic_object"] = parsed.mic_object
-    return job
+    """Return the canonical shared mapping dict (including cameras and mic_object)."""
+    return parsed.to_dict()
 
 
 def validate_mapping(mapping: object) -> dict:
@@ -285,14 +274,16 @@ class BlenderHeadlessBackend:
     # Protocol
     # ------------------------------------------------------------------ #
     def _load_mapping(self, request: MouthSetRequest) -> tuple[dict | None, str | None, str]:
-        if request.mapping_file is None:
-            return None, None, "mapping_file not provided"
-        path = Path(request.mapping_file)
         try:
-            parsed = load_mapping(path)
+            parsed = load_mapping(request.mapping_file)
         except (MappingError, ValueError, OSError) as exc:
             return None, None, f"mapping_file invalid: {exc}"
-        return blender_job_mapping(parsed), parsed.sha256, "mapping loaded"
+        sha = parsed.sha256
+        if sha is None:
+            sha = hashlib.sha256(
+                (json.dumps(parsed.to_dict(), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+            ).hexdigest()
+        return blender_job_mapping(parsed), sha, "mapping loaded"
 
     def capabilities(self, request: MouthSetRequest) -> BackendCapabilities:
         reasons: list[str] = []

@@ -435,14 +435,9 @@ def test_falls_back_to_one_to_one_visemes(request_cc4, rlpy, channel):
 
 
 def test_b_m_p_alias_and_custom_mapping(request_cc4, tmp_path, rlpy):
-    mapping = {
-        "schema_version": 1,
-        "cc4_rlpy": {
-            "A": {"expressions": {"Custom_Missing": 0.5}, "visemes": {"M_B_P": 0.8}},
-            "open": {"expressions": {"Custom_Open": 0.3}},
-        },
-        "blender_headless": {"open": {"shape_key": "open"}},
-    }
+    mapping = cc4_rlpy._p.default_mapping()
+    mapping["shapes"]["A"]["cc4_rlpy"] = {"viseme": "M_B_P", "sliders": {"Custom_Missing": 0.5}}
+    mapping["shapes"]["open"]["cc4_rlpy"] = {"sliders": {"Custom_Open": 0.3}}
     path = tmp_path / "mapping.json"
     path.write_text(json.dumps(mapping), encoding="utf-8")
     rlpy.state.names = ["B_M_P", "Custom_Open"]
@@ -450,7 +445,7 @@ def test_b_m_p_alias_and_custom_mapping(request_cc4, tmp_path, rlpy):
     request = replace(request_cc4, shapes=("A", "open"), mapping_file=path)
     result = _roundtrip(request)
     assert result.receipt["mapping_sha256"] == _hash(path)
-    assert rlpy.state.rendered[0]["weights"] == {"B_M_P": 0.8}
+    assert rlpy.state.rendered[0]["weights"] == {"B_M_P": 1.0}
     assert rlpy.state.rendered[1]["weights"] == {"Custom_Open": 0.3}
 
 

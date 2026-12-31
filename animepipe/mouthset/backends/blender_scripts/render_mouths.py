@@ -110,35 +110,42 @@ def _weights(shape, values):
 
 
 def _shared_shape_keys(shape, entry):
-    """Return the blender_headless shape-key weights of one shared mapping entry."""
+    """Validate one shared mapping entry (matching animepipe/mouthset/mapping.py)
+    and return its blender_headless shape-key weights."""
     where = "mapping.shapes[%r]" % (shape,)
     if not isinstance(entry, dict):
         raise JobError("%s must be an object" % (where,))
     if set(entry) != ENTRY_KEYS:
         raise JobError(
             "%s must have exactly basic_shape, cc4_rlpy and blender_headless "
-            "(shared mapping format)" % (where,)
+            "(legacy flat format is not supported)" % (where,)
         )
     if entry["basic_shape"] not in BASIC_SHAPES:
         raise JobError("%s.basic_shape must be closed, half or open" % (where,))
+    cc4 = entry["cc4_rlpy"]
+    if not isinstance(cc4, dict) or set(cc4) - {"viseme", "sliders"}:
+        raise JobError("%s.cc4_rlpy must be an object with only viseme and sliders" % (where,))
+    if "viseme" in cc4:
+        vis = cc4["viseme"]
+        if not isinstance(vis, str) or not vis.strip():
+            raise JobError("%s.cc4_rlpy.viseme must be a non-blank string" % (where,))
+        if vis == "neutral" and shape not in ("closed", "X"):
+            raise JobError("%s.cc4_rlpy.viseme 'neutral' is only valid for closed and X" % (where,))
+    cc4_sliders = _weights(shape, cc4.get("sliders", {}))
+    if shape not in ("closed", "X") and not cc4_sliders:
+        raise JobError("%s.cc4_rlpy.sliders must be non-empty for non-neutral shape" % (where,))
     blender = entry["blender_headless"]
-    if not isinstance(blender, dict) or set(blender) - {"shape_keys"}:
-        raise JobError("%s.blender_headless must be an object with only shape_keys" % (where,))
+    if not isinstance(blender, dict) or set(blender) - {"shape_keys", "bone_poses", "armature"}:
+        raise JobError("%s.blender_headless has unknown fields" % (where,))
+    if "bone_poses" in blender:
+        _weights(shape, blender["bone_poses"])
+    if "armature" in blender and (not isinstance(blender["armature"], str) or not blender["armature"].strip()):
+        raise JobError("%s.blender_headless.armature must be a non-blank string" % (where,))
     return _weights(shape, blender.get("shape_keys", {}))
 
 
-def _is_shared(shapes):
-    return any(isinstance(v, dict) and "blender_headless" in v for v in shapes.values())
-
-
 def validate_mapping(mapping):
-    """Validate a mapping; return (shape -> shape_keys, cameras, mic).
-
-    Accepts the shared mapping format owned by animepipe/mouthset/mapping.py
-    (every one of the 12 shapes, each with basic_shape, cc4_rlpy and
-    blender_headless) and the Blender job form that the backend writes after
-    validating the shared file (shapes map straight to shape-key weights).
-    """
+    """Validate the canonical shared mapping format; return (shape -> shape_keys, cameras, mic)."""
     if not isinstance(mapping, dict):
         raise JobError("mapping must be a JSON object")
     extra = set(mapping) - TOP_KEYS
@@ -153,22 +160,19 @@ def validate_mapping(mapping):
     unknown = [s for s in shapes if s not in SHAPES]
     if unknown:
         raise JobError("mapping.shapes has unknown shape(s): %s" % (", ".join(sorted(map(str, unknown))),))
-    if _is_shared(shapes):
-        missing = [s for s in SHAPES if s not in shapes]
-        if missing:
-            raise JobError("mapping.shapes is missing shape(s): %s" % (", ".join(missing),))
-        shapes_map = {shape: _shared_shape_keys(shape, shapes[shape]) for shape in SHAPES}
-    else:
-        shapes_map = {shape: _weights(shape, values) for shape, values in shapes.items()}
+    missing = [s for s in SHAPES if s not in shapes]
+    if missing:
+        raise JobError("mapping.shapes is missing shape(s): %s" % (", ".join(missing),))
+    shapes_map = {shape: _shared_shape_keys(shape, shapes[shape]) for shape in SHAPES}
     cameras = mapping.get("cameras", {})
     if not isinstance(cameras, dict):
         raise JobError("mapping.cameras must be an object")
     for angle, cam in cameras.items():
-        if angle not in ANGLES or not isinstance(cam, str) or not cam:
+        if angle not in ANGLES or not isinstance(cam, str) or not cam.strip():
             raise JobError("mapping.cameras entry %r is invalid" % (angle,))
     mic = mapping.get("mic_object")
-    if "mic_object" in mapping and (not isinstance(mic, str) or not mic):
-        raise JobError("mapping.mic_object must be a non-empty string")
+    if "mic_object" in mapping and (not isinstance(mic, str) or not mic.strip()):
+        raise JobError("mapping.mic_object must be a non-blank string")
     return shapes_map, cameras, mic
 
 

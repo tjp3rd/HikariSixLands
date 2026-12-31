@@ -30,6 +30,7 @@ raise ``MouthSetRenderError`` carrying that receipt.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -330,16 +331,25 @@ def render_mouth_set(
         )
     except MappingError as exc:
         raise MouthSetError(f"mapping file: {exc}") from exc
+    effective_request = request
     mapping_sha = mapping.sha256
     if mapping_sha is None and request.mapping_file is None:
         mapping_sha = receipt_mod.content_hash(mapping.to_dict())
+        job_work = Path(request.work_dir) / request.job_id
+        job_work.mkdir(parents=True, exist_ok=True)
+        resolved_map_path = job_work / "resolved_mapping.json"
+        resolved_map_path.write_text(
+            json.dumps(mapping.to_dict(), indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        effective_request = replace(request, mapping_file=resolved_map_path)
 
     pack = Path(options.pack_dir)
     pack.mkdir(parents=True, exist_ok=True)
     input_hash = _input_hash(request, options, mapping_sha)
     pending_caps: _PendingSignal | None = None
     try:
-        caps = _check_capabilities(backends, request)
+        caps = _check_capabilities(backends, effective_request)
     except _PendingSignal as sig:
         pending_caps = sig
         caps = {}
@@ -492,7 +502,7 @@ def render_mouth_set(
     last = ""
     for attempt, work in attempt_plan(chosen):
         try:
-            rendered = _render_once(backends[chosen], chosen, request, work, box_for)
+            rendered = _render_once(backends[chosen], chosen, effective_request, work, box_for)
         except _PendingSignal as sig:
             raise finish_pending(sig) from sig
         except (_AttemptFailure, PostError) as exc:
@@ -536,7 +546,7 @@ def render_mouth_set(
         last2 = ""
         for attempt, work in attempt_plan(other):
             try:
-                rendered = _render_once(backends[other], other, request, work, box_for)
+                rendered = _render_once(backends[other], other, effective_request, work, box_for)
             except _PendingSignal as sig:
                 raise finish_pending(sig) from sig
             except (_AttemptFailure, PostError) as exc:

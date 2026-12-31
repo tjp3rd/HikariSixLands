@@ -160,9 +160,12 @@ _MFA_EXTRA_IPA_TO_ARPABET: dict[str, str] = {
     "ɫ": "l",
     "ʎ": "l",
 }
+_MFA_IPA_TO_ARPABET: dict[str, str] = {
+    **{ipa: arpa for arpa, ipa in _ARPABET_TO_MFA.items()},
+    **_MFA_EXTRA_IPA_TO_ARPABET,
+}
 _MFA_TO_RHUBARB: dict[str, str] = {
-    **{ipa: ARPABET_TO_RHUBARB[arpa] for arpa, ipa in _ARPABET_TO_MFA.items()},
-    **{ipa: ARPABET_TO_RHUBARB[arpa] for ipa, arpa in _MFA_EXTRA_IPA_TO_ARPABET.items()},
+    ipa: ARPABET_TO_RHUBARB[arpa] for ipa, arpa in _MFA_IPA_TO_ARPABET.items()
 }
 _SILENCE = frozenset({"", "sp", "sil", "silence", "<eps>", "pau"})
 
@@ -186,7 +189,8 @@ def _phone_event(
         return event
     shape = None
     if mfa:
-        shape = _MFA_TO_RHUBARB.get(phone)
+        arpa = _MFA_IPA_TO_ARPABET.get(phone)
+        shape = ARPABET_TO_RHUBARB.get(arpa) if arpa is not None else None
         if shape is None:
             shape = _MFA_TO_RHUBARB.get(phone.rstrip("ʲʰʷ̪̩"))
     if shape is None:

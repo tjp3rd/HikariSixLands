@@ -135,7 +135,7 @@ def _weights(value: Any, where: str) -> dict[str, float]:
     return {k: out[k] for k in sorted(out)}
 
 
-def _backend_values(value: Any, backend: str, where: str) -> dict[str, Any]:
+def _backend_values(value: Any, backend: str, where: str, *, shape: str = "") -> dict[str, Any]:
     allowed = BACKEND_VALUE_KEYS[backend]
     data = obj(value, where, (), allowed)
     out: dict[str, Any] = {}
@@ -145,7 +145,21 @@ def _backend_values(value: Any, backend: str, where: str) -> dict[str, Any]:
         if key in _WEIGHT_KEYS:
             out[key] = _weights(data[key], f"{where}.{key}")
         else:
-            out[key] = string(data[key], f"{where}.{key}")
+            text = string(data[key], f"{where}.{key}")
+            if not text.strip():
+                raise MappingError(f"{where}.{key}: expected a non-blank string")
+            out[key] = text
+    if backend == "cc4_rlpy":
+        viseme = out.get("viseme")
+        if viseme == "neutral" and shape not in ("closed", "X"):
+            raise MappingError(
+                f"{where}.viseme: 'neutral' is only valid for shapes 'closed' and 'X'"
+            )
+        sliders = out.get("sliders", {})
+        if shape and shape not in ("closed", "X") and not sliders:
+            raise MappingError(
+                f"{where}.sliders: non-neutral shape {shape!r} requires at least one mouth slider"
+            )
     return out
 
 
@@ -161,7 +175,7 @@ def parse_mapping(value: Any, *, source: str = "<mapping>", sha256: str | None =
             basic = choice(entry["basic_shape"], f"{where}.basic_shape", BASIC_SHAPES)
             shapes[shape] = {
                 "basic_shape": basic,
-                **{b: _backend_values(entry[b], b, f"{where}.{b}") for b in MAPPING_BACKENDS},
+                **{b: _backend_values(entry[b], b, f"{where}.{b}", shape=shape) for b in MAPPING_BACKENDS},
             }
         cameras: dict[str, str] = {}
         if "cameras" in data:
@@ -172,10 +186,15 @@ def parse_mapping(value: Any, *, source: str = "<mapping>", sha256: str | None =
                         f"{source}.cameras: unknown angle {angle!r}; expected one of "
                         + ", ".join(MAPPING_ANGLES)
                     )
-                cameras[angle] = string(cam, f"{source}.cameras.{angle}")
+                cam_name = string(cam, f"{source}.cameras.{angle}")
+                if not cam_name.strip():
+                    raise MappingError(f"{source}.cameras.{angle}: camera name must not be blank")
+                cameras[angle] = cam_name
         mic = None
         if "mic_object" in data:
             mic = string(data["mic_object"], f"{source}.mic_object")
+            if not mic.strip():
+                raise MappingError(f"{source}.mic_object: mic_object must not be blank")
     except LipsyncDataError as exc:
         raise MappingError(str(exc)) from exc
     return ShapeMapping(
