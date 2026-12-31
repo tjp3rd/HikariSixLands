@@ -2423,6 +2423,7 @@ def cmd_provider_router(args: argparse.Namespace) -> tuple[dict, int]:
         allow_paid=False,
         preferred_provider=args.preferred_provider,
         require_local=not bool(args.allow_remote),
+        control_mode=args.control_mode,
     )
     decision = select_skin_provider(
         request,
@@ -2984,6 +2985,7 @@ def build_parser() -> argparse.ArgumentParser:
     prt.add_argument("--list", action="store_true")
     prt.add_argument("--route-kind", choices=("puppet", "blueprint", "hero_frame"), default="puppet")
     prt.add_argument("--needs-control-pass", action="store_true")
+    prt.add_argument("--control-mode", default=None)
     prt.add_argument("--duration-s", type=float, default=2.0)
     prt.add_argument("--width", type=int, default=1920)
     prt.add_argument("--height", type=int, default=1080)

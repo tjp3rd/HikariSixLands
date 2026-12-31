@@ -52,6 +52,34 @@ def test_short_grok_control_mode_routes_to_grok_imagine(control_mode):
     assert decision.mode == "manual_handoff"
 
 
+@pytest.mark.parametrize(
+    "control_mode",
+    ["ref_image", "start_end_frame", "video_to_video", "motion_control"],
+)
+def test_preferred_grok_with_short_kling_only_mode_is_rejected(control_mode):
+    with pytest.raises(
+        ValueError,
+        match=r"no provider supports control_mode .* Kling's minimum is 3 s; Grok Imagine does not support the mode",
+    ):
+        select_skin_provider(
+            _req(duration_s=1.0, control_mode=control_mode, preferred_provider="grok_imagine")
+        )
+
+
+def test_preferred_grok_does_not_fall_back_to_kling_under_three_seconds():
+    decision = select_skin_provider(
+        _req(duration_s=1.5, preferred_provider="grok_imagine")
+    )
+    assert decision.provider_id == "grok_imagine"
+    fallback = select_skin_provider(
+        _req(duration_s=1.5, preferred_provider="grok_imagine"),
+        available_providers=["kling", "local_stub"],
+    )
+    assert fallback.provider_id != "kling"
+    assert fallback.provider_id == "local_stub"
+    assert any("minimum duration is 3 s" in reason for reason in fallback.reasons)
+
+
 def test_default_blueprint_routes_to_kling_manual_handoff():
     decision = select_skin_provider(_req("blueprint"))
     assert decision.provider_id == "kling"

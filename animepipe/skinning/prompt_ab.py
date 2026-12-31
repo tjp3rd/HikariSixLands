@@ -34,6 +34,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from animepipe.provider_defaults import KLING_PROVIDER
+
 __all__ = [
     "PromptVariant",
     "PromptABReport",
@@ -519,7 +521,7 @@ class RollTelemetryRecord:
     duration_s: float
     triage_vs_fallback: str
     outcome: str
-    provider: str = "kling"
+    provider: str = KLING_PROVIDER
     notes: str = ""
 
     def __post_init__(self) -> None:
@@ -570,14 +572,14 @@ def build_roll_telemetry(
     lint_fail_count: int = 0,
     lint_warn_count: int = 0,
     triage_vs_fallback: str = "none",
-    provider: str = "kling",
+    provider: str = KLING_PROVIDER,
     notes: str = "",
 ) -> RollTelemetryRecord:
     """Validate and construct one deterministic per-roll telemetry record."""
     sid = _check_text(shot_id, "shot_id").strip() if shot_id is not None else ""
     vid = _check_text(variant_id, "variant_id").strip() if variant_id is not None else ""
     model = _check_text(model_target, "model_target").strip() if model_target is not None else ""
-    prov = (_check_text(provider, "provider", allow_empty=True).strip() or "kling")
+    prov = (_check_text(provider, "provider", allow_empty=True).strip() or KLING_PROVIDER)
     if prompt_sha256 is not None:
         digest = _check_text(prompt_sha256, "prompt_sha256").strip().lower()
         if not _SHA256_HEX_RE.match(digest):
@@ -619,7 +621,7 @@ def _coerce_roll_record(item: RollTelemetryRecord | Mapping[str, Any]) -> RollTe
         lint_fail_count=item.get("lint_fail_count", 0),
         lint_warn_count=item.get("lint_warn_count", 0),
         triage_vs_fallback=item.get("triage_vs_fallback", "none"),
-        provider=item.get("provider", "kling"),
+        provider=item.get("provider", KLING_PROVIDER),
         notes=item.get("notes", ""),
     )
 

@@ -28,7 +28,7 @@ The pipeline and Fan Agent tools are designed to be open source.
 **v0 (live in beta — local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures):**  
 - `animepipe doctor` runtime/binary preflight check  
 - `sha256` content-addressed DAG cache  
-- `ShotContract` + external `jsonschema` `ValidationGate` (180° axis continuity, native 1080p single-image vs 720p multi-ref/keyframes guard, `$0` budget gate, 48 kHz WAV + `license_ref` audio gate)  
+- `ShotContract` + external `jsonschema` `ValidationGate` (180° axis continuity, Grok Imagine native 1080p single-image vs 720p multi-ref/keyframes guard, `$0` budget gate, 48 kHz WAV + `license_ref` audio gate)  
 - `AssetPack` compiled from `sheet.json` with smart 3-slot reference budgeting (1 angle + 1 expression + 1 prop/delta)  
 - Surgical 1–2 s gap-bridging (`BlueprintRoute` with Kling as the studio's primary video provider / `grok-imagine-video-1.5` secondary, used mostly for testing, plus `PuppetRoute`)  
 - 4-step Hierarchical Fallback Ladder; every stage writes a `StageReceipt` with `stochastic: true/false` and rung-taken audit records  
@@ -46,7 +46,7 @@ The v0 synthetic vertical slice passed automated tests (425/425) and codebase re
 
 Kling is the studio's primary video provider (`SkinProvider`). Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`) is secondary, used mostly for testing. Midjourney is strictly optional and outside the automated path.
 
-In code, the default SkinProvider is still `grok_imagine`; studio Kling rolls currently run through manual handoff or a direct API roll script.
+In code, the default SkinProvider is `kling`: a shot that omits its provider uses Kling, except a shot shorter than Kling's 3 s minimum or whose `control_mode` is Grok-only (`image_to_video` or `pinned_keyframes`), which stays on `grok_imagine`. Execution still defaults to `$0` `manual_handoff`, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
 The pipeline works with Kling. On 2026-12-26 an 8-clip test roll was generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter targets Kling 4.0, Kling 4.5 Preview, Kling 3.0, and Kling 2.6, and defaults to `$0` `manual_handoff`; a paid Kling connector is included as an offline scaffold, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
@@ -65,7 +65,7 @@ flowchart TD
   MH["Manual handoff: a person runs the generation and brings the clip back"]
   IC["animepipe ingest-clip"]
   SK["skinning stage"]
-  SP["SkinProvider: Kling (studio primary), Grok Imagine (secondary, testing; current code default), Seedance, Runway"]
+  SP["SkinProvider: Kling (primary and code default), Grok Imagine (secondary, testing), Seedance, Runway"]
   FL["Fallback Ladder: 4 rungs, audit record"]
   POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
   ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]

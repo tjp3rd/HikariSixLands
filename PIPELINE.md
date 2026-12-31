@@ -24,7 +24,7 @@ flowchart TD
   MH["Manual handoff: a person runs the generation and brings the clip back"]
   IC["animepipe ingest-clip"]
   SK["skinning stage"]
-  SP["SkinProvider: Kling (studio primary), Grok Imagine (secondary, testing; current code default), Seedance, Runway"]
+  SP["SkinProvider: Kling (primary and code default), Grok Imagine (secondary, testing), Seedance, Runway"]
   FL["Fallback Ladder: 4 rungs, audit record"]
   POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
   ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]
@@ -70,7 +70,7 @@ flowchart TD
 3. **ShotContract + ValidationGate + Code-Compiled Prompts**  
    Single JSON document. Prompts are compiled by deterministic Python code from structured inputs rather than hand-edited prose. External `jsonschema` enforces:  
    - 180° axis / `screen_direction` continuity across sequential shots  
-   - Native 1080p path for single-image `image_to_video` vs required upscale for multi-ref / pinned-keyframe paths  
+   - For Grok Imagine, native 1080p path for single-image `image_to_video` vs required upscale for multi-ref / pinned-keyframe paths  
    - `$0` budget gate  
    - 48 kHz WAV + `license_ref` audio gate  
    All checks are code, not prose.
@@ -98,7 +98,7 @@ The v0 synthetic vertical slice has passed automated tests (425/425) and codebas
 
 `Skinning` is the call to the chosen `SkinProvider`. Kling is the studio's primary video provider. Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion) is secondary, used mostly for testing. Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
 
-In code, the default SkinProvider is still `grok_imagine`; studio Kling rolls currently run through manual handoff or a direct API roll script.
+In code, the default SkinProvider is `kling`: a shot that omits its provider uses Kling, except a shot shorter than Kling's 3 s minimum or whose `control_mode` is Grok-only (`image_to_video` or `pinned_keyframes`), which stays on `grok_imagine`. Execution still defaults to `$0` `manual_handoff`, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
 The pipeline works with Kling. On 2026-12-26 an 8-clip test roll was generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter (`KlingProvider`) targets `kling-4.0`, `kling-4.5-preview`, `kling-3.0`, and `kling-2.6`, with control modes `ref_image`, `start_end_frame`, `video_to_video`, and `motion_control`; default execution is `$0` `manual_handoff`, the paid Kling connector (`animepipe/connectors/kling_paid/`) validates requests and dry-runs offline, and live paid calls stay blocked unless paid spend is explicitly allowed.
 

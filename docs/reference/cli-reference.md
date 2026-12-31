@@ -837,7 +837,7 @@ Shifts, speed-scales, and optionally de-overlaps SRT or WebVTT subtitles.
 ### `provider-router`
 
 `
-animepipe provider-router [--list | --route-kind puppet|blueprint|hero_frame [--needs-control-pass] [--duration-s S] [--width W] [--height H] [--preferred-provider ID] [--available ID ...] [--allow-remote]]
+animepipe provider-router [--list | --route-kind puppet|blueprint|hero_frame [--needs-control-pass] [--control-mode MODE] [--duration-s S] [--width W] [--height H] [--preferred-provider ID] [--available ID ...] [--allow-remote]]
 `
 
 Lists routable SkinProviders or picks a deterministic `$0` route for one shot. Paid routing is

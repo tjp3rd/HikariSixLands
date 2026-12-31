@@ -78,14 +78,15 @@ def _with_resolved_omitted_provider(contract: dict) -> dict:
     declared = blueprint.get("provider")
     if isinstance(declared, str) and declared.strip():
         return contract
-    from animepipe.provider_defaults import DEFAULT_GROK_CONTROL_MODE, GROK_PROVIDER
+    from animepipe.provider_defaults import GROK_PROVIDER
     from animepipe.skinning.ingest import resolve_provider
+    from animepipe.skinning.provider import infer_grok_control_mode
 
     filled = copy.deepcopy(contract)
     filled_bp = dict(filled.get("blueprint") or {})
     filled_bp["provider"] = resolve_provider(contract)
     if filled_bp["provider"] == GROK_PROVIDER and not filled_bp.get("control_mode"):
-        filled_bp["control_mode"] = DEFAULT_GROK_CONTROL_MODE
+        filled_bp["control_mode"] = infer_grok_control_mode(filled)
     filled["blueprint"] = filled_bp
     return filled
 

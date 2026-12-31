@@ -271,6 +271,21 @@ def is_symlink_path(path: str | Path) -> bool:
         return False
 
 
+def infer_grok_control_mode(contract: dict) -> str:
+    """Return Grok Imagine's control mode, inferring it when the shot omits one.
+
+    ``blueprint.control_mode`` wins, then a top-level ``control_mode``. When both
+    are omitted, ``pinned_keyframes`` is used if ``last_frame``, ``keyframes``,
+    or ``reference_images`` is present; otherwise ``image_to_video``.
+    """
+    bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
+    mode = bp.get("control_mode") or contract.get("control_mode")
+    if mode is None:
+        pinned = bp.get("last_frame") or bp.get("keyframes") or bp.get("reference_images")
+        mode = "pinned_keyframes" if pinned else "image_to_video"
+    return str(mode)
+
+
 class GrokImagineProvider:
     """Grok Imagine ``SkinProvider`` (grok-imagine-video-1.5 for BlueprintRoute video)."""
 
@@ -283,11 +298,7 @@ class GrokImagineProvider:
     # Spec compilation
     # ------------------------------------------------------------------ #
     def resolve_control_mode(self, contract: dict) -> str:
-        bp = contract.get("blueprint") or {}
-        mode = bp.get("control_mode") or contract.get("control_mode")
-        if mode is None:
-            pinned = bp.get("last_frame") or bp.get("keyframes") or bp.get("reference_images")
-            mode = "pinned_keyframes" if pinned else "image_to_video"
+        mode = infer_grok_control_mode(contract)
         if mode not in self.supported_control_modes:
             raise ValueError(
                 f"{self.name} does not support control_mode {mode!r}; "

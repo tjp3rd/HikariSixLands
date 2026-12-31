@@ -39,6 +39,7 @@ import jsonschema
 
 from animepipe.contract.validation_gate import ValidationGate, load_schema
 from animepipe.performance.registry import get_recipe, list_recipes, validate_recipe_id
+from animepipe.provider_defaults import GROK_PROVIDER, KLING_PROVIDER
 from animepipe.skinning.preroll_lint import (
     ENUMERATED_MUSIC_EXCLUSIONS,
     PreRollLintFinding,
@@ -47,7 +48,7 @@ from animepipe.skinning.preroll_lint import (
     run_preroll_lint,
 )
 
-SUPPORTED_PROMPT_PROVIDERS: tuple[str, ...] = ("grok_imagine", "kling", "seedance", "runway", "generic")
+SUPPORTED_PROMPT_PROVIDERS: tuple[str, ...] = (GROK_PROVIDER, KLING_PROVIDER, "seedance", "runway", "generic")
 
 # Compiler-side defaults (characters). They are not verified provider API limits;
 # callers can override any of them per call with ``max_chars``.
@@ -216,12 +217,26 @@ def _clean_section(text: Any) -> str:
 
 
 def resolve_provider(shot_contract: Mapping[str, Any], provider: str | None = None) -> str:
-    """Pick the provider: explicit argument, else ``blueprint.provider``, else ``generic``."""
+    """Pick the provider: explicit argument, else the shared SkinProvider resolver.
+
+    ``PuppetRoute`` shots with no declared provider stay ``generic``. A
+    ``BlueprintRoute`` shot that omits its provider uses
+    :func:`animepipe.skinning.ingest.resolve_provider`.
+    """
     if provider is None:
         blueprint = shot_contract.get("blueprint")
+        declared = None
         if isinstance(blueprint, Mapping):
-            provider = blueprint.get("provider")
-        if provider is None:
+            declared = blueprint.get("provider")
+        if declared is None:
+            declared = shot_contract.get("provider")
+        if isinstance(declared, str) and declared.strip():
+            provider = declared
+        elif isinstance(blueprint, Mapping) or shot_contract.get("route") == "BlueprintRoute":
+            from animepipe.skinning.ingest import resolve_provider as resolve_skin_provider
+
+            provider = resolve_skin_provider(dict(shot_contract))
+        else:
             provider = "generic"
     if not isinstance(provider, str) or provider not in SUPPORTED_PROMPT_PROVIDERS:
         raise PromptCompileError(
@@ -255,7 +270,7 @@ def provider_prompt_limit(
         )
     if max_chars is None:
         model_key = model.strip().lower() if isinstance(model, str) else None
-        budgets = KLING_MODEL_PROMPT_BUDGETS.get(model_key or "") if provider == "kling" else None
+        budgets = KLING_MODEL_PROMPT_BUDGETS.get(model_key or "") if provider == KLING_PROVIDER else None
         if budgets is not None:
             return budgets[profile or "compact"]
         if profile in ("structured", "master"):
@@ -921,7 +936,7 @@ def compile_structured_prompt(
         name = resolve_skin_provider(dict(shot_contract))
     else:
         name = resolve_provider(shot_contract, provider)
-    eff_model = str(model or bp.get("model") or brief.get("model") or ("kling-4.0" if name == "kling" else "generic"))
+    eff_model = str(model or bp.get("model") or brief.get("model") or ("kling-4.0" if name == KLING_PROVIDER else "generic"))
 
     continuity = normalize_continuity_mode(
         shot_contract.get("camera_continuity_mode") or brief.get("camera_continuity_mode")
