@@ -652,41 +652,99 @@ def test_invalid_segment_document(changes, match):
 
 
 def test_new_modules_use_only_offline_standard_library_features():
-    allowed = {
+    # Offline stdlib allowlist shared by animepipe/lipsync/, animepipe/lipsync/adapters/,
+    # and animepipe/mouthset/ (no network libraries, no bare subprocess outside _mvm_subprocess).
+    stdlib_allowed = {
         "__future__",
+        "collections",
+        "contextlib",
+        "copy",
+        "csv",
+        "dataclasses",
+        "fractions",
+        "functools",
+        "hashlib",
+        "io",
         "json",
         "math",
-        "re",
-        "collections",
-        "dataclasses",
-        "functools",
+        "os",  # local filesystem ops (fsync, replace, stat, O_NOFOLLOW, env) — never os.system/popen
         "pathlib",
-        "typing",
-        "fractions",
-        "unicodedata",
-        "animepipe",
-        "importlib",
-        "os",
+        "re",
+        "shutil",  # local executable lookup (which) / file copy only
         "stat",
-        # Wave 1 W1-C song sidecar: offline WAV reading, hashing and the
-        # regular-file open helper. Schema validation reuses the
-        # Draft202012Validator re-exported by animepipe.contract.validation_gate.
-        "contextlib",
-        "hashlib",
+        "struct",
+        "tempfile",
+        "types",
+        "typing",
+        "unicodedata",
         "wave",
+        "zipfile",
+        "zlib",
     }
-    package = Path(registry_module.__file__).parent
-    for path in sorted(package.glob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                names = [alias.name for alias in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                names = [node.module or ""]
-            else:
+    # importlib is restricted strictly to importlib.resources (packaged data) and
+    # importlib in standalone CC4 script (for optional RLPy host import).
+    allowed_importlib = {
+        "importlib.resources",
+    }
+    # Internal animepipe packages allowed for lipsync + mouthset modules.
+    allowed_animepipe_prefixes = (
+        "animepipe._mvm_subprocess",  # shared scrubbed-env bounded subprocess helper
+        "animepipe.cache.dag_cache",  # deterministic content hashing
+        "animepipe.contract.validation_gate",  # offline JSON Schema Draft 2020-12 validator
+        "animepipe.lipsync",
+        "animepipe.mouthset",
+        "animepipe.puppet_2d.lip_sync",  # shared Rhubarb shape constants/parsers
+    )
+    # Mouthset may also use offline imaging/array/schema libraries.
+    mouthset_extra = {"numpy", "PIL", "jsonschema"}
+    forbidden_os_calls = {"system", "popen", "spawnl", "spawnv", "execl", "execv", "fork"}
+
+    pkg_root = Path(registry_module.__file__).resolve().parent.parent
+    scan_roots = [
+        ("lipsync", pkg_root / "lipsync"),
+        ("mouthset", pkg_root / "mouthset"),
+    ]
+    scanned = 0
+    for domain, root_dir in scan_roots:
+        for path in sorted(root_dir.rglob("*.py")):
+            if "__pycache__" in path.parts:
                 continue
-            for name in names:
-                assert name.split(".")[0] in allowed, f"{path.name} imports {name}"
+            scanned += 1
+            rel = path.relative_to(pkg_root).as_posix()
+            is_blender_script = "blender_scripts/" in rel
+            is_cc4_script = "cc4_scripts/" in rel
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                    if isinstance(node.func.value, ast.Name) and node.func.value.id == "os":
+                        assert node.func.attr not in forbidden_os_calls, (
+                            f"{rel}:{node.lineno} calls forbidden os.{node.func.attr}"
+                        )
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                else:
+                    continue
+                for name in names:
+                    top = name.split(".")[0]
+                    if top in stdlib_allowed:
+                        continue
+                    if top == "importlib":
+                        if name in allowed_importlib or (is_cc4_script and name == "importlib"):
+                            continue
+                        raise AssertionError(f"{rel} imports disallowed importlib target {name!r}")
+                    if top == "animepipe":
+                        assert any(
+                            name == p or name.startswith(p + ".") for p in allowed_animepipe_prefixes
+                        ), f"{rel} imports disallowed internal module {name!r}"
+                        continue
+                    if domain == "mouthset" and top in mouthset_extra:
+                        continue
+                    if is_blender_script and top in {"bpy", "sys"}:
+                        continue
+                    raise AssertionError(f"{rel} imports disallowed module {name!r}")
+    assert scanned >= 20
     assert len(ARPABET) == len(set(ARPABET)) == 42
 
 

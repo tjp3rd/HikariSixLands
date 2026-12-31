@@ -209,3 +209,38 @@ def test_bounded_read_rejects_oversized_file(tmp_path: Path):
     big.write_bytes(b"x" * 2048)
     with pytest.raises(AlignerError, match="exceeds 1024 bytes"):
         _read_bounded_bytes(big, max_bytes=1024)
+
+
+def test_cleanup_timeout_preserves_original_base_exception(monkeypatch):
+    """If cleanup proc.wait(timeout=...) expires during KeyboardInterrupt, KeyboardInterrupt is preserved."""
+    import io
+    import subprocess
+    import animepipe._mvm_subprocess as ms
+
+    killed = []
+
+    class _FakeProc:
+        pid = 99999
+        stdout = io.BytesIO(b"")
+        stderr = io.BytesIO(b"")
+        _calls = 0
+
+        def wait(self, timeout=None):
+            assert timeout is not None, "cleanup wait must be bounded"
+            self._calls += 1
+            if self._calls == 1:
+                raise KeyboardInterrupt("user interrupted")
+            raise subprocess.TimeoutExpired(["fake"], timeout)
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            pass
+
+    monkeypatch.setattr(ms.subprocess, "Popen", lambda *a, **kw: _FakeProc())
+    monkeypatch.setattr(ms, "kill_process_tree", lambda proc, **kw: killed.append(proc.pid))
+
+    with pytest.raises(KeyboardInterrupt, match="user interrupted"):
+        ms.run_bounded_subprocess(["fake"], env={}, timeout_s=5.0, drain_timeout_s=0.1)
+    assert killed == [99999]
