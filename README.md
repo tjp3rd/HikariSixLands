@@ -30,7 +30,7 @@ The pipeline and Fan Agent tools are designed to be open source.
 - `sha256` content-addressed DAG cache  
 - `ShotContract` + external `jsonschema` `ValidationGate` (180° axis continuity, native 1080p single-image vs 720p multi-ref/keyframes guard, `$0` budget gate, 48 kHz WAV + `license_ref` audio gate)  
 - `AssetPack` compiled from `sheet.json` with smart 3-slot reference budgeting (1 angle + 1 expression + 1 prop/delta)  
-- Surgical 1–2 s gap-bridging (`BlueprintRoute` with Kling 4.0 as the studio's primary video provider / `grok-imagine-video-1.5` secondary, used mostly for testing, plus `PuppetRoute`)  
+- Surgical 1–2 s gap-bridging (`BlueprintRoute` with Kling as the studio's primary video provider / `grok-imagine-video-1.5` secondary, used mostly for testing, plus `PuppetRoute`)  
 - 4-step Hierarchical Fallback Ladder; every stage writes a `StageReceipt` with `stochastic: true/false` and rung-taken audit records  
 - Zero-credit `harmony_hold` + lightweight 2-layer parallax  
 - Deterministic `PostRecipe` (AI audio strip, duplicate-frame cleanup, `hit_stop`/flash, FFmpeg grade + `loudnorm`, plain JSON + FFmpeg concat `dailies_reel.mp4`)  
@@ -44,9 +44,11 @@ The v0 synthetic vertical slice passed automated tests (425/425) and codebase re
 
 **v2+ (franchise scale):** GPU shaders, camera-drift correction, anti-spoiler epistemic graph, multi-target compilation, formal state invariants, burst workers, signed delivery packages, season-scoped taste epochs.
 
-Kling 4.0 is the studio's primary video provider (`SkinProvider`). Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`) is secondary, used mostly for testing. Midjourney is strictly optional and outside the automated path.
+Kling is the studio's primary video provider (`SkinProvider`). Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`) is secondary, used mostly for testing. Midjourney is strictly optional and outside the automated path.
 
-The pipeline works with Kling. On 2026-12-26 the 8 clips were generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter targets Kling 4.0, Kling 4.5 Preview, Kling 3.0, and Kling 2.6, and defaults to `$0` `manual_handoff`; a paid Kling connector is included as an offline scaffold, and live paid calls stay blocked unless paid spend is explicitly allowed.
+In code, the default SkinProvider is still `grok_imagine`; studio Kling rolls currently run through manual handoff or a direct API roll script.
+
+The pipeline works with Kling. On 2026-12-26 an 8-clip test roll was generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter targets Kling 4.0, Kling 4.5 Preview, Kling 3.0, and Kling 2.6, and defaults to `$0` `manual_handoff`; a paid Kling connector is included as an offline scaffold, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
 ```mermaid
 flowchart TD
@@ -56,17 +58,18 @@ flowchart TD
   AP["AssetPack from sheet.json: sources recorded, approved"]
   HF["HeroFrames hash-locked"]
   VG["animepipe validate: ValidationGate, jsonschema and rule checks"]
+  RUN["animepipe run: PuppetRoute and BlueprintRoute rendering, PostRecipe, --fallback-on-missing-manual"]
   PR["PuppetRoute / puppet_2d: 2D puppet, dialogue, parallax, or zero-credit harmony_hold"]
   BP["BlueprintRoute"]
   PB["animepipe prompt-batch: $0 manual_handoff spec"]
   MH["Manual handoff: a person runs the generation and brings the clip back"]
   IC["animepipe ingest-clip"]
   SK["skinning stage"]
-  SP["SkinProvider: Kling (primary), Grok Imagine (secondary, testing), Seedance, Runway"]
+  SP["SkinProvider: Kling (studio primary), Grok Imagine (secondary, testing; current code default), Seedance, Runway"]
   FL["Fallback Ladder: 4 rungs, audit record"]
   POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
   ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]
-  MK["animepipe mark-keeper: shot_id_keeper_handoff.json"]
+  MK["animepipe mark-keeper: keeper_handoff.json"]
   LPA["Lore Protection Agent, then independent Verifier"]
   SR["StageReceipt per stage and sha256 DAG cache"]
   GC["animepipe gc --dry-run: retention report"]
@@ -75,8 +78,9 @@ flowchart TD
   AP --> HF
   HF --> SC
   SC --> VG
-  VG --> PR
-  VG --> BP
+  VG --> RUN
+  RUN --> PR
+  RUN --> BP
   BP --> PB
   PB --> MH
   MH --> IC
@@ -84,12 +88,14 @@ flowchart TD
   SK --> SP
   PR --> POST
   SP --> POST
-  BP -->|"clip missing and --fallback-on-missing-manual"| FL
+  RUN -->|"clip missing and --fallback-on-missing-manual"| FL
   FL --> POST
+  RUN --> POST
   POST --> ASM
   ASM --> MK
   MK --> LPA
   VG --> SR
+  RUN --> SR
   POST --> SR
   SR --> GC
 ```

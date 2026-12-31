@@ -17,17 +17,18 @@ flowchart TD
   AP["AssetPack from sheet.json: sources recorded, approved"]
   HF["HeroFrames hash-locked"]
   VG["animepipe validate: ValidationGate, jsonschema and rule checks"]
+  RUN["animepipe run: PuppetRoute and BlueprintRoute rendering, PostRecipe, --fallback-on-missing-manual"]
   PR["PuppetRoute / puppet_2d: 2D puppet, dialogue, parallax, or zero-credit harmony_hold"]
   BP["BlueprintRoute"]
   PB["animepipe prompt-batch: $0 manual_handoff spec"]
   MH["Manual handoff: a person runs the generation and brings the clip back"]
   IC["animepipe ingest-clip"]
   SK["skinning stage"]
-  SP["SkinProvider: Kling (primary), Grok Imagine (secondary, testing), Seedance, Runway"]
+  SP["SkinProvider: Kling (studio primary), Grok Imagine (secondary, testing; current code default), Seedance, Runway"]
   FL["Fallback Ladder: 4 rungs, audit record"]
   POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
   ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]
-  MK["animepipe mark-keeper: shot_id_keeper_handoff.json"]
+  MK["animepipe mark-keeper: keeper_handoff.json"]
   LPA["Lore Protection Agent, then independent Verifier"]
   SR["StageReceipt per stage and sha256 DAG cache"]
   GC["animepipe gc --dry-run: retention report"]
@@ -36,8 +37,9 @@ flowchart TD
   AP --> HF
   HF --> SC
   SC --> VG
-  VG --> PR
-  VG --> BP
+  VG --> RUN
+  RUN --> PR
+  RUN --> BP
   BP --> PB
   PB --> MH
   MH --> IC
@@ -45,12 +47,14 @@ flowchart TD
   SK --> SP
   PR --> POST
   SP --> POST
-  BP -->|"clip missing and --fallback-on-missing-manual"| FL
+  RUN -->|"clip missing and --fallback-on-missing-manual"| FL
   FL --> POST
+  RUN --> POST
   POST --> ASM
   ASM --> MK
   MK --> LPA
   VG --> SR
+  RUN --> SR
   POST --> SR
   SR --> GC
 ```
@@ -73,7 +77,7 @@ flowchart TD
 
 4. **Routing**  
    - `PuppetRoute`: code-driven 2D modular sprite/puppet (zero per-frame AI cost, 100 % temporal consistency).  
-   - `BlueprintRoute`: surgical 1–2 s gap-bridging. Kling 4.0 is the studio's primary video provider (`SkinProvider`); `grok-imagine-video-1.5` is secondary, used mostly for testing. For Grok Imagine, single-image Image-to-Video stays native 1080p; any use of last-frame / keyframes / reference images switches to 720p Reference-to-Video and requires `PostRecipe` upscale.  
+   - `BlueprintRoute`: surgical 1–2 s gap-bridging. Kling is the studio's primary video provider (`SkinProvider`); `grok-imagine-video-1.5` is secondary, used mostly for testing. For Grok Imagine, single-image Image-to-Video stays native 1080p; any use of last-frame / keyframes / reference images switches to 720p Reference-to-Video and requires `PostRecipe` upscale.  
    - Zero-credit `harmony_hold` + lightweight 2-layer parallax for static or slow moments.
 
 5. **Hierarchical Fallback Ladder & StageReceipt**  
@@ -92,9 +96,11 @@ The v0 synthetic vertical slice has passed automated tests (425/425) and codebas
 
 ## Skinning & SkinProvider
 
-`Skinning` is the call to the chosen `SkinProvider`. Kling 4.0 is the studio's primary video provider. Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion) is secondary, used mostly for testing. Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
+`Skinning` is the call to the chosen `SkinProvider`. Kling is the studio's primary video provider. Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion) is secondary, used mostly for testing. Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
 
-The pipeline works with Kling. On 2026-12-26 the 8 clips were generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter (`KlingProvider`) targets `kling-4.0`, `kling-4.5-preview`, `kling-3.0`, and `kling-2.6`, with control modes `ref_image`, `start_end_frame`, `video_to_video`, and `motion_control`; default execution is `$0` `manual_handoff`, the paid Kling connector (`animepipe/connectors/kling_paid/`) validates requests and dry-runs offline, and live paid calls stay blocked unless paid spend is explicitly allowed.
+In code, the default SkinProvider is still `grok_imagine`; studio Kling rolls currently run through manual handoff or a direct API roll script.
+
+The pipeline works with Kling. On 2026-12-26 an 8-clip test roll was generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter (`KlingProvider`) targets `kling-4.0`, `kling-4.5-preview`, `kling-3.0`, and `kling-2.6`, with control modes `ref_image`, `start_end_frame`, `video_to_video`, and `motion_control`; default execution is `$0` `manual_handoff`, the paid Kling connector (`animepipe/connectors/kling_paid/`) validates requests and dry-runs offline, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
 ## Simulated Architectural Benefits (labeled simulated)
 
