@@ -21,9 +21,7 @@ import math
 import os
 import re
 import shutil
-import signal
 import stat
-import subprocess
 import tempfile
 import wave
 from collections.abc import Mapping, Sequence
@@ -32,6 +30,14 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from animepipe._mvm_subprocess import (
+    DEFAULT_MAX_OUTPUT_BYTES,
+    SubprocessTimeoutError,
+    check_no_symlink_in_path,
+    resolve_executable,
+    run_bounded_subprocess,
+    scrubbed_env,
+)
 from animepipe.lipsync import _json_io as j
 from animepipe.lipsync.adapters.base import (
     SAMPLE_RATE_HZ,
@@ -193,7 +199,7 @@ def _is_file(path: Path) -> bool:
         return False
 
 
-def _read_text(path: str | Path) -> str:
+def _read_bounded_bytes(path: str | Path, *, max_bytes: int = _MAX_TEXT_BYTES) -> bytes:
     """Read a bounded regular file; reject symbolic links, FIFOs and devices."""
     source = _abs(path, "alignment data")
     fd: int | None = None
@@ -209,11 +215,11 @@ def _read_text(path: str | Path) -> str:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
             raise AlignerError(f"{source.name}: expected a regular file")
-        if info.st_size > _MAX_TEXT_BYTES:
-            raise AlignerError(f"{source.name}: file exceeds {_MAX_TEXT_BYTES} bytes")
+        if info.st_size > max_bytes:
+            raise AlignerError(f"{source.name}: file exceeds {max_bytes} bytes")
         with os.fdopen(fd, "rb") as stream:
             fd = None
-            data = stream.read(_MAX_TEXT_BYTES + 1)
+            data = stream.read(max_bytes + 1)
     except OSError as exc:
         raise AlignerError(
             f"{source.name}: cannot read file: {exc.strerror or exc}"
@@ -221,8 +227,15 @@ def _read_text(path: str | Path) -> str:
     finally:
         if fd is not None:
             os.close(fd)
-    if len(data) > _MAX_TEXT_BYTES:
-        raise AlignerError(f"{source.name}: file exceeds {_MAX_TEXT_BYTES} bytes")
+    if len(data) > max_bytes:
+        raise AlignerError(f"{source.name}: file exceeds {max_bytes} bytes")
+    return data
+
+
+def _read_text(path: str | Path, *, max_bytes: int = _MAX_TEXT_BYTES) -> str:
+    """Read a bounded regular text file; reject symbolic links, FIFOs and devices."""
+    source = _abs(path, "alignment data")
+    data = _read_bounded_bytes(source, max_bytes=max_bytes)
     try:
         if data.startswith((b"\xff\xfe", b"\xfe\xff")):
             return data.decode("utf-16")
@@ -516,17 +529,6 @@ def _tail(data: bytes | None) -> str:
     return (data or b"").decode("utf-8", errors="replace").strip()[-4000:]
 
 
-def _kill(proc: subprocess.Popen[bytes]) -> None:
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGKILL)
-        else:
-            proc.kill()
-    except (ProcessLookupError, PermissionError):
-        if proc.poll() is None:
-            proc.kill()
-
-
 def _run(
     name: str,
     command: Sequence[str],
@@ -534,38 +536,27 @@ def _run(
     cwd: Path,
     env: Mapping[str, str],
     timeout: float,
+    max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES,
 ) -> tuple[str, str]:
     try:
-        proc = subprocess.Popen(
-            list(command),
-            shell=False,
-            cwd=str(cwd),
-            env=dict(env),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            start_new_session=os.name == "posix",
+        result = run_bounded_subprocess(
+            command,
+            cwd=cwd,
+            env=env,
+            timeout_s=timeout,
+            max_output_bytes=max_output_bytes,
         )
+    except SubprocessTimeoutError as exc:
+        raise AlignerError(
+            f"{name}: timed out after {timeout:g} s; stderr: {_tail(exc.stderr_bytes)}"
+        ) from exc
     except OSError as exc:
         raise AlignerError(f"{name}: could not start {command[0]!r}: {exc}") from exc
-    try:
-        out, err = proc.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired as exc:
-        _kill(proc)
-        _, err = proc.communicate()
-        stderr = _tail(err) or _tail(exc.stderr)
+    if result.returncode != 0:
         raise AlignerError(
-            f"{name}: timed out after {timeout:g} s; stderr: {stderr}"
-        ) from exc
-    except BaseException:
-        _kill(proc)
-        proc.communicate(timeout=timeout)
-        raise
-    if proc.returncode != 0:
-        raise AlignerError(
-            f"{name}: exited with code {proc.returncode}; stderr: {_tail(err)}"
+            f"{name}: exited with code {result.returncode}; stderr: {_tail(result.stderr_bytes)}"
         )
-    return out.decode("utf-8", errors="replace"), err.decode("utf-8", errors="replace")
+    return result.stdout, result.stderr
 
 
 def _executable(bindir: Path, names: Sequence[str]) -> Path | None:
@@ -714,21 +705,21 @@ class _ExternalAligner:
         raise self._unavailable("not_found", detail)
 
     def _child_env(self, install: _Install) -> dict[str, str]:
-        env = dict(os.environ)
-        for key in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "VIRTUAL_ENV"):
-            env.pop(key, None)
         paths = [str(install.bindir)]
         for bindir in _bins(install.root):
             if str(bindir) not in paths:
                 paths.append(str(bindir))
-        if env.get("PATH"):
-            paths.append(env["PATH"])
-        env["PATH"] = os.pathsep.join(paths)
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["HF_HUB_OFFLINE"] = "1"
-        env["TRANSFORMERS_OFFLINE"] = "1"
-        env["PYTHONIOENCODING"] = "utf-8"
-        return env
+        extra = ("MFA_ROOT_DIR",) if self.aligner_id == "mfa" else ()
+        return scrubbed_env(
+            extra_allowed=extra,
+            prepend_path=paths,
+            overrides={
+                "PYTHONDONTWRITEBYTECODE": "1",
+                "HF_HUB_OFFLINE": "1",
+                "TRANSFORMERS_OFFLINE": "1",
+                "PYTHONIOENCODING": "utf-8",
+            },
+        )
 
     def _version(self, install: _Install, pinned: str, cwd: Path) -> str | None:
         args = ["version"] if self.aligner_id == "mfa" else ["--version"]
@@ -861,8 +852,18 @@ class _ExternalAligner:
             path = self._default_dictionary(ready)
             if not _is_file(path) and not path.is_symlink():
                 return None, None
-        text = _read_text(path)
-        return parse_dictionary(text), hashlib.sha256(path.read_bytes()).hexdigest()
+        raw = _read_bounded_bytes(path)
+        try:
+            text = (
+                raw.decode("utf-16")
+                if raw.startswith((b"\xff\xfe", b"\xfe\xff"))
+                else raw.decode("utf-8-sig")
+            )
+        except UnicodeDecodeError as exc:
+            raise AlignerError(
+                f"{path.name}: file is not valid UTF-8 or UTF-16"
+            ) from exc
+        return parse_dictionary(text), hashlib.sha256(raw).hexdigest()
 
     def _align(
         self, request: TimingRequest, ready: _Ready, work: Path, tmp: Path
@@ -1003,11 +1004,13 @@ class _ExternalAligner:
                         f"{self.aligner_id}: no alignment output for segment "
                         f"{piece.segment.segment_id!r}"
                     )
-                # Do not follow a redirected output directory.
-                if result_path.parent.is_symlink():
+                # Do not follow any symlink between the temp root and the result.
+                try:
+                    check_no_symlink_in_path(tmp, result_path, check_target=True)
+                except ValueError as exc:
                     raise AlignerError(
-                        f"{self.aligner_id}: output directory is a symbolic link"
-                    )
+                        f"{self.aligner_id}: output path contains a symbolic link: {exc}"
+                    ) from exc
                 try:
                     events = _parse_alignment(
                         result_path,
@@ -1119,12 +1122,12 @@ class HubertFAAdapter(_ExternalAligner):
         if version_file.exists() or version_file.is_symlink():
             versions.append(_read_text(version_file).strip())
         if (install.source / ".git").exists():
-            git = shutil.which("git")
+            git = resolve_executable("git", env=env)
             if git is None:
                 raise AlignerError(
                     "hubertfa: Git is needed to read the checkout version"
                 )
-            prefix = ["git", "--no-optional-locks", "-C", str(install.source)]
+            prefix = [str(git), "--no-optional-locks", "-C", str(install.source)]
             timeout = min(self.timeout_s, VERSION_TIMEOUT_S)
             changes, _ = _run(
                 "hubertfa Git status",
@@ -1191,7 +1194,7 @@ class HubertFAAdapter(_ExternalAligner):
         if _is_file(vocab_path):
             try:
                 vocab = j.parse_json(
-                    vocab_path.read_text(encoding="utf-8"), "vocab.json"
+                    _read_text(vocab_path, max_bytes=j.DEFAULT_MAX_BYTES), "vocab.json"
                 )
             except (OSError, UnicodeDecodeError) as exc:
                 raise AlignerError(f"cannot read HubertFA vocab.json: {exc}") from exc

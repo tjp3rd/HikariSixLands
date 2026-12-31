@@ -42,7 +42,6 @@ import os
 import re
 import shutil
 import stat
-import subprocess
 from pathlib import Path
 
 from animepipe.mouthset.mapping import (
@@ -50,6 +49,12 @@ from animepipe.mouthset.mapping import (
     ShapeMapping,
     load_mapping,
     parse_mapping,
+)
+from animepipe._mvm_subprocess import (
+    BoundedSubprocessResult,
+    SubprocessTimeoutError,
+    run_bounded_subprocess,
+    scrubbed_env,
 )
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
@@ -216,19 +221,17 @@ class BlenderHeadlessBackend:
             str(job_path),
         ]
 
-    def _run(self, cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[str]:
+    def _child_env(self) -> dict[str, str]:
+        return scrubbed_env(overrides={"PYTHONDONTWRITEBYTECODE": "1"})
+
+    def _run(self, cmd: list[str], timeout_s: float) -> BoundedSubprocessResult:
         try:
-            return subprocess.run(
+            return run_bounded_subprocess(
                 cmd,
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=timeout_s,
-                check=False,
-                shell=False,
+                env=self._child_env(),
+                timeout_s=timeout_s,
             )
-        except subprocess.TimeoutExpired as exc:
+        except SubprocessTimeoutError as exc:
             raise BlenderBackendError(
                 f"Blender timed out after {timeout_s:g}s; stderr: {_tail(exc.stderr)}"
             ) from exc
@@ -237,17 +240,12 @@ class BlenderHeadlessBackend:
 
     def _blender_version(self, blender: str) -> tuple[tuple[int, int, int] | None, str, str]:
         try:
-            proc = subprocess.run(
+            proc = run_bounded_subprocess(
                 [blender, "--version"],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=self.version_timeout_s,
-                check=False,
-                shell=False,
+                env=self._child_env(),
+                timeout_s=self.version_timeout_s,
             )
-        except subprocess.TimeoutExpired:
+        except SubprocessTimeoutError:
             return None, "", "blender --version timed out"
         except OSError as exc:
             return None, "", f"could not start Blender: {exc}"

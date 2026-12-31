@@ -789,7 +789,7 @@ def test_subprocess_uses_argument_list_without_shell(setup, monkeypatch):
         seen.append((args, kwargs.get("shell"), kwargs.get("cwd")))
         return original(args, *positional, **kwargs)
 
-    monkeypatch.setattr(hubertfa.subprocess, "Popen", spy)
+    monkeypatch.setattr("animepipe._mvm_subprocess.subprocess.Popen", spy)
     setup.adapter("hubertfa").align(setup.request)
     assert len(seen) == 2
     assert all(
