@@ -7,6 +7,54 @@
 Canonical terms used throughout (exactly 12):  
 `ShotContract`, `AssetPack`, `PuppetRoute`, `BlueprintRoute`, `ControlPass`, `HeroFrame`, `BeatSheet`, `Skinning`, `SkinProvider`, `PostRecipe`, `ValidationGate`, `Keeper`.
 
+## Pipeline Flow
+
+```mermaid
+flowchart TD
+  DOC["animepipe doctor: separate offline check"]
+  BS["BeatSheet"]
+  SC["ShotContract JSON"]
+  AP["AssetPack from sheet.json: sources recorded, approved"]
+  HF["HeroFrames hash-locked"]
+  VG["animepipe validate: ValidationGate, jsonschema and rule checks"]
+  PR["PuppetRoute / puppet_2d: 2D puppet, dialogue, parallax, or zero-credit harmony_hold"]
+  BP["BlueprintRoute"]
+  PB["animepipe prompt-batch: $0 manual_handoff spec"]
+  MH["Manual handoff: a person runs the generation and brings the clip back"]
+  IC["animepipe ingest-clip"]
+  SK["skinning stage"]
+  SP["SkinProvider: Kling (primary), Grok Imagine (secondary, testing), Seedance, Runway"]
+  FL["Fallback Ladder: 4 rungs, audit record"]
+  POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
+  ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]
+  MK["animepipe mark-keeper: shot_id_keeper_handoff.json"]
+  LPA["Lore Protection Agent, then independent Verifier"]
+  SR["StageReceipt per stage and sha256 DAG cache"]
+  GC["animepipe gc --dry-run: retention report"]
+  DOC -.-> VG
+  BS --> SC
+  AP --> HF
+  HF --> SC
+  SC --> VG
+  VG --> PR
+  VG --> BP
+  BP --> PB
+  PB --> MH
+  MH --> IC
+  IC --> SK
+  SK --> SP
+  PR --> POST
+  SP --> POST
+  BP -->|"clip missing and --fallback-on-missing-manual"| FL
+  FL --> POST
+  POST --> ASM
+  ASM --> MK
+  MK --> LPA
+  VG --> SR
+  POST --> SR
+  SR --> GC
+```
+
 ## v0 Architecture (live in beta — local `$0` `manual_handoff` 3-shot vertical slice on 100 % synthetic non-canon fixtures)
 
 1. **Environment & Preflight (`animepipe doctor`)**  

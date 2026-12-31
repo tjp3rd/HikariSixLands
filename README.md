@@ -48,6 +48,52 @@ Kling 4.0 is the studio's primary video provider (`SkinProvider`). Grok Imagine 
 
 The pipeline works with Kling. On 2026-12-26 the 8 clips were generated through Kling's official API (`api-singapore.klingai.com`, image-to-video endpoint `kling-4.5-preview`) by a studio roll script that sends Kling requests directly, after `animepipe`'s pre-roll lint passed with no failures. The scrubbed receipts are in [docs/kling-api-test-receipts.json](docs/kling-api-test-receipts.json); each clip lists Kling's own request ID and task ID so Kling can match them to its API records, and C07's local receipt leaves the submit timestamp and request ID null. The studio's 66-second dark-fantasy combat demo (non-canon, finished 2026-12-28) was made with Midjourney keyframes and Kling video clips, then edited by hand in Filmora. The Kling adapter targets Kling 4.0, Kling 4.5 Preview, Kling 3.0, and Kling 2.6, and defaults to `$0` `manual_handoff`; a paid Kling connector is included as an offline scaffold, and live paid calls stay blocked unless paid spend is explicitly allowed.
 
+```mermaid
+flowchart TD
+  DOC["animepipe doctor: separate offline check"]
+  BS["BeatSheet"]
+  SC["ShotContract JSON"]
+  AP["AssetPack from sheet.json: sources recorded, approved"]
+  HF["HeroFrames hash-locked"]
+  VG["animepipe validate: ValidationGate, jsonschema and rule checks"]
+  PR["PuppetRoute / puppet_2d: 2D puppet, dialogue, parallax, or zero-credit harmony_hold"]
+  BP["BlueprintRoute"]
+  PB["animepipe prompt-batch: $0 manual_handoff spec"]
+  MH["Manual handoff: a person runs the generation and brings the clip back"]
+  IC["animepipe ingest-clip"]
+  SK["skinning stage"]
+  SP["SkinProvider: Kling (primary), Grok Imagine (secondary, testing), Seedance, Runway"]
+  FL["Fallback Ladder: 4 rungs, audit record"]
+  POST["PostRecipe: deterministic cleanup, grade, loudnorm"]
+  ASM["animepipe assemble: sequence.json and dailies_reel.mp4"]
+  MK["animepipe mark-keeper: shot_id_keeper_handoff.json"]
+  LPA["Lore Protection Agent, then independent Verifier"]
+  SR["StageReceipt per stage and sha256 DAG cache"]
+  GC["animepipe gc --dry-run: retention report"]
+  DOC -.-> VG
+  BS --> SC
+  AP --> HF
+  HF --> SC
+  SC --> VG
+  VG --> PR
+  VG --> BP
+  BP --> PB
+  PB --> MH
+  MH --> IC
+  IC --> SK
+  SK --> SP
+  PR --> POST
+  SP --> POST
+  BP -->|"clip missing and --fallback-on-missing-manual"| FL
+  FL --> POST
+  POST --> ASM
+  ASM --> MK
+  MK --> LPA
+  VG --> SR
+  POST --> SR
+  SR --> GC
+```
+
 ---
 
 ## Architectural Simulation (labeled simulated)
