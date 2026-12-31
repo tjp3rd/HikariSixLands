@@ -228,6 +228,7 @@ def manifest_minimal() -> dict:
     return {
         "character_id": "placeholder_singer_a",
         "angle": "front",
+        "source": "mouth_set_renderer",
         "backend": "blender_headless",
         "files": [
             {"name": "mouths/placeholder_singer_a/front/mouth_closed.png", "shape": "closed", "sha256": SHA_A,
@@ -951,6 +952,10 @@ def test_manifest_backend_depends_on_source() -> None:
     _assert_valid("mouthset_manifest", _drop(edited, ("backend",)))
     manual = _drop(edited, ("backend",))
     _assert_invalid("mouthset_manifest", _set(manual, ("backend_requested",), "auto"))
+
+
+def test_manifest_requires_source() -> None:
+    _assert_invalid("mouthset_manifest", _drop(manifest_minimal(), ("source",)))
 
 
 def _normalized_manifest() -> dict:

@@ -9,6 +9,7 @@
     "schema_version",
     "character_id",
     "angle",
+    "source",
     "files"
   ],
   "properties": {
