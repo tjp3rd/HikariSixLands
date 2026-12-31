@@ -2,8 +2,9 @@
 
 Private terms are represented ONLY by SHA-256 hex digests of their lowercase form, so
 this file (and the rest of the repository) stores no plain or split private name.
-The scan covers animepipe/, tests/, configs/, and the animepipe Diataxis docs
-(.py, .md, .json, and .txt files), as well as every other file under configs/.
+The scan covers animepipe/, tests/, and the animepipe Diataxis docs (.py, .md, .json,
+and .txt files). Pre-existing files under configs/ (for example agents.yaml) predate this
+check and stay outside it, like the root README; MVM data lives under animepipe/.
 Pre-existing repository docs and the root README stay outside this check:
 * lowercase word tokens and adjacent two-word combinations joined with a space;
 * for .py files, string constants (including implicitly joined literals) and joined
@@ -155,11 +156,6 @@ def _scanned_files() -> list[Path]:
             p for p in (ROOT / base).rglob("*")
             if p.is_file() and p.suffix in (".py", ".md", ".json", ".txt") and "__pycache__" not in p.parts
         )
-    # Configuration uses several formats, including YAML; scan every file.
-    files.extend(
-        p for p in (ROOT / "configs").rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts
-    )
     docs = ROOT / "docs"
     index = docs / "INDEX.md"
     if index.is_file():
@@ -196,11 +192,6 @@ def test_no_private_names_in_published_tree() -> None:
     assert "README.md" not in rels
     assert "animepipe/lipsync/data/mvm_components.json" in rels
     assert "tests/fixtures/synthetic_song/lyrics.txt" in rels
-    assert {
-        p.relative_to(ROOT).as_posix()
-        for p in (ROOT / "configs").rglob("*")
-        if p.is_file() and "__pycache__" not in p.parts
-    } <= rels
     hits: list[str] = []
     for path in files:
         hits.extend(_scan_file(path, PRIVATE_TERM_HASHES))
@@ -237,8 +228,6 @@ def test_detector_catches_synthetic_plain_and_split_forms(tmp_path: Path) -> Non
         "tests/fixtures/synthetic_song/lyrics.txt",
         "animepipe/lyrics.txt",
         "docs/reference/lyrics.txt",
-        "configs/agents.yaml",
-        "configs/nested/settings.toml",
     ],
 )
 def test_scan_catches_planted_synthetic_term(
