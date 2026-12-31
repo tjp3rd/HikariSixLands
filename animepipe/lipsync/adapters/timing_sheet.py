@@ -10,7 +10,6 @@ This is a built-in file adapter, so ``registry_component_id`` is None.
 
 from __future__ import annotations
 
-import wave
 
 from pathlib import Path
 from typing import Any
@@ -21,9 +20,13 @@ from animepipe.lipsync.adapters.base import (
     TimingRequest,
     TimingResult,
 )
+from animepipe.lipsync.adapters._wav import (
+    audio_length_48k,
+    check_request,
+    read_audio,
+    read_source_json,
+)
 from animepipe.lipsync.track import (
-    SAMPLE_RATE_HZ,
-    resample_count,
     SAMPLE_RATE_HZ,
     LipSyncTrackError,
     check_event_sequence,
@@ -34,52 +37,7 @@ from animepipe.lipsync.track import (
 
 
 
-def check_request(request: Any) -> TimingRequest:
-    if not isinstance(request, TimingRequest):
-        raise LipSyncTrackError("request: expected a TimingRequest")
-    if request.language != "en":
-        raise LipSyncTrackError(
-            f"language: lip sync timing is pinned to 'en', got {request.language!r}"
-        )
-    if request.mode not in ("sing", "dialogue"):
-        raise LipSyncTrackError(
-            f"mode: expected 'sing' or 'dialogue', got {request.mode!r}"
-        )
-    if request.source_path is None:
-        raise LipSyncTrackError("source_path: a timing source file is required")
-    return request
 
-
-def read_audio(path: str | Path) -> tuple[str, int, int]:
-    """Return (sha256, sample_rate_hz, frames) of a PCM WAV file."""
-    source = Path(path)
-    digest = sha256_file(source)
-    try:
-        with wave.open(str(source), "rb") as handle:
-            return digest, handle.getframerate(), handle.getnframes()
-    except (wave.Error, EOFError) as exc:
-        raise LipSyncTrackError(f"{source.name}: cannot read WAV audio: {exc}") from exc
-
-
-def audio_length_48k(request: TimingRequest) -> tuple[str, int]:
-    """Verify the request's audio hash and return (sha256, length at 48 kHz)."""
-    digest, rate, frames = read_audio(request.audio_path)
-    if digest != request.audio_sha256:
-        raise LipSyncTrackError(
-            f"{Path(request.audio_path).name}: audio sha256 {digest} does not match "
-            f"the request's audio_sha256 {request.audio_sha256}"
-        )
-    if frames < 1:
-        raise LipSyncTrackError(f"{Path(request.audio_path).name}: audio is empty")
-    length = frames if rate == SAMPLE_RATE_HZ else resample_count(frames, rate)
-    return digest, length
-
-
-def read_source_json(path: str | Path) -> Any:
-    try:
-        return j.read_json(path)
-    except j.LipsyncDataError as exc:
-        raise LipSyncTrackError(str(exc)) from exc
 
 
 ALIGNER_ID = "timing_sheet"
@@ -131,9 +89,11 @@ def parse_timing_sheet(data: Any, source: str = "timing sheet") -> dict[str, Any
         raise LipSyncTrackError(f"{source}.speaker_id: expected a non-empty string")
 
     held: dict[str, bool] = {}
+    syllable_spans: dict[str, tuple[int, int]] = {}
     syllables = doc["syllables"]
     if not isinstance(syllables, list):
         raise LipSyncTrackError(f"{source}.syllables: expected an array")
+    prev_syl_end = 0
     for idx, raw in enumerate(syllables):
         where = f"{source}.syllables[{idx}]"
         try:
@@ -141,14 +101,47 @@ def parse_timing_sheet(data: Any, source: str = "timing sheet") -> dict[str, Any
         except j.LipsyncDataError as exc:
             raise LipSyncTrackError(str(exc)) from exc
         sid = item["syllable_id"]
-        if not isinstance(sid, str) or not sid:
+        if not isinstance(sid, str) or not sid.strip():
             raise LipSyncTrackError(f"{where}.syllable_id: expected a non-empty string")
         if sid in held:
             raise LipSyncTrackError(f"{where}: duplicate syllable_id {sid!r}")
+        s_start = _int(item["start_sample"], f"{where}.start_sample")
+        s_end = _int(item["end_sample"], f"{where}.end_sample", 1)
+        if s_end <= s_start:
+            raise LipSyncTrackError(
+                f"{where}: end_sample {s_end} must be greater than start_sample {s_start}"
+            )
+        if s_end > total:
+            raise LipSyncTrackError(
+                f"{where}: end_sample {s_end} exceeds total_samples {total}"
+            )
+        if idx and s_start < prev_syl_end:
+            raise LipSyncTrackError(
+                f"{where}: syllable overlaps or precedes previous syllable end {prev_syl_end}"
+            )
+        prev_syl_end = s_end
+        s_shape = item["rhubarb_shape"]
+        if not isinstance(s_shape, str) or s_shape != s_shape.strip().upper():
+            raise LipSyncTrackError(
+                f"{where}.rhubarb_shape: expected A-H or X, got {s_shape!r}"
+            )
+        normalize_shape(s_shape, f"{where}.rhubarb_shape")
         flag = item.get("held", False)
         if not isinstance(flag, bool):
             raise LipSyncTrackError(f"{where}.held: expected a boolean")
+        for opt_str in ("line_id", "section_id", "speaker_id"):
+            if opt_str in item and (not isinstance(item[opt_str], str) or not item[opt_str].strip()):
+                raise LipSyncTrackError(f"{where}.{opt_str}: expected a non-empty string")
+        if "speaker_id" in item and item["speaker_id"] != speaker:
+            raise LipSyncTrackError(
+                f"{where}.speaker_id: {item['speaker_id']!r} does not match document speaker_id {speaker!r}"
+            )
+        if "text" in item and not isinstance(item["text"], str):
+            raise LipSyncTrackError(f"{where}.text: expected a string")
+        if "line_index" in item:
+            _int(item["line_index"], f"{where}.line_index", 0)
         held[sid] = flag
+        syllable_spans[sid] = (s_start, s_end)
 
     cues = doc["mouth_cues"]
     if not isinstance(cues, list):
@@ -180,6 +173,11 @@ def parse_timing_sheet(data: Any, source: str = "timing sheet") -> dict[str, Any
             if not isinstance(sid, str) or sid not in held:
                 raise LipSyncTrackError(
                     f"{where}.syllable_id: {sid!r} is not listed in syllables"
+                )
+            s_start, s_end = syllable_spans[sid]
+            if start < s_start or end > s_end:
+                raise LipSyncTrackError(
+                    f"{where}: cue span [{start}, {end}) falls outside syllable {sid!r} span [{s_start}, {s_end})"
                 )
             if held[sid]:
                 event["held_vowel"] = True

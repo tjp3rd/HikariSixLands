@@ -120,9 +120,11 @@ def resolve_words(
     resolved: list[WordPronunciation] = []
     missing: list[str] = []
     missing_where: list[str] = []
+    matched_segments = 0
     for segment in segments.segments:
         if speaker_id is not None and segment.speaker_id != speaker_id:
             continue
+        matched_segments += 1
         try:
             words = segment.words
         except j.LipsyncDataError as exc:
@@ -163,6 +165,11 @@ def resolve_words(
             + "; ".join(missing_where)
             + "]; add a pronunciation override or a dictionary entry for each word"
             + hint,
+        )
+    if not matched_segments or not resolved:
+        who = f"speaker {speaker_id!r}" if speaker_id is not None else "the provided segments"
+        raise LipSyncTrackError(
+            f"Dictionary-coverage gate stopped the run: {who} has no matching lyric words"
         )
     return tuple(resolved)
 

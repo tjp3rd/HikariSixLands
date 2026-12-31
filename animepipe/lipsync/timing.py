@@ -15,11 +15,13 @@ mode needs no song sidecar: it times the shot's own audio.
 
 from __future__ import annotations
 
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from animepipe.lipsync import _json_io as j
+from animepipe.lipsync.adapters._wav import audio_length_48k_path
 from animepipe.lipsync.adapters.base import TimingAdapter, TimingRequest, TimingResult
 from animepipe.lipsync.adapters.rhubarb_file import RhubarbFileAdapter
 from animepipe.lipsync.adapters.timing_sheet import TimingSheetAdapter
@@ -171,8 +173,40 @@ def run_timing(
         )
     if mode not in MODES:
         raise LipSyncTrackError(f"mode: expected 'sing' or 'dialogue', got {mode!r}")
+    if type(segments_offset_samples) is not int:
+        raise LipSyncTrackError(
+            f"segments_offset_samples: expected an integer, got {segments_offset_samples!r}"
+        )
+    if segments_path is None and segments_offset_samples != 0:
+        raise LipSyncTrackError(
+            "segments_offset_samples: nonzero offset requires segments_path"
+        )
     audio = Path(audio_path)
-    audio_sha = sha256_file(audio)
+
+    # Refuse output paths that would overwrite an input or each other.
+    input_paths: list[tuple[str, Path]] = [("audio_path", audio.resolve())]
+    for label, candidate in (
+        ("source_path", source_path),
+        ("segments_path", segments_path),
+        ("overrides_path", overrides_path),
+        ("dictionary", dictionary if isinstance(dictionary, (str, Path)) else None),
+    ):
+        if candidate is not None:
+            input_paths.append((label, Path(candidate).resolve()))
+    resolved_track = Path(track_path).resolve() if track_path is not None else None
+    resolved_receipt = Path(receipt_path).resolve() if receipt_path is not None else None
+    if resolved_track is not None and resolved_receipt is not None and resolved_track == resolved_receipt:
+        raise LipSyncTrackError("track_path and receipt_path must not point to the same file")
+    for out_label, out_resolved in (("track_path", resolved_track), ("receipt_path", resolved_receipt)):
+        if out_resolved is None:
+            continue
+        for in_label, in_resolved in input_paths:
+            if out_resolved == in_resolved:
+                raise LipSyncTrackError(
+                    f"{out_label} must not overwrite input {in_label}"
+                )
+
+    audio_sha, real_audio_samples = audio_length_48k_path(audio)
 
     inputs: dict[str, str | None] = {
         "audio": audio_sha,
@@ -211,6 +245,7 @@ def run_timing(
             overrides,
             base,
             offset_samples=segments_offset_samples,
+            audio_sample_count=real_audio_samples,
             speaker_id=speaker_id,
         )
         coverage = {
@@ -223,32 +258,79 @@ def run_timing(
         adapter, mode, adapters, registry
     )
     work = Path(work_dir) if work_dir is not None else audio.parent
-    request = TimingRequest(
-        audio_path=audio,
-        audio_sha256=audio_sha,
-        speaker_id=speaker_id,
-        mode=mode,
-        text=text,
-        work_dir=work,
-        language=LANGUAGE,
-        segments_path=Path(segments_path) if segments_path is not None else None,
-        overrides_path=Path(overrides_path) if overrides_path is not None else None,
-        source_path=Path(source_path) if source_path is not None else None,
-    )
-    result = chosen.align(request)
+    # Note: TimingRequest (animepipe.lipsync.adapters.base) is a frozen contract
+    # and carries no dictionary field; run_timing enforces dictionary coverage
+    # up front, and external aligners receive any custom dictionary via their
+    # own constructor (dictionary_path).
+    #
+    # When segments_offset_samples is nonzero, write a temporary once-shifted
+    # segments file in work_dir so external aligners (HubertFA/MFA) align the
+    # shifted master spans exactly once without modifying frozen TimingRequest
+    # and without double-shifting output events.
+    if segments is not None and segments_offset_samples != 0:
+        shifted_raw = j.read_json(segments_path)
+        shifted_list = []
+        for raw_seg in shifted_raw["segments"]:
+            s_start = raw_seg["start_sample"] + segments_offset_samples
+            s_end = raw_seg["end_sample"] + segments_offset_samples
+            if raw_seg.get("speaker_id") == speaker_id or (
+                0 <= s_start < s_end <= real_audio_samples
+            ):
+                updated = dict(raw_seg)
+                updated["start_sample"] = s_start
+                updated["end_sample"] = s_end
+                shifted_list.append(updated)
+        shifted_doc = dict(shifted_raw)
+        shifted_doc["total_samples"] = real_audio_samples
+        shifted_doc["segments"] = shifted_list
+        with tempfile.TemporaryDirectory(prefix="mvm-shifted-seg-", dir=work) as seg_tmp:
+            shifted_path = Path(seg_tmp) / "lyric_segments.shifted.json"
+            shifted_path.write_text(j.dump_json(shifted_doc), encoding="utf-8")
+            request = TimingRequest(
+                audio_path=audio,
+                audio_sha256=audio_sha,
+                speaker_id=speaker_id,
+                mode=mode,
+                text=text,
+                work_dir=work,
+                language=LANGUAGE,
+                segments_path=shifted_path,
+                overrides_path=Path(overrides_path) if overrides_path is not None else None,
+                source_path=Path(source_path) if source_path is not None else None,
+            )
+            result = chosen.align(request)
+    else:
+        request = TimingRequest(
+            audio_path=audio,
+            audio_sha256=audio_sha,
+            speaker_id=speaker_id,
+            mode=mode,
+            text=text,
+            work_dir=work,
+            language=LANGUAGE,
+            segments_path=Path(segments_path) if segments_path is not None else None,
+            overrides_path=Path(overrides_path) if overrides_path is not None else None,
+            source_path=Path(source_path) if source_path is not None else None,
+        )
+        result = chosen.align(request)
     if not isinstance(result, TimingResult):
         raise LipSyncTrackError(
             f"adapter {chosen.aligner_id!r}: align() must return a TimingResult"
         )
-    # Every adapter returns events in absolute master samples (external
-    # aligners apply segments_path and any offset themselves). The core never
-    # shifts them: segments_offset_samples only maps the segment report.
-    length = result.receipt.get("audio_sample_count")
+    if result.aligner_id != chosen.aligner_id:
+        raise LipSyncTrackError(
+            f"adapter {chosen.aligner_id!r}: returned mismatched aligner_id {result.aligner_id!r}"
+        )
+    length = result.receipt.get("audio_sample_count") if isinstance(result.receipt, dict) else None
+    if type(length) is not int or length < 1:
+        raise LipSyncTrackError(
+            f"adapter {chosen.aligner_id!r}: receipt must include positive integer audio_sample_count, got {length!r}"
+        )
     events = tuple(
         validate_event(dict(e) if isinstance(e, dict) else e, f"events[{i}]")
         for i, e in enumerate(result.events)
     )
-    check_event_sequence(events, length if isinstance(length, int) else None)
+    check_event_sequence(events, length)
 
     fields: dict[str, Any] = {
         "track_id": track_id,

@@ -129,22 +129,40 @@ _ARPABET_TO_MFA: dict[str, str] = {
     "z": "z",
     "zh": "ʒ",
 }
+# Extra MFA IPA variants derived from the shared ARPABET_TO_RHUBARB map so
+# every alias stays synchronized with the canonical phoneme table (e.g. əw -> ow -> F).
+_MFA_EXTRA_IPA_TO_ARPABET: dict[str, str] = {
+    "kp": "p",
+    "c": "k",
+    "ʈ": "t",
+    "ɖ": "d",
+    "ɟ": "g",
+    "ç": "sh",
+    "ɲ": "n",
+    "a": "ae",
+    "aː": "ae",
+    "e": "ey",
+    "eː": "ey",
+    "ɛː": "eh",
+    "ɑː": "aa",
+    "o": "ao",
+    "oː": "ao",
+    "ɒ": "ao",
+    "ɒː": "ao",
+    "əw": "ow",
+    "ɜ": "er",
+    "ɜː": "er",
+    "ɝ": "er",
+    "uː": "uw",
+    "ʉ": "uw",
+    "ʉː": "uw",
+    "ʋ": "v",
+    "ɫ": "l",
+    "ʎ": "l",
+}
 _MFA_TO_RHUBARB: dict[str, str] = {
     **{ipa: ARPABET_TO_RHUBARB[arpa] for arpa, ipa in _ARPABET_TO_MFA.items()},
-    **{
-        phone: shape
-        for shape, phones in {
-            "A": "kp",
-            "B": "c ʈ ɖ ɟ ç ɲ",
-            "C": "a aː e eː ɛː",
-            "D": "ɑː",
-            "E": "o oː ɒ ɒː əw ɜ ɜː ɝ",
-            "F": "uː ʉ ʉː",
-            "G": "ʋ",
-            "H": "ɫ ʎ",
-        }.items()
-        for phone in phones.split()
-    },
+    **{ipa: ARPABET_TO_RHUBARB[arpa] for ipa, arpa in _MFA_EXTRA_IPA_TO_ARPABET.items()},
 }
 _SILENCE = frozenset({"", "sp", "sil", "silence", "<eps>", "pau"})
 

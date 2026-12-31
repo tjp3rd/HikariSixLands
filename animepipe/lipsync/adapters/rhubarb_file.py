@@ -11,7 +11,6 @@ This is a built-in file adapter, so ``registry_component_id`` is None.
 from __future__ import annotations
 
 import math
-import wave
 from pathlib import Path
 from typing import Any
 
@@ -21,9 +20,13 @@ from animepipe.lipsync.adapters.base import (
     TimingRequest,
     TimingResult,
 )
+from animepipe.lipsync.adapters._wav import (
+    audio_length_48k,
+    check_request,
+    read_audio,
+    read_source_json,
+)
 from animepipe.lipsync.track import (
-    SAMPLE_RATE_HZ,
-    resample_count,
     LipSyncTrackError,
     check_event_sequence,
     seconds_to_sample,
@@ -34,52 +37,7 @@ from animepipe.puppet_2d.lip_sync import MouthCue, load_rhubarb_cues
 
 
 
-def check_request(request: Any) -> TimingRequest:
-    if not isinstance(request, TimingRequest):
-        raise LipSyncTrackError("request: expected a TimingRequest")
-    if request.language != "en":
-        raise LipSyncTrackError(
-            f"language: lip sync timing is pinned to 'en', got {request.language!r}"
-        )
-    if request.mode not in ("sing", "dialogue"):
-        raise LipSyncTrackError(
-            f"mode: expected 'sing' or 'dialogue', got {request.mode!r}"
-        )
-    if request.source_path is None:
-        raise LipSyncTrackError("source_path: a timing source file is required")
-    return request
 
-
-def read_audio(path: str | Path) -> tuple[str, int, int]:
-    """Return (sha256, sample_rate_hz, frames) of a PCM WAV file."""
-    source = Path(path)
-    digest = sha256_file(source)
-    try:
-        with wave.open(str(source), "rb") as handle:
-            return digest, handle.getframerate(), handle.getnframes()
-    except (wave.Error, EOFError) as exc:
-        raise LipSyncTrackError(f"{source.name}: cannot read WAV audio: {exc}") from exc
-
-
-def audio_length_48k(request: TimingRequest) -> tuple[str, int]:
-    """Verify the request's audio hash and return (sha256, length at 48 kHz)."""
-    digest, rate, frames = read_audio(request.audio_path)
-    if digest != request.audio_sha256:
-        raise LipSyncTrackError(
-            f"{Path(request.audio_path).name}: audio sha256 {digest} does not match "
-            f"the request's audio_sha256 {request.audio_sha256}"
-        )
-    if frames < 1:
-        raise LipSyncTrackError(f"{Path(request.audio_path).name}: audio is empty")
-    length = frames if rate == SAMPLE_RATE_HZ else resample_count(frames, rate)
-    return digest, length
-
-
-def read_source_json(path: str | Path) -> Any:
-    try:
-        return j.read_json(path)
-    except j.LipsyncDataError as exc:
-        raise LipSyncTrackError(str(exc)) from exc
 
 
 ALIGNER_ID = "rhubarb_file"

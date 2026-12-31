@@ -114,7 +114,16 @@ def map_segments(
             MappedWord(item.word_index, item.word, item.phonemes, item.shapes, item.source)
         )
     mapped: list[MappedSegment] = []
-    limit = audio_sample_count if audio_sample_count is not None else segments.total_samples
+    if audio_sample_count is not None:
+        limit = audio_sample_count
+    elif offset_samples > 0:
+        # Shifting a clip forward onto an unspecified master timeline extends the
+        # valid upper bound by the positive offset rather than capping at the
+        # clip's own unshifted length. Callers with a master audio file should
+        # pass audio_sample_count explicitly (as timing.run_timing does).
+        limit = segments.total_samples + offset_samples
+    else:
+        limit = segments.total_samples
     for segment in segments.segments:
         if speaker_id is not None and segment.speaker_id != speaker_id:
             continue

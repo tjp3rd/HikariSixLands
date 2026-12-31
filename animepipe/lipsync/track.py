@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 import os
+import tempfile
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -123,7 +124,18 @@ def seconds_to_sample(seconds: Any) -> int:
 
 def sample_to_seconds(sample: int) -> float:
     """Return the time in seconds of an absolute sample index."""
-    return _wrap(j.integer, sample, "sample") / SAMPLE_RATE_HZ
+    index = _wrap(j.integer, sample, "sample")
+    try:
+        seconds = index / SAMPLE_RATE_HZ
+    except OverflowError as exc:
+        raise LipSyncTrackError(
+            f"sample: value {index} is too large to convert to float seconds"
+        ) from exc
+    if not math.isfinite(seconds):
+        raise LipSyncTrackError(
+            f"sample: value {index} is too large to convert to float seconds"
+        )
+    return seconds
 
 
 def sample_to_frame(sample: int, fps: Any) -> int:
@@ -153,6 +165,10 @@ def resample_count(count: int, source_rate_hz: int) -> int:
 # example phonemes in visemes_and_sync.json are fixed there: A = P B M,
 # B = K S T EE, C = EH AE, D = AA, E = AO ER, F = UW OW W, G = F V, H = L,
 # X = SIL PAUSE. The remaining assignments follow the same shape descriptions.
+# Phoneme-to-Rhubarb mapping. OW->F and the 20 example phonemes in
+# animepipe/performance/data/visemes_and_sync.json are verified locally;
+# DH->C, TH->C, and AY->C are UNVERIFIED against an external Rhubarb table
+# and will be revisited at the first mouth-set look test.
 ARPABET_TO_RHUBARB: dict[str, str] = {
     "p": "A", "b": "A", "m": "A",
     "k": "B", "g": "B", "s": "B", "z": "B", "t": "B", "d": "B", "n": "B",
@@ -241,13 +257,28 @@ def validate_event(value: Any, where: str = "event") -> dict[str, Any]:
         if not 0 <= conf <= 1:
             raise LipSyncTrackError(f"{where}.confidence: expected a number in 0..1")
         result["confidence"] = conf
-    for key in _EVENT_FRAMES:
-        if key in item:
-            result[key] = _wrap(j.integer, item[key], f"{where}.{key}")
-    if "derived_fps" in item:
+    derived_keys = (*_EVENT_FRAMES, "derived_fps")
+    present_derived = [k for k in derived_keys if k in item]
+    if present_derived:
+        if len(present_derived) != len(derived_keys):
+            missing = [k for k in derived_keys if k not in item]
+            raise LipSyncTrackError(
+                f"{where}: incomplete derived frame metadata; missing {', '.join(missing)}"
+            )
+        start_frame = _wrap(j.integer, item["derived_start_frame"], f"{where}.derived_start_frame")
+        end_frame = _wrap(j.integer, item["derived_end_frame"], f"{where}.derived_end_frame")
         fps = _number(item["derived_fps"], f"{where}.derived_fps")
         if fps <= 0:
             raise LipSyncTrackError(f"{where}.derived_fps: expected a number > 0")
+        expected_start = sample_to_frame(start, fps)
+        expected_end = sample_to_frame(end, fps)
+        if start_frame != expected_start or end_frame != expected_end:
+            raise LipSyncTrackError(
+                f"{where}: derived frames ({start_frame}, {end_frame}) do not match "
+                f"expected ({expected_start}, {expected_end}) at {fps} fps"
+            )
+        result["derived_start_frame"] = start_frame
+        result["derived_end_frame"] = end_frame
         result["derived_fps"] = fps
     return result
 
@@ -441,18 +472,30 @@ def sha256_file(path: str | Path) -> str:
 
 
 def write_bytes_atomic(path: str | Path, data: bytes) -> str:
-    """Write bytes atomically and return their sha256."""
+    """Write bytes atomically with a unique temp file and return their sha256."""
     target = Path(path)
-    tmp = target.parent / f".{target.name}.{os.getpid()}.tmp"
+    tmp_path: Path | None = None
+    fd: int | None = None
     try:
-        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        fd, raw_tmp = tempfile.mkstemp(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent
+        )
+        tmp_path = Path(raw_tmp)
         with os.fdopen(fd, "wb") as stream:
+            fd = None
             stream.write(data)
-        os.replace(tmp, target)
-    except BaseException:
-        if tmp.exists():
-            tmp.unlink()
-        raise
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp_path, target)
+        tmp_path = None
+    finally:
+        if fd is not None:
+            os.close(fd)
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
     return sha256_bytes(data)
 
 

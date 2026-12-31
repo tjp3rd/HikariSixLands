@@ -94,7 +94,7 @@ class FakeAligner:
     def align(self, request):
         self.called = True
         return TimingResult("hubertfa", "0.0.7", (
-            {"start_sample": 0, "end_sample": 100, "rhubarb_shape": "A"},))
+            {"start_sample": 0, "end_sample": 100, "rhubarb_shape": "A"},), {"audio_sample_count": 1152000})
 
 
 def registry(status="unreviewed", enabled=False, record=None, version="0.0.7"):
@@ -300,10 +300,13 @@ class AbsoluteAligner(FakeAligner):
     def __init__(self):
         super().__init__()
         self.seen_segments = None
+        self.seen_segments_doc = None
 
     def align(self, request):
         self.called = True
         self.seen_segments = request.segments_path
+        if request.segments_path is not None:
+            self.seen_segments_doc = json.loads(request.segments_path.read_text(encoding="utf-8"))
         return TimingResult("hubertfa", "0.0.7", (
             {"start_sample": 0, "end_sample": 124800, "rhubarb_shape": "X", "rest": True},
             {"start_sample": 124800, "end_sample": 190800, "rhubarb_shape": "D"},
@@ -314,13 +317,17 @@ class AbsoluteAligner(FakeAligner):
 def test_adapter_events_are_not_shifted_again_by_segment_offset(song, tmp_path):
     fake = AbsoluteAligner()
     seg = segments(tmp_path)
+    orig_doc = json.loads(seg.read_text(encoding="utf-8"))
     result = run(
         song, tmp_path, adapter=fake, registry=registry("cleared", True, "R1"),
         segments_path=seg, dictionary=dictionary(tmp_path),
         segments_offset_samples=4800,
     )
     assert fake.called is True
-    assert fake.seen_segments == seg
+    assert fake.seen_segments != seg
+    assert fake.seen_segments_doc is not None
+    assert fake.seen_segments_doc["segments"][0]["start_sample"] == orig_doc["segments"][0]["start_sample"] + 4800
+    assert fake.seen_segments_doc["segments"][0]["end_sample"] == orig_doc["segments"][0]["end_sample"] + 4800
     track = load_lipsync_track(tmp_path / "track.json")
     assert [(e["start_sample"], e["end_sample"]) for e in track.events] == [
         (0, 124800), (124800, 190800), (190800, 1152000),
