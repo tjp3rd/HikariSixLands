@@ -113,7 +113,7 @@ Three to four years earlier, while testing story themes for proof of concept, th
 
 ## Why This Is a Grok for Builders Showcase
 
-`animepipe` is a clean-slate, open-source, headless pipeline built on Grok Build and Grok Imagine 2.0 / 1.5. It demonstrates zero vendor lock-in, deterministic schemas, model-agnostic adapters, content-addressed caching, and a lore-free engine that can be reused for any style. The v0 vertical slice proves the full path from `ShotContract` to `Keeper` at `$0` on synthetic fixtures before any studio-scale features or series scenes are added.
+`animepipe` is a clean-slate, open-source, headless pipeline built on Grok Build. Grok Imagine was used to test some of the pipeline's systems. It demonstrates zero vendor lock-in, deterministic schemas, model-agnostic adapters, content-addressed caching, and a lore-free engine that can be reused for any style. The v0 vertical slice proves the full path from `ShotContract` to `Keeper` at `$0` on synthetic fixtures before any studio-scale features or series scenes are added.
 
 Grok for Builders support directly accelerates:
 - Completion of the final cold open scene and full Episode 1
