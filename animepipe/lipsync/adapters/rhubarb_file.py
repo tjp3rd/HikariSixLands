@@ -147,7 +147,8 @@ class RhubarbFileAdapter:
 
     def align(self, request: TimingRequest) -> TimingResult:
         request = check_request(request)
-        source = Path(request.source_path)  # type: ignore[arg-type]
+        assert request.source_path is not None  # checked by check_request
+        source = Path(request.source_path)
         digest, length = audio_length_48k(request)
         cues = _read_cues(source)
         events = cues_to_events(cues, length, source.name)

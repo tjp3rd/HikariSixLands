@@ -45,6 +45,7 @@ from animepipe.lipsync.component_registry import (
     ComponentUnavailableError,
     load_component_registry,
 )
+from animepipe.lipsync.track import ARPABET_TO_RHUBARB
 from animepipe.lipsync.pronunciation import (
     LyricSegment,
     LyricSegments,
@@ -75,22 +76,8 @@ class AlignerError(j.LipsyncDataError):
     """An external aligner failed or produced invalid output."""
 
 
-# Private until W1-A's shared phoneme mapping is merged.
-_ARPABET_TO_RHUBARB: dict[str, str] = {
-    phone: shape
-    for shape, phones in {
-        "A": "m b p",
-        "B": "ch d dh dx g hh ih iy jh k n ng r _r s sh t th y z zh",
-        "C": "ah ax ae eh ey",
-        "D": "aa aw ay",
-        "E": "ao er ow oy",
-        "F": "uh uw w",
-        "G": "f v",
-        "H": "l",
-    }.items()
-    for phone in phones.split()
-}
-
+# ARPAbet -> Rhubarb shapes come from the shared LipSyncTrack mapping
+# (animepipe.lipsync.track.ARPABET_TO_RHUBARB), the single source of truth.
 # MFA's English model uses its own IPA-like phone set.
 _ARPABET_TO_MFA: dict[str, str] = {
     "_r": "ɹ",
@@ -137,7 +124,7 @@ _ARPABET_TO_MFA: dict[str, str] = {
     "zh": "ʒ",
 }
 _MFA_TO_RHUBARB: dict[str, str] = {
-    **{ipa: _ARPABET_TO_RHUBARB[arpa] for arpa, ipa in _ARPABET_TO_MFA.items()},
+    **{ipa: ARPABET_TO_RHUBARB[arpa] for arpa, ipa in _ARPABET_TO_MFA.items()},
     **{
         phone: shape
         for shape, phones in {
@@ -182,7 +169,7 @@ def _phone_event(
         arpa = (
             re.sub(r"[0-2]$", "", low) if re.fullmatch(r"[a-z_]+[0-2]?", low) else low
         )
-        shape = _ARPABET_TO_RHUBARB.get(arpa)
+        shape = ARPABET_TO_RHUBARB.get(arpa)
     if shape is None:
         raise AlignerError(f"Aligner returned an unknown phone {label!r}")
     event.update(rhubarb_shape=shape, phoneme=phone)
@@ -572,7 +559,7 @@ def _run(
         ) from exc
     except BaseException:
         _kill(proc)
-        proc.communicate()
+        proc.communicate(timeout=timeout)
         raise
     if proc.returncode != 0:
         raise AlignerError(
