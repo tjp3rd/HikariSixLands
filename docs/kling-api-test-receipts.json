@@ -1,0 +1,85 @@
+{
+ "roll": "V8 8-shot test roll, Kling 4.5 Preview image-to-video, official Kling API, 2026-12-26",
+ "clips": [
+  {
+   "clip": "C01",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:11:44.086458+00:00",
+   "http_status": 200,
+   "kling_request_id": "c09d60ec-387c-4159-acfc-041371ebdda8",
+   "kling_task_id": "965769174381382031",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965769667044967990"
+  },
+  {
+   "clip": "C02",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:14:46.582970+00:00",
+   "http_status": 200,
+   "kling_request_id": "190be2da-8b78-4860-a2c1-9223e107041c",
+   "kling_task_id": "965770404818845875",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965770358550837218"
+  },
+  {
+   "clip": "C03",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:14:46.747957+00:00",
+   "http_status": 200,
+   "kling_request_id": "51a00708-f25a-4a38-820e-974599c95d54",
+   "kling_task_id": "965770404818845911",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965770344974517992"
+  },
+  {
+   "clip": "C04",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:14:40.088330+00:00",
+   "http_status": 200,
+   "kling_request_id": "13069454-807c-477d-9748-0982e1ff212f",
+   "kling_task_id": "965769960449134495",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965770344974517704"
+  },
+  {
+   "clip": "C05",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:14:39.967912+00:00",
+   "http_status": 200,
+   "kling_request_id": "61b9988a-114d-4f83-b401-406d455f60d0",
+   "kling_task_id": "965770094318731886",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965770358550836908"
+  },
+  {
+   "clip": "C06",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:17:24.544153+00:00",
+   "http_status": 200,
+   "kling_request_id": "8417814d-c11b-4eda-aee3-e8955ca277bd",
+   "kling_task_id": "965770547794300231",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965770948207708803"
+  },
+  {
+   "clip": "C07",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": null,
+   "http_status": null,
+   "kling_request_id": null,
+   "kling_task_id": "965770547794300582",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965771203418538392"
+  },
+  {
+   "clip": "C08",
+   "endpoint": "/image-to-video/kling-4.5-preview",
+   "submitted_at_utc": "2026-12-26T12:17:49.017242+00:00",
+   "http_status": 200,
+   "kling_request_id": "eb4555cf-a7ef-44fe-b385-8b7ae7810409",
+   "kling_task_id": "965770814069026962",
+   "final_status": "succeeded",
+   "kling_output_video_id": "965771166751278080"
+  }
+ ]
+}
