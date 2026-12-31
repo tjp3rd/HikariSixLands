@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animepipe.local/schemas/song_sidecar.schema.json",
+  "title": "SongSidecar",
+  "description": "Optional song-level document: sections, bars, musical beats, cues, speaker lines, master audio reference and hash, stems, links to LipSyncTracks and the BeatSheet, and the loudness target. BeatSheet stays the minimal ordered shot list. Times are absolute integer samples of the 48 kHz master audio. Provisional name, pending terminology consensus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sidecar_id",
+    "master_audio"
+  ],
+  "properties": {
+    "sidecar_id": {
+      "$ref": "#/$defs/id"
+    },
+    "master_audio": {
+      "$ref": "#/$defs/master_audio"
+    },
+    "lufs_target": {
+      "type": "number",
+      "minimum": -70,
+      "maximum": 0,
+      "description": "Integrated loudness target for the single song-assembly pass; -14 for a music video."
+    },
+    "true_peak_target_dbtp": {
+      "type": "number",
+      "maximum": 0
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "bars": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bar"
+      }
+    },
+    "beats": {
+      "type": "array",
+      "description": "Musical beats (not BeatSheet beats).",
+      "items": {
+        "$ref": "#/$defs/beat"
+      }
+    },
+    "cues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cue"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "description": "Lyric or dialogue lines mapped to the speaker who sings or says them.",
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "lipsync_tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/track_link"
+      }
+    },
+    "stems": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stem"
+      }
+    },
+    "beat_sheet": {
+      "$ref": "#/$defs/beat_sheet_link"
+    },
+    "manual_corrections": {
+      "type": "array",
+      "description": "Manual timing corrections, stored separately from aligner output.",
+      "items": {
+        "$ref": "#/$defs/correction"
+      }
+    },
+    "story_clips": {
+      "type": "array",
+      "description": "Reused finished story clips inserted at assembly with lip sync disabled.",
+      "items": {
+        "$ref": "#/$defs/story_clip"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "master_audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "const": 48000
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "license_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_id",
+        "start_sample",
+        "end_sample"
+      ],
+      "properties": {
+        "section_id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_sample": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "speaker_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "bar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bar_index",
+        "start_sample"
+      ],
+      "properties": {
+        "bar_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_sample"
+      ],
+      "properties": {
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bar_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "beat_in_bar": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "downbeat": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cue_id",
+        "kind",
+        "start_sample"
+      ],
+      "properties": {
+        "cue_id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "lighting",
+            "crowd",
+            "fx",
+            "screen",
+            "camera",
+            "other"
+          ]
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_sample": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "section_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line_id",
+        "speaker_id",
+        "start_sample",
+        "end_sample"
+      ],
+      "properties": {
+        "line_id": {
+          "$ref": "#/$defs/id"
+        },
+        "speaker_id": {
+          "$ref": "#/$defs/id"
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_sample": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "section_id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "track_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker_id",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "speaker_id": {
+          "$ref": "#/$defs/id"
+        },
+        "track_id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "sha256 of the LipSyncTrack file."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sing",
+            "dialogue"
+          ]
+        }
+      }
+    },
+    "stem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stem_id",
+        "kind",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "stem_id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "vocal",
+            "music",
+            "dialogue",
+            "sfx",
+            "other"
+          ]
+        },
+        "speaker_id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "sample_rate_hz": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offset_samples": {
+          "type": "integer",
+          "description": "Signed offset of the stem's first sample on the master sample clock; 0 when aligned."
+        },
+        "license_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "beat_sheet_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "beat_sheet_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correction_id",
+        "speaker_id",
+        "start_sample",
+        "end_sample"
+      ],
+      "properties": {
+        "correction_id": {
+          "$ref": "#/$defs/id"
+        },
+        "speaker_id": {
+          "$ref": "#/$defs/id"
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_sample": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rhubarb_shape": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "X"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "story_clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clip_id",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "clip_id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source_record_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lore_record_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

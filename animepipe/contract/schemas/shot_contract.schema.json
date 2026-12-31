@@ -885,6 +885,156 @@
         "native_lipsync_dialogue"
       ],
       "default": "diegetic_foley_only"
+    },
+    "lip_sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional lip sync settings. Absent means the shot renders exactly as before (PuppetRoute keeps its envelope / seeded driver). The shot references LipSyncTracks and never copies mouth timing. Provisional names, pending terminology consensus.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "False inserts the shot as a finished clip with lip sync disabled (e.g. reused story clips)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sing",
+            "dialogue"
+          ]
+        },
+        "driver": {
+          "type": "string",
+          "enum": [
+            "envelope",
+            "track"
+          ],
+          "description": "Mouth driver. Omitted means envelope: the existing wav_envelope / seeded_prng behaviour is unchanged. track drives mouths from the referenced LipSyncTrack(s)."
+        },
+        "track_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the LipSyncTrack for a single-speaker shot."
+        },
+        "track_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Absolute sample in the 48 kHz master audio where this shot starts. The time authority; frames are derived."
+        },
+        "offset_samples": {
+          "type": "integer",
+          "description": "Signed sync offset in samples applied to the track for this shot (positive = mouth later)."
+        },
+        "speakers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "speaker_id"
+            ],
+            "properties": {
+              "speaker_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+              },
+              "track_ref": {
+                "type": "string",
+                "minLength": 1
+              },
+              "track_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "visible": {
+                "enum": [
+                  true,
+                  false,
+                  "partial"
+                ],
+                "description": "Whether the speaker's face is visible in this shot. Set by the contract or a person, never guessed. false: every visible face keeps a rest mouth."
+              },
+              "mouth_target": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "description": "Mouth target (e.g. puppet layer or mouth box id) driven for this speaker."
+              },
+              "mouth_box": {
+                "$ref": "#/properties/puppet/properties/mouth_box"
+              },
+              "offset_samples": {
+                "type": "integer"
+              },
+              "mouth_occluded": {
+                "type": "boolean",
+                "description": "Set by a person or the contract; never guessed."
+              }
+            }
+          }
+        },
+        "detail_level": {
+          "type": "string",
+          "enum": [
+            "basic_3",
+            "extended"
+          ],
+          "description": "basic_3 (default when omitted): closed/half/open. extended: Rhubarb A-H plus X."
+        },
+        "mouth_set_manifest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the mouthset_manifest for the extended mouth set."
+        },
+        "mouth_set_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mouth_occluded": {
+          "type": "boolean",
+          "description": "Set by a person or the contract; never guessed."
+        },
+        "render_route": {
+          "type": "string",
+          "enum": [
+            "puppet_track",
+            "kling_lip_sync",
+            "none"
+          ]
+        },
+        "fallback_route": {
+          "type": "string",
+          "enum": [
+            "puppet_track",
+            "rest_mouth",
+            "none"
+          ],
+          "description": "Per-shot lip sync fallback, recorded in the lipsync_render receipt; separate from the 4-rung fallback ladder."
+        },
+        "audio_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audio_license_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Lyric or dialogue text file for alignment."
+        },
+        "song_sidecar_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "song_sidecar_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
     }
   },
   "$defs": {

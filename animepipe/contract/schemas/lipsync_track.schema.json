@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animepipe.local/schemas/lipsync_track.schema.json",
+  "title": "LipSyncTrack",
+  "description": "The only source of mouth timing: one track per singer or speaker. Times are absolute integer samples of the 48 kHz master audio; the sample is the time authority and frames are derived as round(sample / sample_rate_hz * fps). Provisional name, pending terminology consensus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "track_id",
+    "speaker_id",
+    "mode",
+    "sample_rate_hz",
+    "audio_sha256",
+    "aligner_id",
+    "events"
+  ],
+  "properties": {
+    "track_id": {
+      "$ref": "#/$defs/id"
+    },
+    "speaker_id": {
+      "$ref": "#/$defs/id",
+      "description": "Placeholder speaker id, e.g. placeholder_singer_a."
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "sing",
+        "dialogue"
+      ]
+    },
+    "sample_rate_hz": {
+      "type": "integer",
+      "const": 48000,
+      "description": "Master audio sample rate. Inputs at other rates (e.g. 44.1 kHz) are resampled to 48 kHz on intake before a track is written."
+    },
+    "audio_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "sha256 of the 48 kHz master audio (song master, or the shot's own audio for standalone dialogue) that the samples index."
+    },
+    "audio_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audio_sample_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Length of the master audio in samples; every event must end at or before it (checked semantically)."
+    },
+    "aligner_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Source/aligner id that produced the timing, e.g. a component registry id."
+    },
+    "aligner_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "description": "Pinned language code, e.g. en."
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_sample",
+        "end_sample",
+        "rhubarb_shape"
+      ],
+      "properties": {
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Absolute sample index in the master audio, inclusive."
+        },
+        "end_sample": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Absolute sample index in the master audio, exclusive. Must be greater than start_sample (checked semantically)."
+        },
+        "phoneme": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Phoneme label from the aligner, in the aligner's phoneme set."
+        },
+        "rhubarb_shape": {
+          "type": "string",
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G",
+            "H",
+            "X"
+          ],
+          "description": "Rhubarb mouth shape A-H plus X (rest)."
+        },
+        "viseme_hint": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional finer viseme label for extended mouth sets."
+        },
+        "held_vowel": {
+          "type": "boolean",
+          "description": "True while a sung vowel is sustained."
+        },
+        "breath": {
+          "type": "boolean"
+        },
+        "rest": {
+          "type": "boolean",
+          "description": "True for silence or pause; normally paired with rhubarb_shape X."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "derived_start_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Audit only: round(start_sample / sample_rate_hz * fps). Never the time authority."
+        },
+        "derived_end_frame": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Audit only: round(end_sample / sample_rate_hz * fps). Never the time authority."
+        },
+        "derived_fps": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Audit only: fps used to derive the frame fields."
+        }
+      }
+    }
+  }
+}
