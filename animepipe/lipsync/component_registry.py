@@ -2,12 +2,22 @@
 
 Loading the registry only reads a local JSON file. It never installs, runs or
 downloads a component. A cleared component must name a written rights-ledger
-record; this module checks the reference's syntax, not the ledger itself.
+record. rights_record_id is syntax-checked only here; it must be checked against
+the private rights ledger before any Wave 1 execution path enables a component.
+
+Pinned versions are exact numeric releases or release tags with at least three
+and at most four numeric components, with an optional leading "v" and an
+optional fixed prerelease or build suffix (for example 1.2.3, v1.2.3,
+1.2.3-rc.1 or 1.2.3+build.4), or a full 40-character lowercase Git commit hash.
+Partial versions, branches, arbitrary tags and floating suffixes are not pins;
+use null until the exact version is known.
 """
 
 from __future__ import annotations
 
+import importlib.resources
 import re
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import wraps
@@ -18,18 +28,17 @@ from animepipe.lipsync import _json_io as j
 
 COMPONENT_KINDS = ("aligner", "viseme", "separator", "renderer", "plugin")
 LICENSE_STATUSES = ("unreviewed", "cleared", "blocked")
-DEFAULT_REGISTRY_PATH = (
-    Path(__file__).resolve().parents[2] / "configs" / "mvm_components.json"
-)
+DEFAULT_REGISTRY_PATH = Path(__file__).resolve().parent / "data" / "mvm_components.json"
 
 _ID = re.compile(r"[a-z][a-z0-9_]{0,63}")
 _ENV = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 # Existing rights-ledger identifiers include C1, M1a, G2-P and G2-in.
 _RECORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}")
 _VERSION = re.compile(
-    r"(?:v?[0-9]+(?:\.[0-9]+){0,3}(?:[-+][A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?(?: LTS)?"
+    r"(?:v?[0-9]+(?:\.[0-9]+){2,3}(?:[-+][A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?"
     r"|[0-9a-f]{40})"
 )
+_FLOATING_SUFFIXES = frozenset({"latest", "x", "main", "master", "head", "dev", "nightly", "snapshot"})
 _EMPTY_RECORDS = frozenset(
     {
         "none",
@@ -47,8 +56,18 @@ _EMPTY_RECORDS = frozenset(
         "0",
     }
 )
+# Compared after lowercasing and converting separators to single hyphens.
 _RESTRICTED_LICENSES = frozenset(
-    {"unknown", "unverified", "non-commercial", "research-only", "tbd"}
+    {
+        "unknown",
+        "unverified",
+        "non-commercial",
+        "research-only",
+        "tbd",
+        "noassertion",
+        "no-assertion",
+        "none",
+    }
 )
 
 P = ParamSpec("P")
@@ -110,12 +129,23 @@ class Component:
 
 
 def _noncommercial(license_name: str) -> bool:
-    low = license_name.lower()
+    low = unicodedata.normalize("NFKC", license_name).casefold()
+    tokens = [token for token in re.split(r"[^\w]+|_", low) if token]
+    normalized = "-".join(tokens)
+    compact = "".join(tokens)
     return (
-        low in _RESTRICTED_LICENSES
-        or re.search(r"(?:^|[- ])nc(?:$|[- ])", low) is not None
-        or "non-commercial" in low
-        or "noncommercial" in low
+        normalized in _RESTRICTED_LICENSES
+        or any(token in ("unknown", "unverified", "noassertion", "tbd") for token in tokens)
+        or any(re.fullmatch(r"n[cd](?:[0-9]+)?", token) for token in tokens)
+        or any(
+            phrase in compact
+            for phrase in (
+                "noncommercial",
+                "researchonly",
+                "noderivatives",
+                "noderivs",
+            )
+        )
     )
 
 
@@ -132,9 +162,16 @@ def _component(value: Any, where: str) -> Component:
     version = data["version"]
     if version is not None:
         version = j.string(version, f"{where}.version")
-        if not _VERSION.fullmatch(version):
+        suffix = re.split(r"[-+]", version, maxsplit=1)[1:]
+        floating = any(
+            part.lower() in _FLOATING_SUFFIXES
+            for tail in suffix
+            for part in re.split(r"[.-]", tail)
+        )
+        if not _VERSION.fullmatch(version) or floating:
             raise ComponentRegistryError(
-                f"{where}.version: expected a pinned version, a 40-character commit, or null; "
+                f"{where}.version: expected a pinned version with at least "
+                "major.minor.patch, an exact release tag, a 40-character commit, or null; "
                 f"got {version!r}"
             )
     license_name = j.string(data["license"], f"{where}.license")
@@ -309,8 +346,40 @@ def parse_component_registry_json(text: str) -> ComponentRegistry:
 
 
 @_registry_errors
-def load_component_registry(path: str | Path | None = None) -> ComponentRegistry:
-    """Load the default checkout configuration or an explicitly supplied file."""
-    return parse_component_registry(
-        j.read_json(DEFAULT_REGISTRY_PATH if path is None else path)
+def load_component_registry(
+    path: str | Path | None = None, *, max_bytes: int = j.DEFAULT_MAX_BYTES
+) -> ComponentRegistry:
+    """Load the packaged registry or an explicitly supplied regular JSON file.
+
+    With no path, only animepipe/lipsync/data/mvm_components.json is read.
+    There is no fallback to the current directory or any other location.
+    """
+    location = (
+        "animepipe/lipsync/data/mvm_components.json" if path is None else repr(str(path))
     )
+    try:
+        j.check_max_bytes(max_bytes)
+        if path is not None:
+            data = j.read_json(path, max_bytes=max_bytes)
+        else:
+            resource = importlib.resources.files("animepipe.lipsync").joinpath(
+                "data", "mvm_components.json"
+            )
+            location = repr(str(resource))
+            if isinstance(resource, Path):
+                data = j.read_json(resource, max_bytes=max_bytes)
+            else:
+                # A package stored in a zip archive has no filesystem path.
+                if not resource.is_file():
+                    raise j.LipsyncDataError(
+                        "mvm_components.json: cannot read file: packaged file is missing"
+                    )
+                with resource.open("rb") as stream:
+                    data = j.read_stream_json(stream, resource.name, max_bytes)
+        return parse_component_registry(data)
+    except (j.LipsyncDataError, OSError, ImportError) as exc:
+        raise ComponentRegistryError(
+            f"Component registry {location}: {exc}. "
+            "Fix this file or pass load_component_registry(path=<another file>) "
+            "to load an explicit registry."
+        ) from exc

@@ -8,12 +8,19 @@ occurrence only. Mode "phoneme" renders a HubertFA --g2p phoneme label; mode
 "dictionary" renders a word label and a HubertFA --dictionary file.
 
 Segment file:
-  {"schema_version": 1, "language": "en", "sample_rate": 48000,
+  {"schema_version": 1, "language": "en", "sample_rate_hz": 48000,
    "total_samples": ..., "segments": [{"segment_id": ..., "speaker_id": ...,
    "start_sample": ..., "end_sample": ..., "text": ..., "section_id": ...}]}
 Times are absolute master-audio samples covering [start_sample, end_sample).
 "section_id" is optional. Gaps are allowed, as are overlaps between different
 speakers. Segments are ordered by start time.
+
+Speaker IDs use the same characters as lipsync_track.schema.json: an ASCII
+letter or digit followed by ASCII letters, digits, underscores, periods or
+hyphens. Words and base-dictionary entries are normalized identically. ASCII
+digits are allowed in a word, but rendering that word requires a pronunciation
+override supplying its phonemes; a base-dictionary entry alone is not enough.
+Symbol characters are rejected before Unicode normalization.
 """
 
 from __future__ import annotations
@@ -38,8 +45,10 @@ ARPABET: tuple[str, ...] = tuple(
     "ow oy p r s sh t th uh uw v w y z zh".split()
 )
 _PHONEMES = frozenset(ARPABET)
-_WORD = re.compile(r"'?[a-z]+(?:['-][a-z]+)*'?")
+_WORD = re.compile(r"'?[a-z0-9]+(?:['-][a-z0-9]+)*'?")
+_DIGITS = re.compile(r"[0-9]")
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+_SPEAKER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _TOKEN = re.compile(r"[^\s\x00-\x1f\x7f-\x9f]+")
 _EDGE_PUNCTUATION = '.,!?;:"()[]{}…“”–—-'
 _APOSTROPHES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'"})
@@ -52,17 +61,24 @@ OVERRIDE_MODES = ("dictionary", "phoneme")
 
 def _prepare(text: Any, where: str) -> str:
     value = j.string(text, where)
+    for ch in value:
+        category = unicodedata.category(ch)
+        if category.startswith("S") or category in ("Nl", "No"):
+            raise j.LipsyncDataError(
+                f"{where}: unsupported symbol {ch!r} (U+{ord(ch):04X}); "
+                "remove the symbol or write it out in words"
+            )
     value = unicodedata.normalize("NFKC", value).translate(_APOSTROPHES).lower()
     return j.string(value, where)
 
 
 def normalize_word(word: Any, where: str = "word") -> str:
-    """Normalize one dictionary word; refuse punctuation, digits and multiple words."""
+    """Normalize one word made of English letters or digits; refuse multiple words."""
     value = _prepare(word, where)
     if not _WORD.fullmatch(value):
         raise j.LipsyncDataError(
             f"{where}: invalid word {word!r}; expected one English word using a-z, "
-            "apostrophes or internal hyphens"
+            "0-9, apostrophes or internal hyphens"
         )
     return value
 
@@ -186,8 +202,10 @@ def parse_pronunciation_overrides_json(text: str) -> PronunciationOverrides:
     return parse_pronunciation_overrides(j.parse_json(text))
 
 
-def load_pronunciation_overrides(path: str | Path) -> PronunciationOverrides:
-    return parse_pronunciation_overrides(j.read_json(path))
+def load_pronunciation_overrides(
+    path: str | Path, *, max_bytes: int = j.DEFAULT_MAX_BYTES
+) -> PronunciationOverrides:
+    return parse_pronunciation_overrides(j.read_json(path, max_bytes=max_bytes))
 
 
 @dataclass(frozen=True)
@@ -232,7 +250,7 @@ def _seconds(value: Any, where: str) -> Fraction:
 class LyricSegments:
     total_samples: int
     segments: tuple[LyricSegment, ...]
-    sample_rate: int = MASTER_SAMPLE_RATE
+    sample_rate_hz: int = MASTER_SAMPLE_RATE
     language: str = "en"
 
     def get(self, segment_id: str) -> LyricSegment:
@@ -256,7 +274,7 @@ class LyricSegments:
         """Convert segment-relative seconds once; ties round to the nearest even sample."""
         segment = self.get(segment_id)
         value = _seconds(seconds, f"{segment_id}.seconds")
-        samples = value * self.sample_rate
+        samples = value * self.sample_rate_hz
         if samples > segment.end_sample - segment.start_sample:
             raise j.LipsyncDataError(
                 f"{segment_id}: time {seconds!r} s exceeds the end of the segment"
@@ -267,7 +285,7 @@ class LyricSegments:
         return {
             "schema_version": 1,
             "language": self.language,
-            "sample_rate": self.sample_rate,
+            "sample_rate_hz": self.sample_rate_hz,
             "total_samples": self.total_samples,
             "segments": [segment.to_dict() for segment in self.segments],
         }
@@ -278,14 +296,18 @@ class LyricSegments:
 
 def parse_lyric_segments(data: Any) -> LyricSegments:
     where = "segments document"
+    if isinstance(data, Mapping) and "sample_rate" in data:
+        raise j.LipsyncDataError(
+            f"{where}: 'sample_rate' was renamed to 'sample_rate_hz'; use sample_rate_hz"
+        )
     doc = j.document(
-        data, where, ("language", "sample_rate", "total_samples", "segments")
+        data, where, ("language", "sample_rate_hz", "total_samples", "segments")
     )
     language = _language(doc["language"], where)
-    rate = j.integer(doc["sample_rate"], f"{where}.sample_rate", minimum=1)
+    rate = j.integer(doc["sample_rate_hz"], f"{where}.sample_rate_hz", minimum=1)
     if rate != MASTER_SAMPLE_RATE:
         raise j.LipsyncDataError(
-            f"{where}.sample_rate: expected {MASTER_SAMPLE_RATE} Hz master audio, got {rate}"
+            f"{where}.sample_rate_hz: expected {MASTER_SAMPLE_RATE} Hz master audio, got {rate}"
         )
     total = j.integer(doc["total_samples"], f"{where}.total_samples", minimum=1)
     segments: list[LyricSegment] = []
@@ -304,7 +326,7 @@ def parse_lyric_segments(data: Any) -> LyricSegments:
         if sid in ids:
             raise j.LipsyncDataError(f"{loc}: duplicate segment_id {sid!r}")
         ids.add(sid)
-        speaker = j.identifier(item["speaker_id"], f"{loc}.speaker_id", _ID)
+        speaker = j.identifier(item["speaker_id"], f"{loc}.speaker_id", _SPEAKER_ID)
         start = j.integer(item["start_sample"], f"{loc}.start_sample")
         end = j.integer(item["end_sample"], f"{loc}.end_sample")
         if end <= start:
@@ -336,8 +358,10 @@ def parse_lyric_segments_json(text: str) -> LyricSegments:
     return parse_lyric_segments(j.parse_json(text))
 
 
-def load_lyric_segments(path: str | Path) -> LyricSegments:
-    return parse_lyric_segments(j.read_json(path))
+def load_lyric_segments(
+    path: str | Path, *, max_bytes: int = j.DEFAULT_MAX_BYTES
+) -> LyricSegments:
+    return parse_lyric_segments(j.read_json(path, max_bytes=max_bytes))
 
 
 Dictionary = Mapping[str, Sequence[str]]
@@ -378,6 +402,7 @@ def validate_override_targets(
 
 
 def _base_dictionary(base: Dictionary | None) -> dict[str, tuple[str, ...]]:
+    """Normalize base-dictionary words exactly as lyric words are normalized."""
     result: dict[str, tuple[str, ...]] = {}
     if base is None:
         return result
@@ -405,7 +430,18 @@ def _base_dictionary(base: Dictionary | None) -> dict[str, tuple[str, ...]]:
             raise j.LipsyncDataError(
                 f"Base dictionary entry {word!r}: cannot start or end with SP"
             )
-        result[word] = tuple(phones)
+        normalized = _prepare(word, "base dictionary word").strip(_EDGE_PUNCTUATION)
+        if not normalized:
+            raise j.LipsyncDataError(
+                f"Base dictionary word {word!r}: expected at least one word"
+            )
+        normalized = normalize_word(normalized, f"base dictionary word {word!r}")
+        if normalized in result:
+            raise j.LipsyncDataError(
+                f"Base dictionary: duplicate word {word!r} after normalization "
+                f"to {normalized!r}"
+            )
+        result[normalized] = tuple(phones)
     return result
 
 
@@ -483,7 +519,9 @@ def render_aligner_label(
     resolved: list[tuple[str, ...]] = []
     missing: list[str] = []
     for idx, word in enumerate(words):
-        phones = local_map.get(idx) or global_map.get(word) or base.get(word)
+        phones = local_map.get(idx) or global_map.get(word)
+        if not phones and not _DIGITS.search(word):
+            phones = base.get(word)
         if phones is None:
             if word not in missing:
                 missing.append(word)
@@ -491,9 +529,16 @@ def render_aligner_label(
         else:
             resolved.append(tuple(phones))
     if missing:
+        numeric = [word for word in missing if _DIGITS.search(word)]
+        hint = (
+            f"; words containing digits ({', '.join(numeric)}) require a pronunciation "
+            "override supplying phonemes, or must be spelled out in words"
+            if numeric
+            else ""
+        )
         raise j.LipsyncDataError(
             f"Segment {segment_id!r}: missing pronunciation for {', '.join(missing)}; "
-            "add an override or a dictionary entry"
+            "add an override or a dictionary entry" + hint
         )
     dictionary = None
     if overrides.mode == "dictionary":

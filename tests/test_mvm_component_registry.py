@@ -1,6 +1,12 @@
 import ast
 import copy
+import fnmatch
 import json
+import os
+import signal
+import socket
+import tomllib
+import zipfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -20,6 +26,7 @@ from animepipe.lipsync import (
     parse_pronunciation_overrides,
     render_aligner_label,
 )
+from animepipe.lipsync import _json_io as json_io
 from animepipe.lipsync import component_registry as registry_module
 from animepipe.lipsync.pronunciation import (
     ARPABET,
@@ -62,10 +69,13 @@ def write(tmp_path, data, name="data.json"):
 
 def test_shipped_registry_is_unreviewed_and_disabled():
     reg = load_component_registry()
-    raw = json.loads((ROOT / "configs/mvm_components.json").read_text(encoding="utf-8"))
+    raw = json.loads(
+        (ROOT / "animepipe/lipsync/data/mvm_components.json").read_text(encoding="utf-8")
+    )
     assert reg.to_dict() == raw
     ids = {c.id for c in reg.components}
-    assert {
+    assert len(reg.components) == 21
+    assert ids == {
         "rhubarb",
         "mfa",
         "hubertfa",
@@ -76,7 +86,18 @@ def test_shipped_registry_is_unreviewed_and_disabled():
         "demucs",
         "stem_fission",
         "suno_stems",
-    } <= ids
+        "lipsync_2d",
+        "kim_melband_roformer",
+        "audio_separator",
+        "musetalk",
+        "latentsync",
+        "hallo",
+        "liveportrait",
+        "wav2lip",
+        "sonic",
+        "v_express",
+        "tifa",
+    }
     for c in reg.components:
         assert c.license_status == "unreviewed"
         assert c.enabled is False
@@ -87,7 +108,8 @@ def test_shipped_registry_is_unreviewed_and_disabled():
     assert len({c.install_env for c in reg.components}) == len(reg.components)
     versions = {c.id: c.version for c in reg.components}
     assert versions["hubertfa"] == "0.0.7"
-    assert versions["blender"] == "5.2 LTS"
+    for unpinned in ("blender", "cc4_rlpy", "musetalk"):
+        assert versions[unpinned] is None
     assert versions["cc_blender_tools"] == "2.4.4"
 
 
@@ -223,7 +245,7 @@ def test_direct_construction_cannot_bypass_validation():
     comp = Component(
         id="tool_a",
         kind="aligner",
-        version="1.0",
+        version="1.0.0",
         license="MIT",
         install_env="mvm-tool-a",
         license_status="cleared",
@@ -305,7 +327,7 @@ def segments(*entries):
     return {
         "schema_version": 1,
         "language": "en",
-        "sample_rate": 48000,
+        "sample_rate_hz": 48000,
         "total_samples": 144000,
         "segments": list(entries) if entries else [segment()],
     }
@@ -437,7 +459,7 @@ def test_lyric_normalization_preserves_apostrophes_and_hyphens():
 
 @pytest.mark.parametrize(
     "text",
-    ["", "   ", "...", "zavolu 123", "zavolu/mibeka", "zav\u00e9", "za\nvo", None],
+    ["", "   ", "...", "zavolu 1.5", "zavolu/mibeka", "zav\u00e9", "za\nvo", None],
 )
 def test_unsupported_lyrics_are_rejected(text):
     with pytest.raises(LipsyncDataError):
@@ -616,7 +638,7 @@ def test_invalid_segment_sequences(second, match):
 @pytest.mark.parametrize(
     "changes,match",
     [
-        ({"sample_rate": 44100}, "sample_rate"),
+        ({"sample_rate_hz": 44100}, "sample_rate_hz"),
         ({"language": "fr"}, "language"),
         ({"total_samples": 0}, "total_samples"),
         ({"schema_version": "1"}, "schema_version"),
@@ -643,6 +665,9 @@ def test_new_modules_use_only_offline_standard_library_features():
         "fractions",
         "unicodedata",
         "animepipe",
+        "importlib",
+        "os",
+        "stat",
     }
     package = Path(registry_module.__file__).parent
     for path in sorted(package.glob("*.py")):
@@ -657,3 +682,460 @@ def test_new_modules_use_only_offline_standard_library_features():
             for name in names:
                 assert name.split(".")[0] in allowed, f"{path.name} imports {name}"
     assert len(ARPABET) == len(set(ARPABET)) == 42
+
+
+EXPECTED_OVERRIDE_HINT = "load_component_registry(path="
+
+
+def test_default_registry_comes_from_package_not_working_directory(tmp_path, monkeypatch):
+    stale = tmp_path / "configs"
+    stale.mkdir()
+    (stale / "mvm_components.json").write_text(json.dumps(registry()), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert len(load_component_registry().components) == 21
+    assert not (ROOT / "configs/mvm_components.json").exists()
+
+    packaged = tmp_path / "packaged"
+    (packaged / "data").mkdir(parents=True)
+    target = packaged / "data" / "mvm_components.json"
+    target.write_text(json.dumps(registry(component())), encoding="utf-8")
+    calls = []
+
+    def files(package):
+        calls.append(package)
+        return packaged
+
+    monkeypatch.setattr(registry_module.importlib.resources, "files", files)
+    assert load_component_registry().require("tool_a").id == "tool_a"
+    assert calls == ["animepipe.lipsync"]
+
+    explicit = write(tmp_path, registry(), "explicit.json")
+    target.unlink()
+    with pytest.raises(ComponentRegistryError) as err:
+        load_component_registry()
+    assert str(target) in str(err.value)
+    assert EXPECTED_OVERRIDE_HINT in str(err.value)
+    assert load_component_registry(path=explicit).components == ()
+
+
+@pytest.mark.parametrize(
+    "content",
+    [None, b"{", b'{"schema_version": 1, "components": [{"id": "bad"}]}'],
+)
+def test_registry_file_errors_name_path_and_override(tmp_path, monkeypatch, content):
+    default = tmp_path / "default"
+    (default / "data").mkdir(parents=True)
+    target = default / "data" / "mvm_components.json"
+    explicit = tmp_path / "explicit.json"
+    if content is not None:
+        target.write_bytes(content)
+        explicit.write_bytes(content)
+    monkeypatch.setattr(registry_module.importlib.resources, "files", lambda _: default)
+    for args, expected in (((), target), ((explicit,), explicit)):
+        with pytest.raises(ComponentRegistryError) as err:
+            load_component_registry(*args)
+        assert str(expected) in str(err.value)
+        assert EXPECTED_OVERRIDE_HINT in str(err.value)
+
+
+def test_registry_loads_from_zipped_package(tmp_path, monkeypatch):
+    archive = tmp_path / "package.zip"
+    name = "animepipe/lipsync/data/mvm_components.json"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr(name, json.dumps(registry(component())))
+    with zipfile.ZipFile(archive) as zf:
+        root = zipfile.Path(zf, "animepipe/lipsync/")
+        monkeypatch.setattr(registry_module.importlib.resources, "files", lambda _: root)
+        assert load_component_registry().require("tool_a").id == "tool_a"
+        with pytest.raises(ComponentRegistryError, match="limit"):
+            load_component_registry(max_bytes=10)
+
+    empty = tmp_path / "empty.zip"
+    with zipfile.ZipFile(empty, "w") as zf:
+        zf.writestr("animepipe/lipsync/other.txt", "")
+    with zipfile.ZipFile(empty) as zf:
+        root = zipfile.Path(zf, "animepipe/lipsync/")
+        monkeypatch.setattr(registry_module.importlib.resources, "files", lambda _: root)
+        with pytest.raises(ComponentRegistryError) as err:
+            load_component_registry()
+        assert "mvm_components.json" in str(err.value)
+        assert EXPECTED_OVERRIDE_HINT in str(err.value)
+
+
+def test_packaging_includes_component_registry():
+    """Check that setuptools packaging configuration includes the registry."""
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    package_data = config["tool"]["setuptools"]["package-data"]
+    patterns = package_data["animepipe.lipsync"]
+    relative = "data/mvm_components.json"
+    assert any(
+        fnmatch.fnmatchcase(relative, pattern)
+        and relative in {
+            p.relative_to(ROOT / "animepipe/lipsync").as_posix()
+            for p in (ROOT / "animepipe/lipsync").glob(pattern)
+        }
+        for pattern in patterns
+    )
+    assert any(
+        fnmatch.fnmatchcase("animepipe.lipsync", pattern)
+        for pattern in config["tool"]["setuptools"]["packages"]["find"]["include"]
+    )
+
+LOADERS = [load_component_registry, load_lyric_segments, load_pronunciation_overrides]
+
+
+@pytest.fixture
+def cannot_block():
+    if not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def expired(signum, frame):
+        raise AssertionError("reading the input blocked")
+
+    previous = signal.signal(signal.SIGALRM, expired)
+    signal.alarm(5)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_fifo_is_rejected_without_blocking(tmp_path, loader, cannot_block):
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("FIFOs are not supported on this platform")
+    fifo = tmp_path / "input.fifo"
+    os.mkfifo(fifo)
+    with pytest.raises(LipsyncDataError, match="expected a regular file"):
+        loader(fifo)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_directory_is_rejected(tmp_path, loader):
+    with pytest.raises(LipsyncDataError, match="expected a regular file"):
+        loader(tmp_path)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_device_is_rejected_before_opening(loader, monkeypatch):
+    device = Path(os.devnull)
+    if not device.exists():
+        pytest.skip("null device is unavailable")
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("a device must not be opened")
+
+    monkeypatch.setattr(json_io.os, "open", forbidden)
+    with pytest.raises(LipsyncDataError, match="expected a regular file"):
+        loader(device)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_socket_is_rejected(tmp_path, loader):
+    if not hasattr(socket, "AF_UNIX"):
+        pytest.skip("Unix sockets are unavailable")
+    path = tmp_path / "s.sock"
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+        sock.bind(str(path))
+        with pytest.raises(LipsyncDataError, match="expected a regular file"):
+            loader(path)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+@pytest.mark.parametrize("dangling", [False, True])
+def test_symlinks_are_rejected(tmp_path, loader, dangling):
+    target = tmp_path / "target.json"
+    if not dangling:
+        target.write_text(json.dumps(registry()), encoding="utf-8")
+    link = tmp_path / "link.json"
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("symbolic links are unavailable")
+    with pytest.raises(LipsyncDataError, match="symbolic links are not allowed"):
+        loader(link)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+@pytest.mark.parametrize("as_path", [False, True])
+def test_nul_in_path_is_a_data_error(tmp_path, loader, as_path):
+    value = str(tmp_path / "bad.json") + chr(0) + ".json"
+    with pytest.raises(LipsyncDataError, match="NUL"):
+        loader(Path(value) if as_path else value)
+
+
+def test_size_limit_boundaries_and_override(tmp_path):
+    path = write(tmp_path, registry(component()))
+    size = path.stat().st_size
+    assert json_io.DEFAULT_MAX_BYTES == 4 * 1024 * 1024
+    assert json_io.read_json(path, max_bytes=size) == registry(component())
+    assert load_component_registry(path, max_bytes=size).require("tool_a")
+    with pytest.raises(LipsyncDataError, match="limit"):
+        json_io.read_json(path, max_bytes=size - 1)
+    with pytest.raises(ComponentRegistryError, match="limit"):
+        load_component_registry(path, max_bytes=size - 1)
+    with pytest.raises(ComponentRegistryError, match="limit"):
+        load_component_registry(max_bytes=1)
+
+
+@pytest.mark.parametrize("loader", LOADERS)
+def test_default_size_limit_rejects_before_opening(tmp_path, loader, monkeypatch):
+    path = tmp_path / "large.json"
+    with path.open("wb") as stream:
+        stream.truncate(json_io.DEFAULT_MAX_BYTES + 1)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("an oversized file must not be opened")
+
+    monkeypatch.setattr(json_io.os, "open", forbidden)
+    with pytest.raises(LipsyncDataError, match="limit"):
+        loader(path)
+
+
+def test_exact_default_size_limit_is_accepted(tmp_path):
+    path = tmp_path / "exact.json"
+    data = b"{}" + b" " * (json_io.DEFAULT_MAX_BYTES - 2)
+    path.write_bytes(data)
+    assert json_io.read_json(path) == {}
+
+
+def test_file_growing_during_read_is_rejected(tmp_path, monkeypatch):
+    path = tmp_path / "growing.json"
+    path.write_bytes(b"{}")
+    original = json_io.os.open
+
+    def growing(source, flags, *args):
+        with open(path, "ab") as stream:
+            stream.write(b" " * 20)
+        return original(source, flags, *args)
+
+    monkeypatch.setattr(json_io.os, "open", growing)
+    with pytest.raises(LipsyncDataError, match="limit"):
+        json_io.read_json(path, max_bytes=10)
+
+
+@pytest.mark.parametrize("replacement", ["fifo", "symlink"])
+def test_file_replaced_between_check_and_open_is_rejected(
+    tmp_path, monkeypatch, replacement, cannot_block
+):
+    if not hasattr(os, "mkfifo") or not hasattr(os, "O_NOFOLLOW"):
+        pytest.skip("POSIX file flags are unavailable")
+    path = tmp_path / "changed.json"
+    path.write_bytes(b"{}")
+    target = tmp_path / "target.json"
+    target.write_bytes(b"{}")
+    original = json_io.os.open
+
+    def swap(source, flags, *args):
+        path.unlink()
+        if replacement == "fifo":
+            os.mkfifo(path)
+        else:
+            path.symlink_to(target)
+        return original(source, flags, *args)
+
+    monkeypatch.setattr(json_io.os, "open", swap)
+    with pytest.raises(LipsyncDataError):
+        json_io.read_json(path)
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.5, "10", None])
+def test_invalid_size_limits_are_rejected(tmp_path, limit):
+    path = write(tmp_path, registry())
+    with pytest.raises(LipsyncDataError, match="max_bytes"):
+        json_io.read_json(path, max_bytes=limit)
+
+
+RESTRICTED = [
+    "NOASSERTION",
+    "noassertion",
+    "NONE",
+    "research_only",
+    "research-only",
+    "Research Only",
+    "non_commercial",
+] + [
+    f"CC{sep}{sep.join(parts)}{sep}{version}"
+    for parts in (
+        ("BY", "NC"),
+        ("BY", "NC", "SA"),
+        ("BY", "NC", "ND"),
+        ("BY", "ND"),
+        ("NC", "Sampling"),
+    )
+    for version in ("1.0", "2.0", "2.5", "3.0", "4.0")
+    for sep in ("-", "_", " ")
+] + [
+    "MIT AND (CC_BY_NC_4.0)",
+    "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "Creative Commons No Derivatives",
+]
+
+
+@pytest.mark.parametrize("license_name", RESTRICTED)
+@pytest.mark.parametrize("field", ["license", "weights_license"])
+def test_restricted_licenses_cannot_be_cleared(license_name, field):
+    with pytest.raises(ComponentRegistryError, match="conflicts"):
+        parse_component_registry(registry(component(**{field: license_name})))
+    unreviewed = component(
+        **{field: license_name}, license_status="unreviewed", enabled=False
+    )
+    assert parse_component_registry(registry(unreviewed)).components[0]
+
+
+@pytest.mark.parametrize(
+    "license_name",
+    [
+        "MIT",
+        "Apache-2.0",
+        "GPL-3.0",
+        "CC0-1.0",
+        "CC-BY-4.0",
+        "CC-BY-SA-4.0",
+        "CC_BY_4.0",
+        "CC_BY_SA_4.0",
+        "not_applicable",
+    ],
+)
+def test_unrestricted_licenses_can_be_cleared(license_name):
+    reg = parse_component_registry(registry(component(license=license_name)))
+    assert reg.require("tool_a").license == license_name
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["4", "v4", "5.2", "5.2 LTS", "v1.2", "1.2.x", "1.2.*", "1.2.3-latest",
+     "latest", "main", "release", "4-rc1", "1.2.3.4.5", "abcdef0"],
+)
+def test_inexact_versions_are_not_pins(version):
+    with pytest.raises(ComponentRegistryError, match="pinned version"):
+        parse_component_registry(registry(component(version=version)))
+    with pytest.raises(ComponentRegistryError, match="pinned version"):
+        parse_component_registry(
+            registry(
+                component(version=version, license_status="unreviewed", enabled=False)
+            )
+        )
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["1.2.3", "v1.2.3", "1.2.3.4", "1.2.3-rc.1", "v1.2.3+build.4", "a" * 40],
+)
+def test_exact_versions_are_pins(version):
+    reg = parse_component_registry(registry(component(version=version)))
+    assert reg.require("tool_a").version == version
+
+
+@pytest.mark.parametrize(
+    "speaker",
+    ["placeholder_singer_a", "Singer.A", "0", "singer-1", "a" * 100],
+)
+def test_speaker_ids_follow_lipsync_track_schema(speaker):
+    schema = json.loads(
+        (ROOT / "animepipe/contract/schemas/lipsync_track.schema.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    from jsonschema import Draft202012Validator
+
+    definition = schema["$defs"]["id"]
+    assert Draft202012Validator(definition).is_valid(speaker)
+    parsed = parse_lyric_segments(segments(segment(speaker_id=speaker)))
+    assert parsed.segments[0].speaker_id == speaker
+
+
+@pytest.mark.parametrize(
+    "speaker", [".singer", "_singer", "-singer", "singer/a", "singer a", "singer\n", ""]
+)
+def test_speaker_ids_rejected_by_lipsync_track_schema_are_rejected(speaker):
+    with pytest.raises(LipsyncDataError, match="speaker_id"):
+        parse_lyric_segments(segments(segment(speaker_id=speaker)))
+
+
+def test_segment_sample_rate_uses_schema_field_name():
+    parsed = parse_lyric_segments(segments())
+    assert parsed.sample_rate_hz == 48000
+    assert parsed.to_dict()["sample_rate_hz"] == 48000
+    old = segments()
+    old["sample_rate"] = old.pop("sample_rate_hz")
+    with pytest.raises(LipsyncDataError, match="renamed to 'sample_rate_hz'"):
+        parse_lyric_segments(old)
+    both = segments()
+    both["sample_rate"] = 48000
+    with pytest.raises(LipsyncDataError, match="sample_rate_hz"):
+        parse_lyric_segments(both)
+
+
+@pytest.mark.parametrize("word", ["123", "zav2", "2-zav"])
+@pytest.mark.parametrize("scoped", [False, True])
+def test_digits_require_a_pronunciation_override(word, scoped):
+    s = parse_lyric_segments(segments(segment(text=f"{word}, zavolu")))
+    assert s.segments[0].words == (word, "zavolu")
+    base = {word: ["uw"], "zavolu": ["z", "ah"]}
+    empty = parse_pronunciation_overrides(overrides(overrides=[]))
+    with pytest.raises(LipsyncDataError, match="require a pronunciation override"):
+        render_aligner_label(s, "seg_001", empty, base)
+
+    entry = {"word": word, "phonemes": ["t", "uw"]}
+    if scoped:
+        entry.update({"segment_id": "seg_001", "word_index": 0})
+    o = parse_pronunciation_overrides(overrides(mode="phoneme", overrides=[entry]))
+    assert render_aligner_label(s, "seg_001", o, base).lab == "t uw z ah\n"
+
+
+@pytest.mark.parametrize(
+    "symbol", ["\u2122", "\u2120", "\u00a9", "\u2116", "\u2103", "$", "+", "\u00b2", "\u2160"]
+)
+def test_symbols_are_rejected_before_unicode_normalization(symbol):
+    for text in (f"zavolu{symbol}", f"{symbol} zavolu", f"zavolu {symbol}"):
+        with pytest.raises(LipsyncDataError, match="unsupported symbol"):
+            normalize_lyrics(text)
+        with pytest.raises(LipsyncDataError, match="unsupported symbol"):
+            parse_lyric_segments(segments(segment(text=text)))
+    with pytest.raises(LipsyncDataError, match="unsupported symbol"):
+        parse_pronunciation_overrides(
+            overrides(overrides=[{"word": f"zavolu{symbol}", "phonemes": ["z"]}])
+        )
+    with pytest.raises(LipsyncDataError, match="unsupported symbol"):
+        parse_dictionary(f"zavolu{symbol}\tz ah")
+
+
+@pytest.mark.parametrize(
+    "entry,lyric,expected",
+    [
+        ("ZAVOLU", "zavolu", "zavolu"),
+        ("ZA\u2019VO", "za'vo", "za'vo"),
+        ("\uff3a\uff21\uff36\uff2f", "zavo", "zavo"),
+        ("\uFB01lo", "filo", "filo"),
+        ('"Zavolu,"', "zavolu!", "zavolu"),
+    ],
+)
+def test_base_dictionary_is_normalized_like_lyrics(entry, lyric, expected):
+    base = {entry: ["z", "ah"]}
+    s = parse_lyric_segments(segments(segment(text=lyric)))
+    empty = parse_pronunciation_overrides(overrides(overrides=[]))
+    parsed = parse_dictionary(f"{entry}\tz ah")
+    assert parsed == {expected: ("z", "ah")}
+    for dictionary in (base, parsed):
+        label = render_aligner_label(s, "seg_001", empty, dictionary)
+        assert label.lab == expected + "\n"
+        assert label.dictionary == f"{expected}\tz ah\n"
+    assert render_global_dictionary(empty, base) == f"{expected}\tz ah\n"
+    assert base == {entry: ["z", "ah"]}
+
+
+@pytest.mark.parametrize(
+    "base", [{"ZAVOLU": ["z"], "zavolu": ["z"]}, {"ZA\u2019VO": ["z"], "za'vo": ["ah"]}]
+)
+def test_base_dictionary_rejects_normalized_duplicates(base):
+    empty = parse_pronunciation_overrides(overrides(overrides=[]))
+    with pytest.raises(LipsyncDataError, match="duplicate word"):
+        render_global_dictionary(empty, base)
+
+
+def test_dictionary_text_rejects_normalized_duplicates():
+    with pytest.raises(LipsyncDataError, match="duplicate word"):
+        parse_dictionary("Zavolu\tz ah\nzavolu\tz uw")
