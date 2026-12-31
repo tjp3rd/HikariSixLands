@@ -483,6 +483,9 @@ class CC4RLPyBackend:
 
     def prepare(self, request: MouthSetRequest) -> Path:
         """Write (or reuse) the attended job folder and return mouth_job.json."""
+        reg_ok, reg_reason = self._check_registry()
+        if not reg_ok:
+            raise CC4Error(f"cc4_rlpy cannot prepare in production mode: {reg_reason}")
         prepared = _prepare(request)
         return self._write(prepared)
 

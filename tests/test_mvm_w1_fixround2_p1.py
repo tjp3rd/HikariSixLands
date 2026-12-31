@@ -101,3 +101,12 @@ def test_production_renderer_rejects_test_mode_backend_before_any_backend_runs(t
     with pytest.raises(MouthSetError, match="run_mode mismatch"):
         render_mouth_set(req, prod_opts, {"blender_headless": test_blender, "cc4_rlpy": prod_cc4})
     assert not (tmp_path / "pack").exists()
+
+
+def test_cc4_prepare_is_gated_by_registry_in_production_mode(tmp_path: Path):
+    req = _make_req(tmp_path, ".ccProject")
+    backend = cc4_rlpy.CC4RLPyBackend()
+    assert backend.run_mode == "production"
+    with pytest.raises(cc4_rlpy.CC4Error, match="registry:"):
+        backend.prepare(req)
+    assert not req.work_dir.exists()
