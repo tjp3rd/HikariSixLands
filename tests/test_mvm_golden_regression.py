@@ -520,3 +520,99 @@ def test_ci_ffmpeg_pin_matches_baseline_and_rejects_bad_checksum(tmp_path: Path,
             assert proc.returncode != 0
             assert not extracted.exists()
             assert github_path.read_text(encoding="utf-8") == ""
+
+
+def test_post_encode_pins_single_threaded_x264() -> None:
+    """PostRecipe H.264 encode flags must pin single-threaded deterministic x264."""
+    from animepipe.post import processor
+
+    assert "-threads" in processor.ENCODE
+    idx = processor.ENCODE.index("-threads")
+    assert processor.ENCODE[idx + 1] == "1"
+    assert "-x264-params" in processor.ENCODE
+    x264_idx = processor.ENCODE.index("-x264-params")
+    x264_params = processor.ENCODE[x264_idx + 1].split(":")
+    assert "threads=1" in x264_params
+    assert "sliced-threads=0" in x264_params
+
+
+def test_golden_encoders_are_cpu_count_invariant(tmp_path: Path) -> None:
+    """Lossy H.264 encoders used by golden runs must not depend on host CPU count."""
+    import sys
+
+    if not hasattr(os, "sched_getaffinity"):
+        return
+    avail = sorted(os.sched_getaffinity(0))
+    if len(avail) < 2:
+        return
+    cpu_sets = [[avail[0]], avail[: min(4, len(avail))]]
+    if len(avail) > 4:
+        cpu_sets.append(avail)
+
+    # Prepare one deterministic 36-frame blend fixture in tmp_path.
+    src_root = tmp_path / "src"
+    pack = src_root / "asset_pack"
+    pack.mkdir(parents=True)
+    gen = capture.load_module("_mvm_cpu_inv_gen", ROOT / "tests/fixtures/make_synthetic_3shot.py")
+    try:
+        gen.ROOT = src_root
+        gen.PACK = pack
+        gen.background()
+        gen.mannequin(pack / "hero_tmp_start.png", "side", blade=True, arm_angle="down")
+        gen.mannequin(pack / "hero_tmp_end.png", "side", blade=True, arm_angle="up")
+        gen.hero(pack / "hero_slash_start.png", end=False)
+        gen.hero(pack / "hero_slash_end.png", end=True)
+    finally:
+        sys.modules.pop("_mvm_cpu_inv_gen", None)
+
+    import numpy as np
+    from PIL import Image
+
+    seq_dir = tmp_path / "seq"
+    seq_dir.mkdir()
+    a = np.asarray(Image.open(pack / "hero_slash_start.png").convert("RGB"), dtype=np.float32)
+    b = np.asarray(Image.open(pack / "hero_slash_end.png").convert("RGB"), dtype=np.float32)
+    for i in range(36):
+        t = i / 35
+        Image.fromarray((a * (1 - t) + b * t).astype(np.uint8)).save(seq_dir / f"f_{i:06d}.png")
+
+    worker = (
+        "import importlib.util, os, sys; "
+        "from pathlib import Path; "
+        "cpus = [int(c) for c in sys.argv[1].split(',')]; "
+        "os.sched_setaffinity(0, set(cpus)); "
+        "root, src, seq, out_dir = (Path(p) for p in sys.argv[2:6]); "
+        "spec = importlib.util.spec_from_file_location('gen', root / 'tests/fixtures/make_synthetic_3shot.py'); "
+        "gen = importlib.util.module_from_spec(spec); spec.loader.exec_module(gen); "
+        "gen.ROOT = out_dir; gen.PACK = src / 'asset_pack'; "
+        "(out_dir / 'manual_handoff').mkdir(parents=True, exist_ok=True); "
+        "gen.bridge_clip(out_dir / 'bridge.mp4'); "
+        "from animepipe.post import processor; "
+        "processor._encode(seq, 24.0, None, None, None, None, out_dir / 'post.mp4', 1.5)"
+    )
+
+    bridge_digests: list[tuple[str, dict[str, Any]]] = []
+    post_digests: list[tuple[str, dict[str, Any]]] = []
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONDONTWRITEBYTECODE": "1"}
+    for idx_run, cpus in enumerate(cpu_sets):
+        run_dir = tmp_path / f"run_{idx_run}_{len(cpus)}cpu"
+        run_dir.mkdir()
+        proc = subprocess.run(
+            [
+                sys.executable, "-B", "-c", worker,
+                ",".join(str(c) for c in cpus),
+                str(ROOT), str(src_root), str(seq_dir), str(run_dir),
+            ],
+            cwd=ROOT, env=env, capture_output=True, text=True, timeout=120,
+        )
+        assert proc.returncode == 0, proc.stderr
+        bridge_digests.append((_sha(run_dir / "bridge.mp4"), capture.artifact(run_dir, "bridge.mp4")))
+        post_digests.append((_sha(run_dir / "post.mp4"), capture.artifact(run_dir, "post.mp4")))
+
+    for idx_run in range(1, len(cpu_sets)):
+        assert bridge_digests[idx_run] == bridge_digests[0], (
+            f"bridge_clip diverged between {len(cpu_sets[0])} CPU and {len(cpu_sets[idx_run])} CPUs"
+        )
+        assert post_digests[idx_run] == post_digests[0], (
+            f"processor._encode diverged between {len(cpu_sets[0])} CPU and {len(cpu_sets[idx_run])} CPUs"
+        )

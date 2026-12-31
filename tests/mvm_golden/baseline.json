@@ -22,7 +22,7 @@
       "dailies_reel": {
         "assembled/dailies.receipt.json": {
           "mode": "dailies_receipt",
-          "sha256": "bdade2c64096bbb628c015d2e1a7aa7c62f355049a59d38342b1c0df63a5cc3a"
+          "sha256": "53f0df59cd76a7b8499005869941111aab07213191a58a3a2d45ba7de6e3393f"
         },
         "assembled/dailies_normalized/clip_0000.mp4": {
           "duration_s": 2.0,
@@ -57,7 +57,7 @@
         "assembled/dailies_normalized/clip_0001.mp4": {
           "duration_s": 1.291667,
           "mode": "decoded_video",
-          "sha256": "14f9d4eb9bf1b1c93e97986433ca40d8b50a4d2ceda79456b86dd7fb8d1296ec",
+          "sha256": "11c46937c68842ba6af2a6bf79c92948727e0bda209882e93d3e9f68391eadd4",
           "streams": [
             {
               "codec": "h264",
@@ -66,7 +66,7 @@
               "frame_rate": "24/1",
               "height": 1080,
               "pixel_format": "yuv420p",
-              "sha256": "c5be8e039144a6503f87a76612729538e70fe7c414574f0e8c926374829c929f",
+              "sha256": "903b81c875313cac9ffedb141356c9418e6d9dc2fd1881102346d4c0204b4c6d",
               "start_s": 0.0,
               "type": "video",
               "width": 1920
@@ -74,11 +74,11 @@
             {
               "channels": 2,
               "codec": "aac",
-              "duration_s": 1.28,
+              "duration_s": 1.291,
               "pcm_format": "f32le",
-              "sample_count": 61440,
+              "sample_count": 62464,
               "sample_rate": 48000,
-              "sha256": "be4481ff8d6cf5d03132fe333186ff65057ce36871b4e216889a48b0181a2681",
+              "sha256": "9ebf882d42a601c255ecd3491392363506b50e4cbdc921be8eda81726d5760d3",
               "start_s": 0.0,
               "type": "audio"
             }
@@ -87,7 +87,7 @@
         "assembled/dailies_normalized/clip_0002.mp4": {
           "duration_s": 2.0,
           "mode": "decoded_video",
-          "sha256": "847e6d3ef517ce29a76210468975c138fa7e0040ddd834b110392fdf0e0f03eb",
+          "sha256": "29862367904431e1acdf634aff78f2512edf821b100bf12b5c5cb800a71d079d",
           "streams": [
             {
               "codec": "h264",
@@ -96,7 +96,7 @@
               "frame_rate": "24/1",
               "height": 1080,
               "pixel_format": "yuv420p",
-              "sha256": "3911059d49f65d80e31f5ef785ab6ad57fe2c00804902e7a68dbbe9dc1ee33ff",
+              "sha256": "70131175a389dfd21f4f63a3063bb02367148caf41b57a064a3e144538d0ded0",
               "start_s": 0.0,
               "type": "video",
               "width": 1920
@@ -104,11 +104,11 @@
             {
               "channels": 2,
               "codec": "aac",
-              "duration_s": 1.984,
+              "duration_s": 2.0,
               "pcm_format": "f32le",
-              "sample_count": 95232,
+              "sample_count": 96256,
               "sample_rate": 48000,
-              "sha256": "53512ac45f3db9d0031bd45ed787b8e63218b788ac561f51e17c53921b6c308d",
+              "sha256": "584d3afaee840c08f1f48e04f8d970dca5def40d472b750f51ec516535897e8d",
               "start_s": 0.0,
               "type": "audio"
             }
@@ -119,9 +119,9 @@
           "sha256": "4cd52d851fed1b9af4c60cba6111aa4c5e70e1394bc4b0ff214921c1b2823895"
         },
         "assembled/dailies_reel.mp4": {
-          "duration_s": 5.312663,
+          "duration_s": 5.313,
           "mode": "decoded_video",
-          "sha256": "f49d30bda594aac0ea3f94b05d63fc7990347f3de3fc481331f892cfca05d82c",
+          "sha256": "4304782aac29cc831ace70288d887acf0d11ff6a309a7a8920820ccdf472c34f",
           "streams": [
             {
               "codec": "h264",
@@ -130,7 +130,7 @@
               "frame_rate": "24/1",
               "height": 1080,
               "pixel_format": "yuv420p",
-              "sha256": "52d29e2195c291666b4ecd1514bedeed0e35d6f2c7f30f2a6ebf1e4303369275",
+              "sha256": "f067e9702e23d752b534af9e08cfd94f08fce7e88a6a55a2db94d3b4452d71e1",
               "start_s": 0.020996,
               "type": "video",
               "width": 1920
@@ -138,11 +138,11 @@
             {
               "channels": 2,
               "codec": "aac",
-              "duration_s": 5.297,
+              "duration_s": 5.313,
               "pcm_format": "f32le",
-              "sample_count": 254976,
+              "sample_count": 257024,
               "sample_rate": 48000,
-              "sha256": "13e265987baddf89b3994b29d92cd2ee4c354976c0584ff9287e07d48e2bf78a",
+              "sha256": "55efc830420eb5f9711844860e884dd6ffbe332c2eb4c20adb48ef35dcbe0769",
               "start_s": 0.0,
               "type": "audio"
             }
@@ -150,7 +150,7 @@
         },
         "assembled/sequence.json": {
           "mode": "json_portable_workspace",
-          "sha256": "734a61e176be16d80d316440ec8c93c0f31450f6edf1f58633dbf6048ca15ad1"
+          "sha256": "996ee59b3b9e6e93ea3386851413046a3ef63f1b73f8a45360c3a80120772065"
         }
       },
       "dialogue_seeded_prng": {
@@ -2638,7 +2638,7 @@
         "synthetic_3shot/manual_handoff/shot2_bridge_raw.mp4": {
           "duration_s": 1.5,
           "mode": "decoded_video",
-          "sha256": "2265d0530cbc8193e9205d676e3c16f2e2c8b24e0263e6b101c64bab1a51bcb3",
+          "sha256": "2753e7814d31be4aeba97f4a7303b3d2fe7e12d147b036ba6f0a521e87e8602f",
           "streams": [
             {
               "codec": "h264",
@@ -2647,7 +2647,7 @@
               "frame_rate": "24/1",
               "height": 720,
               "pixel_format": "yuv420p",
-              "sha256": "9463098050f5d331dd277e1c0cfac4a888c42f959fea3a37163b6d4f05482a89",
+              "sha256": "f19e86dd48ab397a2c760b5c1949f4d9366e427e9fc7384e7213848ac1078a1f",
               "start_s": 0.0,
               "type": "video",
               "width": 1280
@@ -2681,15 +2681,15 @@
       "other_shots": {
         "runs/receipts/syn_shot_02_bridge/post.receipt.json": {
           "mode": "receipt_without_timestamp",
-          "sha256": "35fdac3ba5349d500d3179f7c379435abe4adf7c3d12f39f11dcc064faa32f59"
+          "sha256": "526e9f081aaa5a6dc2554f5a0f9b113a87028767e30f09cb796f00b4647d1155"
         },
         "runs/receipts/syn_shot_02_bridge/skinning.receipt.json": {
           "mode": "receipt_without_timestamp",
-          "sha256": "81d25646aba2dd23fdd7423dbdd5def3c4762f19890f31e3d6ba4ea0bfb852bf"
+          "sha256": "05a2c958b23af123d76f8e8e9a042b967da3ea626aac32b69c49ac742d81b082"
         },
         "runs/receipts/syn_shot_03_hold/post.receipt.json": {
           "mode": "receipt_without_timestamp",
-          "sha256": "ea17ef681d13add02cf26b40386f25f1fa6d4a3dcb69ea0d33f5b6e62fe1c5d1"
+          "sha256": "5f1dd1eea62c9d55c9b439764c15b3f389be10c44c6aba273fb9032274aeb7ca"
         },
         "runs/receipts/syn_shot_03_hold/puppet_2d.receipt.json": {
           "mode": "receipt_without_timestamp",
@@ -2698,7 +2698,7 @@
         "runs/syn_shot_02_bridge/post/syn_shot_02_bridge_post.mp4": {
           "duration_s": 1.291667,
           "mode": "decoded_video",
-          "sha256": "4e2506047997b70b83e60114f9897d7aa987086f080129c27d6f0aefeb22e498",
+          "sha256": "f1f221ba303103e6febe6e041a38f0914f87aea0918250c10df9732a9ec05d1f",
           "streams": [
             {
               "codec": "h264",
@@ -2707,7 +2707,7 @@
               "frame_rate": "24/1",
               "height": 1080,
               "pixel_format": "yuv420p",
-              "sha256": "10cfdf3c5b23e5ae1e3bcf7ef6145c9b67a95b5b7655bcb182430aaf92467321",
+              "sha256": "f8576a0672523fd5a018a4bc06ec6bf88d720bd15896fca237cbe6a32f0e4ef2",
               "start_s": 0.0,
               "type": "video",
               "width": 1920
@@ -2729,7 +2729,7 @@
         "runs/syn_shot_02_bridge/skinning/syn_shot_02_bridge_skinned.mp4": {
           "duration_s": 1.5,
           "mode": "decoded_video",
-          "sha256": "2265d0530cbc8193e9205d676e3c16f2e2c8b24e0263e6b101c64bab1a51bcb3",
+          "sha256": "2753e7814d31be4aeba97f4a7303b3d2fe7e12d147b036ba6f0a521e87e8602f",
           "streams": [
             {
               "codec": "h264",
@@ -2738,7 +2738,7 @@
               "frame_rate": "24/1",
               "height": 720,
               "pixel_format": "yuv420p",
-              "sha256": "9463098050f5d331dd277e1c0cfac4a888c42f959fea3a37163b6d4f05482a89",
+              "sha256": "f19e86dd48ab397a2c760b5c1949f4d9366e427e9fc7384e7213848ac1078a1f",
               "start_s": 0.0,
               "type": "video",
               "width": 1280
@@ -2759,7 +2759,7 @@
         "runs/syn_shot_03_hold/post/syn_shot_03_hold_post.mp4": {
           "duration_s": 2.0,
           "mode": "decoded_video",
-          "sha256": "673d788d519d3a40545ec2e1c6f587ec767976525f6bc32c8da1d62213df6b09",
+          "sha256": "a61a318b9afd5d563b5eb6a62c1b735a587737af7af57e57ba4395578d99c01f",
           "streams": [
             {
               "codec": "h264",
@@ -2768,7 +2768,7 @@
               "frame_rate": "24/1",
               "height": 1080,
               "pixel_format": "yuv420p",
-              "sha256": "3b6a6aad67f17219ba000cf9c48ebc3cd7857564327a9b17a6edd230a4152068",
+              "sha256": "285ce0e806935df692896148d2c7f9c5b0dc2e7b61ec363751cb4f7cae4bc1f5",
               "start_s": 0.0,
               "type": "video",
               "width": 1920
