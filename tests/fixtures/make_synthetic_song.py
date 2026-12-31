@@ -31,7 +31,6 @@ SEED = 2026
 SPEAKER = "placeholder_singer_a"
 CAMERA = "cam_front"
 WIDTH, HEIGHT = 320, 180
-TEXT_FIXTURE_DIR = Path(__file__).resolve().parent / "synthetic_song"
 
 # invented syllable -> (dominant Rhubarb shape, first harmonic weights, noise weight)
 # A = closed M/B/P; the remaining shapes follow animepipe/performance/data/visemes_and_sync.json.

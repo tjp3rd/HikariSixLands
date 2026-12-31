@@ -1,6 +1,6 @@
 # Music Video Maker baseline regression hashes
 
-`baseline.json` records outputs captured from commit
+`baseline.json` records outputs based on commit
 `9bd7c54571aa2c69401f6a848b35947ba4e93310` before later Music Video Maker
 changes. `synthetic_song.json` records the synthetic song fixture hashes.
 
@@ -16,17 +16,28 @@ workspace and runs the existing pipeline:
 - CLI `edl`: CMX 3600 EDL and OTIO.
 - CLI `sequence-run`: sequence planning and checkpoint.
 
-Media were byte-identical in two baseline runs, so they are hashed as raw bytes.
-The `normalization` entries in `baseline.json` explain the few text artifacts
-that contain temporary paths, wall-clock timestamps or hashes of such files.
-Missing, additional and changed artifacts all fail the test.
+Media are fingerprinted by decoded content: PCM samples for audio and decoded
+frames or pixels for video and images. Each entry also records dimensions,
+sample rates, frame counts and durations. JSON files that embed media hashes
+are checked against the original files and then normalized to the decoded-content
+fingerprints. Other text artifacts keep their raw-byte hashes. Missing,
+additional and changed artifacts all fail the test, with the changed fields
+reported.
 
 Tests never rewrite these hashes. To inspect a separate capture:
 
-```bash
-python -B tests/mvm_golden/capture.py --output /tmp/capture.json
-```
+    python -B tests/mvm_golden/capture.py --output /tmp/capture.json
 
-The command refuses to overwrite an existing file. Encoded media hashes are tied
-to the recording tools; a different FFmpeg, zlib or image-library version may
-change encoded bytes, so check the tool versions before interpreting a failure.
+Add `--full-baseline` to write a complete baseline document including tool
+versions. The command refuses to overwrite an existing file. Review the output
+before deliberately replacing `baseline.json`. If the FFmpeg version changes,
+update the checksum-pinned FFmpeg installation in
+`.github/workflows/animepipe.yml` to the same build.
+
+Before capturing, the regression tests compare the installed FFmpeg, FFprobe,
+zlib and Pillow versions with `baseline_tools` and fail immediately if any
+differ. Lossy encoding can still change decoded content between FFmpeg versions.
+CI downloads a specific static FFmpeg archive and verifies its SHA-256 before
+extracting it. Locally, put that same build's `bin` directory first on `PATH`.
+`synthetic_song.json` records zlib, which affects its generated PNG bytes, and
+also stores decoded-content fingerprints.

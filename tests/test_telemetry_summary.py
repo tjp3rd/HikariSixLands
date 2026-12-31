@@ -25,7 +25,6 @@ from tests.private_term_hashes import contains_private_term
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "animepipe" / "ops" / "telemetry_summary.py"
-SMOKE = ROOT / "runs" / "v0_smoke_clean"
 # Built from pieces so this file holds no host-path or retired-term literal.
 HOST_PREFIXES = ("/" + "workspace" + "/", "/" + "home" + "/" + "box" + "/")
 RETIRED = ("ani" + "mpipe", "shot" + "manifest", "sheet" + "manifest")
@@ -112,8 +111,8 @@ def test_empty_input_yields_zero_digest() -> None:
     assert md.endswith("\n")
 
 
-def test_real_run_report_from_smoke_run(tmp_path: Path) -> None:
-    raw_report = build_run_report(SMOKE)
+def test_real_run_report_from_smoke_run(tmp_path: Path, smoke_run: Path) -> None:
+    raw_report = build_run_report(smoke_run)
     report = _write(tmp_path / "run_report.json", raw_report)
     digest = aggregate_run_reports([report])
     m = digest.metrics
@@ -132,10 +131,10 @@ def test_real_run_report_from_smoke_run(tmp_path: Path) -> None:
     assert digest.reports[0]["report"] == "run_report.json"
 
 
-def test_real_ledger_and_event_log(tmp_path: Path) -> None:
-    report = _write(tmp_path / "r.json", build_run_report(SMOKE))
+def test_real_ledger_and_event_log(tmp_path: Path, smoke_run: Path) -> None:
+    report = _write(tmp_path / "r.json", build_run_report(smoke_run))
     ledger = tmp_path / "ledger.json"
-    ledger.write_text(build_cost_ledger(SMOKE).to_json(), encoding="utf-8")
+    ledger.write_text(build_cost_ledger(smoke_run).to_json(), encoding="utf-8")
     events = tmp_path / "events.jsonl"
     emit_stage_event(events, "secret", "post", "passed", shot_id="syn_shot_01_dialogue")
     emit_stage_event(events, "secret", "post", "failed", shot_id="syn_shot_02_bridge")

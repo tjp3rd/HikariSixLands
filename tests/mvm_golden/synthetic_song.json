@@ -1,4 +1,21 @@
 {
+  "baseline_tools": {
+    "zlib": "1.3.1"
+  },
+  "decoded_sha256": {
+    "frames/placeholder_singer_a/cam_front/occluded.png": "87e687fdffe2ca1ff1e1d93b17a46a756c10121a4123f1f295819f4c99a75193",
+    "frames/placeholder_singer_a/cam_front/section_chorus.png": "6c7fd111af1ca5241ee2e5fe3c650c9fccc438aab7998b19e81b248cf491bef3",
+    "frames/placeholder_singer_a/cam_front/section_intro.png": "bc0cad69c92f2ba5f0c340f510147da542625d7bdd45a73a113745e03088e1e4",
+    "frames/placeholder_singer_a/cam_front/section_outro.png": "ec7aabfd1dcfb9926cc27a1cf0026d3adfca827c8b7af83f6f59970ca1d42606",
+    "frames/placeholder_singer_a/cam_front/section_rest.png": "0a17512497ac70426363f5d68609071a4c7d7dacd5695ed64ef88fc6795f8f09",
+    "frames/placeholder_singer_a/cam_front/section_verse.png": "518b6f3526f9cde3e1c01981ff335588f8ca868241c4f75d9833ce31ef3889e3",
+    "lyrics.txt": "15a2a36e39727e684d0214a6de1ddd8d941fbc940f394bc2d5e46bf5a0cfe43e",
+    "manifest.json": "21379044e15350b6119298fedbbde597f40258a53d289795e49d01d0fafe9c4f",
+    "master.wav": "40810b10682cf5b67e1e9773b96639543ceba707c0b2ea2040947b4d6666c47c",
+    "sections.json": "726349ffad1b66ffbba77ae5a1b3feaa55669fe92063a8dd652fcc750c37e763",
+    "timing_sheet.json": "e9199abf362bc1902b90f0b2aebddd03ee8a1be566b01de07339507165ecce4c",
+    "vocal_stem.wav": "76a2a674e35362084c9275cdb24422b309da9520f86e89b9a58b74c51f4c85f2"
+  },
   "sha256": {
     "frames/placeholder_singer_a/cam_front/occluded.png": "ce1131485a818e86a718d1d7f0e53032c40d78bf215a84dc1952cea489697d85",
     "frames/placeholder_singer_a/cam_front/section_chorus.png": "d564a966577545b0946ed144c18cd6cbf18a6132434265c0e6892ea0032c572f",

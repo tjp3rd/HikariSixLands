@@ -23,7 +23,6 @@ from animepipe.ops.run_report import build_run_report, render_run_report_md
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures" / "synthetic_3shot"
-SMOKE = ROOT / "runs" / "v0_smoke_clean"
 SHOTS = ("shot_01_dialogue.json", "shot_02_bridge.json", "shot_03_hold.json")
 WORKSPACE_PREFIX = "/work" "space/"
 
@@ -45,9 +44,9 @@ def fixtures_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def smoke_copy(tmp_path: Path) -> Path:
+def smoke_copy(tmp_path: Path, smoke_run: Path) -> Path:
     dest = tmp_path / "run"
-    shutil.copytree(SMOKE, dest)
+    shutil.copytree(smoke_run, dest)
     return dest
 
 
@@ -303,7 +302,7 @@ def test_plan_copied_run_dir_keeps_assemble_hit(fixtures_copy: Path, smoke_copy:
 def test_plan_copied_run_dir_detects_tampered_copy_even_if_original_intact(
     fixtures_copy: Path, smoke_copy: Path
 ) -> None:
-    # smoke_copy (the "original") stays intact; the recorded absolute paths point at SMOKE or smoke_copy?
+    # smoke_copy (the "original") stays intact; the recorded absolute paths point at smoke_run or smoke_copy?
     copied = smoke_copy.parent / "copied_again"
     shutil.copytree(smoke_copy, copied)
     reel = copied / "dailies" / "dailies_reel.mp4"

@@ -201,7 +201,14 @@ def test_docs_contain_no_retired_terms_bot_names_or_private_lore():
     assert not hits, "banned strings in docs/: " + "; ".join(hits)
 
 
-def test_runs_contain_no_retired_terms_bot_names_or_private_lore():
+def test_runs_contain_no_retired_terms_bot_names_or_private_lore(smoke_run: Path):
+    # The generated smoke run lives outside the checkout; keep sweeping it too.
+    smoke_paths = sorted(
+        p for p in smoke_run.rglob("*")
+        if p.is_file() and p.suffix.lower() in RUNS_TEXT_SUFFIXES
+    )
+    smoke_hits = _banned_hits(smoke_paths, smoke_run, neutralize_root=True)
+    assert not smoke_hits, "banned strings in session smoke run: " + "; ".join(smoke_hits)
     if not RUNS.is_dir():
         return
     # Pre-existing cold-open run notes stay outside this animepipe sweep.

@@ -14,6 +14,7 @@ throughout. Only existing v1 modules are used.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -70,14 +71,36 @@ def _read_json(path: Path) -> Any:
 
 
 def normalize(value: Any, ws: Path) -> Any:
-    """Drop volatile timing fields and make every path relative to the workspace."""
-    if isinstance(value, dict):
-        return {k: normalize(v, ws) for k, v in sorted(value.items()) if k not in VOLATILE_KEYS}
-    if isinstance(value, list):
-        return [normalize(v, ws) for v in value]
-    if isinstance(value, str):
-        return value.replace(str(ws), "<ws>").replace(ws.resolve().as_posix(), "<ws>")
-    return value
+    """Drop volatile timing fields and make every path relative to the workspace.
+
+    The CLI emits absolute paths and portable paths relative to the directory from
+    which it was invoked (normally the checkout root). Both name the same file.
+    """
+    prefixes = {str(ws), ws.resolve().as_posix()}
+    for base in {ROOT.resolve(), Path.cwd().resolve()}:
+        try:
+            relative = Path(os.path.relpath(ws.resolve(), base)).as_posix()
+        except ValueError:
+            continue
+        if relative != ".":
+            prefixes.add(relative)
+    ordered = sorted(prefixes, key=lambda v: (-len(v), v))
+    pattern = re.compile(
+        r"(?<![\w./-])(?:"
+        + "|".join(re.escape(prefix) for prefix in ordered)
+        + r")(?=$|[/\s'\"<>|,;:)\]}])"
+    )
+
+    def visit(item: Any) -> Any:
+        if isinstance(item, dict):
+            return {k: visit(v) for k, v in sorted(item.items()) if k not in VOLATILE_KEYS}
+        if isinstance(item, list):
+            return [visit(v) for v in item]
+        if isinstance(item, str):
+            return pattern.sub("<ws>", item)
+        return item
+
+    return visit(value)
 
 
 def _text_artifacts(ws: Path) -> list[Path]:
@@ -305,3 +328,42 @@ def test_zero_dollar_enforced_throughout(chains: list[tuple[Path, dict[str, Any]
         assert all(s["allow_paid"] is False for s in out["plan"]["shots"])
         assert all(s["allow_paid"] is False for s in out["rpc_plan"]["result"]["shots"])
         assert out["report"]["total_spend_usd"] == 0.0
+
+
+@pytest.mark.parametrize("checkout", ["checkout", "nested/deeper/checkout"])
+def test_determinism_comparison_normalizes_paths_independent_of_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, checkout: str
+) -> None:
+    root = tmp_path / checkout
+    root.mkdir(parents=True)
+    monkeypatch.chdir(root)
+    normalized = []
+    for chain in ("chain_a", "chain_b"):
+        ws = tmp_path / "temporary" / chain / "ws"
+        ws.mkdir(parents=True)
+        relative = Path(os.path.relpath(ws, root)).as_posix()
+        output = {
+            "plan": {
+                "run_dir": relative + "/runs",
+                "shots": [{"contract_path": relative + "/shots/shot.json"}],
+            },
+            "qa_clip": {"audio": {"audio_path": relative + "/audio.wav"}},
+            "absolute": str(ws / "runs"),
+            "message": f"read '{relative}/runs' and ({ws}/runs)",
+            "timestamp_utc": chain,
+        }
+        normalized.append(normalize(output, ws))
+        # A different workspace that merely shares a prefix must remain distinct.
+        sibling = normalize(
+            [relative + "-other/runs", str(ws) + "-other/runs", "../outside/file"], ws
+        )
+        assert sibling == [relative + "-other/runs", str(ws) + "-other/runs", "../outside/file"]
+    assert normalized[0] == normalized[1] == {
+        "plan": {
+            "run_dir": "<ws>/runs",
+            "shots": [{"contract_path": "<ws>/shots/shot.json"}],
+        },
+        "qa_clip": {"audio": {"audio_path": "<ws>/audio.wav"}},
+        "absolute": "<ws>/runs",
+        "message": "read '<ws>/runs' and (<ws>/runs)",
+    }
