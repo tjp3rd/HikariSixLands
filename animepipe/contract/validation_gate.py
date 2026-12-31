@@ -234,6 +234,17 @@ class ValidationGate:
                 errors.append(f"budget_gate: {trigger} rejected because budget.allow_paid is not true ($0 default)")
             if estimated > max_cost:
                 errors.append(f"budget_gate: estimated_cost_usd {estimated} exceeds max_cost_usd {max_cost}")
+            if paid_lip_sync:
+                # Paid lip sync needs a real, positive spend ceiling and finite costs,
+                # so allow_paid alone (or a 0/NaN/inf budget) can never open it.
+                if not (math.isfinite(max_cost) and max_cost > 0):
+                    errors.append(
+                        f"budget_gate: lip_sync.renderer 'kling_lip_sync' requires a finite max_cost_usd > 0, got {max_cost}"
+                    )
+                if not (math.isfinite(estimated) and estimated >= 0):
+                    errors.append(
+                        f"budget_gate: lip_sync.renderer 'kling_lip_sync' requires a finite estimated_cost_usd >= 0, got {estimated}"
+                    )
 
         # (c) Audio gate
         audio = contract.get("audio")

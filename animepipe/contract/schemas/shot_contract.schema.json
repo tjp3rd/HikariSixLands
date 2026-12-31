@@ -1005,7 +1005,7 @@
             "kling_lip_sync",
             "none"
           ],
-          "description": "Lip sync renderer for this shot, separate from the ShotContract route (PuppetRoute, BlueprintRoute). mouth_set_track renders from a mouth set; kling_lip_sync is a paid renderer and is rejected by the ValidationGate unless the existing $0 budget gate passes (budget.allow_paid true and estimated cost within budget.max_cost_usd); none applies no lip sync renderer. Third-party renderers (musetalk, latentsync, wav2lip) are not listed because they are disabled and unreviewed in the component registry; they are added as new enum values only when cleared."
+          "description": "Lip sync renderer for this shot, separate from the ShotContract route (PuppetRoute, BlueprintRoute). mouth_set_track renders from a mouth set; kling_lip_sync is a paid renderer and is rejected by the ValidationGate unless the existing $0 budget gate passes (budget.allow_paid true and estimated cost within budget.max_cost_usd); none applies no lip sync renderer, so the existing puppet mouth behaviour (wav_envelope / seeded_prng) is unchanged. Omitted means none. mouth_set_track works with either driver: driver envelope picks basic closed/half/open shapes from the audio envelope (no track needed); driver track uses the LipSyncTrack shapes. Third-party renderers (musetalk, latentsync, wav2lip) are not listed because they are disabled and unreviewed in the component registry; they are added as new enum values only when cleared."
         },
         "fallback_renderer": {
           "type": "string",

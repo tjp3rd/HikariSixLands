@@ -869,6 +869,18 @@ def test_kling_lip_sync_rejected_by_existing_budget_gate(budget: dict) -> None:
     assert any(e.startswith("budget_gate:") for e in result.errors), result.errors
 
 
+@pytest.mark.parametrize("budget", [
+    {"allow_paid": True, "max_cost_usd": 0.0, "estimated_cost_usd": 0.0},
+    {"allow_paid": True, "max_cost_usd": float("nan"), "estimated_cost_usd": 0.1},
+    {"allow_paid": True, "max_cost_usd": 1.0, "estimated_cost_usd": float("nan")},
+    {"allow_paid": True, "max_cost_usd": float("inf"), "estimated_cost_usd": 0.1},
+])
+def test_kling_lip_sync_needs_finite_positive_spend_ceiling(budget: dict) -> None:
+    _, result = _gate({"renderer": "kling_lip_sync"}, budget=budget)
+    assert not result.passed
+    assert any("kling_lip_sync" in e and e.startswith("budget_gate:") for e in result.errors), result.errors
+
+
 @pytest.mark.parametrize("name", SHOT_FILES)
 def test_kling_lip_sync_passes_when_existing_budget_gate_passes(name: str) -> None:
     budget = {"allow_paid": True, "max_cost_usd": 0.2, "estimated_cost_usd": 0.2}
