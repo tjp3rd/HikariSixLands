@@ -1,6 +1,6 @@
 # Hikari Six Lands: a multi-agent animation production system (work in progress)
 
-This file is the production-record overview. The owner's project page stays at [../README.md](../README.md). The pipeline summary published with it is [../PIPELINE.md](../PIPELINE.md). Six published stills are in [../stills/](../stills/) (Chaos, Doorway and Other Things, In Motion, Rows, The Entity, Transformation). Commands below are run from the repository root.
+This file is the production-record overview. The owner's project page stays at [../README.md](../README.md). The pipeline summary published with it is [../PIPELINE.md](../PIPELINE.md). Six published stills are in [../stills/](../stills/) (Chaos, Doorway and Other Things, In Motion, Rows, Transformation, Virtue). Commands below are run from the repository root.
 
 **Hikari Six Lands** (production name **30Tics**) is an original Epic Dark Fantasy anime series. This repository is the working evidence of how it is being produced: a team of **32 AI agents** (Grok Bot personas) coordinated by a human producer ("LEO"), turning prompts into generated video, scoring every generation, rebuilding the best frames, editing, clearing rights, drafting social posts, and asking a human before anything is spent or published.
 

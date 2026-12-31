@@ -29,6 +29,7 @@ GRADE_ELDEN = "eq=contrast=1.08:saturation=0.88:brightness=-0.03,colorbalance=rs
 UPSCALE_LANCZOS = "scale=1920:1080:flags=lanczos,unsharp=5:5:0.5:5:5:0.0"
 LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"
 ENCODE = ["-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
+          "-threads", "1", "-x264-params", "threads=1:sliced-threads=0",
           "-fflags", "+bitexact", "-flags:v", "+bitexact", "-map_metadata", "-1"]
 
 
@@ -586,7 +587,8 @@ def assemble_dailies_reel(shot_videos: list[Path], sequence_meta: list[dict], ou
         has_audio = any(s.get("codec_type") == "audio" for s in info.get("streams", []))
         cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(p)]
         if any_audio and not has_audio:
-            cmd += ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+            dur = float(info.get("format", {}).get("duration", 0) or 0)
+            cmd += ["-f", "lavfi", "-t", f"{dur:.6f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
         cmd += ["-map", "0:v:0"]
         if any_audio:
             cmd += ["-map", "0:a:0" if has_audio else "1:a:0", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-shortest"]

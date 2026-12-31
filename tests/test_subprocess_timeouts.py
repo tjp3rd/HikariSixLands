@@ -140,3 +140,23 @@ def test_deadline_watchdog_cancel_leaves_child_alone() -> None:
     finally:
         watchdog.cancel()
     assert not watchdog.expired
+
+
+def test_mvm_modules_have_no_unbounded_waits_even_in_timeout_handlers() -> None:
+    """MVM subprocess helper, lipsync, and mouthset must bound EVERY wait/communicate with zero exemptions."""
+    targets = [PKG / "_mvm_subprocess.py"]
+    for sub in ("lipsync", "mouthset"):
+        targets.extend(sorted(p for p in (PKG / sub).rglob("*.py") if "__pycache__" not in p.parts))
+    bad: list[str] = []
+    for path in targets:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                continue
+            attr = node.func.attr
+            if attr in RUN_FUNCS and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess":
+                if not _has_timeout(node):
+                    bad.append(f"{path.relative_to(PKG)}:{node.lineno}: subprocess.{attr} without timeout=")
+            elif attr in ("wait", "communicate") and not _has_timeout(node):
+                bad.append(f"{path.relative_to(PKG)}:{node.lineno}: .{attr}() without timeout=")
+    assert bad == [], bad

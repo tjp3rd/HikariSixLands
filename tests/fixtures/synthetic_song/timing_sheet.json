@@ -1,0 +1,547 @@
+{
+  "fps": 24,
+  "interval": "half_open",
+  "mouth_cues": [
+    {
+      "end_sample": 120000,
+      "rhubarb_shape": "X",
+      "start_sample": 0,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 138000,
+      "rhubarb_shape": "D",
+      "start_sample": 120000,
+      "syllable_id": "syl_001"
+    },
+    {
+      "end_sample": 144000,
+      "rhubarb_shape": "X",
+      "start_sample": 138000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 162000,
+      "rhubarb_shape": "E",
+      "start_sample": 144000,
+      "syllable_id": "syl_002"
+    },
+    {
+      "end_sample": 168000,
+      "rhubarb_shape": "X",
+      "start_sample": 162000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 186000,
+      "rhubarb_shape": "B",
+      "start_sample": 168000,
+      "syllable_id": "syl_003"
+    },
+    {
+      "end_sample": 192000,
+      "rhubarb_shape": "X",
+      "start_sample": 186000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 264000,
+      "rhubarb_shape": "F",
+      "start_sample": 192000,
+      "syllable_id": "syl_004"
+    },
+    {
+      "end_sample": 288000,
+      "rhubarb_shape": "X",
+      "start_sample": 264000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 300000,
+      "rhubarb_shape": "A",
+      "start_sample": 288000,
+      "syllable_id": "syl_005"
+    },
+    {
+      "end_sample": 318000,
+      "rhubarb_shape": "D",
+      "start_sample": 300000,
+      "syllable_id": "syl_006"
+    },
+    {
+      "end_sample": 324000,
+      "rhubarb_shape": "X",
+      "start_sample": 318000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 336000,
+      "rhubarb_shape": "A",
+      "start_sample": 324000,
+      "syllable_id": "syl_007"
+    },
+    {
+      "end_sample": 354000,
+      "rhubarb_shape": "C",
+      "start_sample": 336000,
+      "syllable_id": "syl_008"
+    },
+    {
+      "end_sample": 360000,
+      "rhubarb_shape": "X",
+      "start_sample": 354000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 372000,
+      "rhubarb_shape": "A",
+      "start_sample": 360000,
+      "syllable_id": "syl_009"
+    },
+    {
+      "end_sample": 384000,
+      "rhubarb_shape": "X",
+      "start_sample": 372000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 402000,
+      "rhubarb_shape": "G",
+      "start_sample": 384000,
+      "syllable_id": "syl_010"
+    },
+    {
+      "end_sample": 408000,
+      "rhubarb_shape": "X",
+      "start_sample": 402000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 456000,
+      "rhubarb_shape": "H",
+      "start_sample": 408000,
+      "syllable_id": "syl_011"
+    },
+    {
+      "end_sample": 576000,
+      "rhubarb_shape": "X",
+      "start_sample": 456000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 672000,
+      "rhubarb_shape": "F",
+      "start_sample": 576000,
+      "syllable_id": "syl_012"
+    },
+    {
+      "end_sample": 684000,
+      "rhubarb_shape": "X",
+      "start_sample": 672000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 690000,
+      "rhubarb_shape": "D",
+      "start_sample": 684000,
+      "syllable_id": "syl_013"
+    },
+    {
+      "end_sample": 696000,
+      "rhubarb_shape": "B",
+      "start_sample": 690000,
+      "syllable_id": "syl_014"
+    },
+    {
+      "end_sample": 702000,
+      "rhubarb_shape": "E",
+      "start_sample": 696000,
+      "syllable_id": "syl_015"
+    },
+    {
+      "end_sample": 708000,
+      "rhubarb_shape": "A",
+      "start_sample": 702000,
+      "syllable_id": "syl_016"
+    },
+    {
+      "end_sample": 714000,
+      "rhubarb_shape": "C",
+      "start_sample": 708000,
+      "syllable_id": "syl_017"
+    },
+    {
+      "end_sample": 720000,
+      "rhubarb_shape": "A",
+      "start_sample": 714000,
+      "syllable_id": "syl_018"
+    },
+    {
+      "end_sample": 726000,
+      "rhubarb_shape": "G",
+      "start_sample": 720000,
+      "syllable_id": "syl_019"
+    },
+    {
+      "end_sample": 732000,
+      "rhubarb_shape": "A",
+      "start_sample": 726000,
+      "syllable_id": "syl_020"
+    },
+    {
+      "end_sample": 744000,
+      "rhubarb_shape": "X",
+      "start_sample": 732000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 768000,
+      "rhubarb_shape": "E",
+      "start_sample": 744000,
+      "syllable_id": "syl_021"
+    },
+    {
+      "end_sample": 816000,
+      "rhubarb_shape": "D",
+      "start_sample": 768000,
+      "syllable_id": "syl_022"
+    },
+    {
+      "end_sample": 828000,
+      "rhubarb_shape": "X",
+      "start_sample": 816000,
+      "syllable_id": null
+    },
+    {
+      "end_sample": 840000,
+      "rhubarb_shape": "B",
+      "start_sample": 828000,
+      "syllable_id": "syl_023"
+    },
+    {
+      "end_sample": 864000,
+      "rhubarb_shape": "H",
+      "start_sample": 840000,
+      "syllable_id": "syl_024"
+    },
+    {
+      "end_sample": 936000,
+      "rhubarb_shape": "F",
+      "start_sample": 864000,
+      "syllable_id": "syl_025"
+    },
+    {
+      "end_sample": 1152000,
+      "rhubarb_shape": "X",
+      "start_sample": 936000,
+      "syllable_id": null
+    }
+  ],
+  "sample_rate_hz": 48000,
+  "schema_version": "1.0",
+  "song_id": "synthetic_song_a",
+  "speaker_id": "placeholder_singer_a",
+  "syllables": [
+    {
+      "end_sample": 138000,
+      "held": false,
+      "line_id": "line_01",
+      "line_index": 0,
+      "rhubarb_shape": "D",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 120000,
+      "syllable_id": "syl_001",
+      "text": "la"
+    },
+    {
+      "end_sample": 162000,
+      "held": false,
+      "line_id": "line_01",
+      "line_index": 1,
+      "rhubarb_shape": "E",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 144000,
+      "syllable_id": "syl_002",
+      "text": "mo"
+    },
+    {
+      "end_sample": 186000,
+      "held": false,
+      "line_id": "line_01",
+      "line_index": 2,
+      "rhubarb_shape": "B",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 168000,
+      "syllable_id": "syl_003",
+      "text": "bi"
+    },
+    {
+      "end_sample": 264000,
+      "held": true,
+      "line_id": "line_01",
+      "line_index": 3,
+      "rhubarb_shape": "F",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 192000,
+      "syllable_id": "syl_004",
+      "text": "oo"
+    },
+    {
+      "end_sample": 300000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 0,
+      "rhubarb_shape": "A",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 288000,
+      "syllable_id": "syl_005",
+      "text": "mm"
+    },
+    {
+      "end_sample": 318000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 1,
+      "rhubarb_shape": "D",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 300000,
+      "syllable_id": "syl_006",
+      "text": "la"
+    },
+    {
+      "end_sample": 336000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 2,
+      "rhubarb_shape": "A",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 324000,
+      "syllable_id": "syl_007",
+      "text": "bb"
+    },
+    {
+      "end_sample": 354000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 3,
+      "rhubarb_shape": "C",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 336000,
+      "syllable_id": "syl_008",
+      "text": "te"
+    },
+    {
+      "end_sample": 372000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 4,
+      "rhubarb_shape": "A",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 360000,
+      "syllable_id": "syl_009",
+      "text": "pp"
+    },
+    {
+      "end_sample": 402000,
+      "held": false,
+      "line_id": "line_02",
+      "line_index": 5,
+      "rhubarb_shape": "G",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 384000,
+      "syllable_id": "syl_010",
+      "text": "fi"
+    },
+    {
+      "end_sample": 456000,
+      "held": true,
+      "line_id": "line_02",
+      "line_index": 6,
+      "rhubarb_shape": "H",
+      "section_id": "section_verse",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 408000,
+      "syllable_id": "syl_011",
+      "text": "ll"
+    },
+    {
+      "end_sample": 672000,
+      "held": true,
+      "line_id": "line_03",
+      "line_index": 0,
+      "rhubarb_shape": "F",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 576000,
+      "syllable_id": "syl_012",
+      "text": "oo"
+    },
+    {
+      "end_sample": 690000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 0,
+      "rhubarb_shape": "D",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 684000,
+      "syllable_id": "syl_013",
+      "text": "la"
+    },
+    {
+      "end_sample": 696000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 1,
+      "rhubarb_shape": "B",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 690000,
+      "syllable_id": "syl_014",
+      "text": "bi"
+    },
+    {
+      "end_sample": 702000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 2,
+      "rhubarb_shape": "E",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 696000,
+      "syllable_id": "syl_015",
+      "text": "mo"
+    },
+    {
+      "end_sample": 708000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 3,
+      "rhubarb_shape": "A",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 702000,
+      "syllable_id": "syl_016",
+      "text": "mm"
+    },
+    {
+      "end_sample": 714000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 4,
+      "rhubarb_shape": "C",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 708000,
+      "syllable_id": "syl_017",
+      "text": "te"
+    },
+    {
+      "end_sample": 720000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 5,
+      "rhubarb_shape": "A",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 714000,
+      "syllable_id": "syl_018",
+      "text": "pp"
+    },
+    {
+      "end_sample": 726000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 6,
+      "rhubarb_shape": "G",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 720000,
+      "syllable_id": "syl_019",
+      "text": "fi"
+    },
+    {
+      "end_sample": 732000,
+      "held": false,
+      "line_id": "line_04",
+      "line_index": 7,
+      "rhubarb_shape": "A",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 726000,
+      "syllable_id": "syl_020",
+      "text": "bb"
+    },
+    {
+      "end_sample": 768000,
+      "held": false,
+      "line_id": "line_05",
+      "line_index": 0,
+      "rhubarb_shape": "E",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 744000,
+      "syllable_id": "syl_021",
+      "text": "mo"
+    },
+    {
+      "end_sample": 816000,
+      "held": true,
+      "line_id": "line_05",
+      "line_index": 1,
+      "rhubarb_shape": "D",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 768000,
+      "syllable_id": "syl_022",
+      "text": "la"
+    },
+    {
+      "end_sample": 840000,
+      "held": false,
+      "line_id": "line_05",
+      "line_index": 2,
+      "rhubarb_shape": "B",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 828000,
+      "syllable_id": "syl_023",
+      "text": "bi"
+    },
+    {
+      "end_sample": 864000,
+      "held": false,
+      "line_id": "line_05",
+      "line_index": 3,
+      "rhubarb_shape": "H",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 840000,
+      "syllable_id": "syl_024",
+      "text": "ll"
+    },
+    {
+      "end_sample": 936000,
+      "held": true,
+      "line_id": "line_05",
+      "line_index": 4,
+      "rhubarb_shape": "F",
+      "section_id": "section_chorus",
+      "speaker_id": "placeholder_singer_a",
+      "start_sample": 864000,
+      "syllable_id": "syl_025",
+      "text": "oo"
+    }
+  ],
+  "total_samples": 1152000
+}

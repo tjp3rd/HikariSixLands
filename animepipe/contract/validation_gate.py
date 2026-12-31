@@ -221,14 +221,30 @@ class ValidationGate:
         estimated = float(budget["estimated_cost_usd"])
         max_cost = float(budget["max_cost_usd"])
         allow_paid = budget["allow_paid"] is True
-        if execution_mode == "api_live" or estimated > 0:
-            trigger = (
-                "execution_mode == 'api_live'" if execution_mode == "api_live" else f"estimated_cost_usd {estimated} > 0"
-            )
+        lip_sync = contract.get("lip_sync")
+        paid_lip_sync = isinstance(lip_sync, dict) and lip_sync.get("renderer") == "kling_lip_sync"
+        if execution_mode == "api_live" or estimated > 0 or paid_lip_sync:
+            if execution_mode == "api_live":
+                trigger = "execution_mode == 'api_live'"
+            elif estimated > 0:
+                trigger = f"estimated_cost_usd {estimated} > 0"
+            else:
+                trigger = "lip_sync.renderer == 'kling_lip_sync'"
             if not allow_paid:
                 errors.append(f"budget_gate: {trigger} rejected because budget.allow_paid is not true ($0 default)")
             if estimated > max_cost:
                 errors.append(f"budget_gate: estimated_cost_usd {estimated} exceeds max_cost_usd {max_cost}")
+            if paid_lip_sync:
+                # Paid lip sync needs a real, positive spend ceiling and finite costs,
+                # so allow_paid alone (or a 0/NaN/inf budget) can never open it.
+                if not (math.isfinite(max_cost) and max_cost > 0):
+                    errors.append(
+                        f"budget_gate: lip_sync.renderer 'kling_lip_sync' requires a finite max_cost_usd > 0, got {max_cost}"
+                    )
+                if not (math.isfinite(estimated) and estimated >= 0):
+                    errors.append(
+                        f"budget_gate: lip_sync.renderer 'kling_lip_sync' requires a finite estimated_cost_usd >= 0, got {estimated}"
+                    )
 
         # (c) Audio gate
         audio = contract.get("audio")
@@ -262,6 +278,13 @@ class ValidationGate:
                                 f"audio_gate: WAV header channels of {path} is {actual_channels}, "
                                 f"contract declares {audio.get('channels')}"
                             )
+
+        if isinstance(lip_sync, dict) and lip_sync.get("enabled", True) is not False and "audio_ref" in lip_sync:
+            if not str(lip_sync.get("audio_license_ref", "")).strip():
+                errors.append(
+                    "audio_gate: lip_sync.audio_license_ref must be non-empty when lip_sync.audio_ref is present "
+                    "and lip sync is enabled"
+                )
 
         # (d) PostRecipe safety bounds
         hit_stop = post.get("hit_stop")

@@ -1,0 +1,2885 @@
+{
+  "baseline_commit": "9bd7c54571aa2c69401f6a848b35947ba4e93310",
+  "baseline_tools": {
+    "ffmpeg": "n8.1.3-1018-g945159fc5b-20261130",
+    "ffprobe": "n8.1.3-1018-g945159fc5b-20261130",
+    "pillow": "13.0.0",
+    "zlib": "1.3.1"
+  },
+  "normalization": {
+    "dailies_receipt": "Canonical JSON after removing timestamp_utc and replacing workspace paths. Every output hash and the composite input hash are first verified against the original files. Media hashes are replaced by decoded-content fingerprints; the hash of assembled/sequence.json is replaced by that file's normalized hash.",
+    "decoded_audio": "SHA-256 of decoded little-endian float32 PCM samples per stream and stream metadata (sample rate, channels, sample count and duration), recorded separately.",
+    "decoded_image": "SHA-256 of decoded RGBA pixels and image metadata (dimensions, source mode and frame count), recorded separately.",
+    "decoded_video": "SHA-256 of decoded video frames (native yuv420p, otherwise RGBA) and decoded PCM audio per stream, with dimensions, frame count, frame rate, audio properties and duration recorded separately. Container encoder metadata is ignored.",
+    "json_media_references": "Canonical JSON after verifying every output hash against its file and replacing embedded media hashes by decoded-content fingerprints.",
+    "json_portable_workspace": "Canonical JSON with the absolute temporary workspace path replaced by <ws> and embedded media hashes replaced by decoded-content fingerprints.",
+    "raw": "SHA-256 of the exact file bytes. Used for text artifacts that do not embed media hashes.",
+    "receipt_without_timestamp": "Canonical JSON after removing timestamp_utc, which records wall-clock execution time. Output hashes and composite input hashes are first verified against the original files; fingerprints are then calculated from decoded media content.",
+    "text_portable_workspace": "UTF-8 text with the absolute temporary workspace path replaced by <ws>."
+  },
+  "outputs": {
+    "groups": {
+      "dailies_reel": {
+        "assembled/dailies.receipt.json": {
+          "mode": "dailies_receipt",
+          "sha256": "53f0df59cd76a7b8499005869941111aab07213191a58a3a2d45ba7de6e3393f"
+        },
+        "assembled/dailies_normalized/clip_0000.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "a0f62ef0a6e8d8247dcf9d64520cf3cb8c710caf827efb68214ee8f688213308",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "d9564c4e6ae7fb166bafacf4079099e16883c90448847c0e76496ccb95c731e1",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            },
+            {
+              "channels": 2,
+              "codec": "aac",
+              "duration_s": 1.984,
+              "pcm_format": "f32le",
+              "sample_count": 95232,
+              "sample_rate": 48000,
+              "sha256": "70fbb10ea3f01f13f540577d1d48baf24e54aa9fea549515b841f75593ac7811",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "assembled/dailies_normalized/clip_0001.mp4": {
+          "duration_s": 1.291667,
+          "mode": "decoded_video",
+          "sha256": "11c46937c68842ba6af2a6bf79c92948727e0bda209882e93d3e9f68391eadd4",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 1.291667,
+              "frame_count": 31,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "903b81c875313cac9ffedb141356c9418e6d9dc2fd1881102346d4c0204b4c6d",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            },
+            {
+              "channels": 2,
+              "codec": "aac",
+              "duration_s": 1.291,
+              "pcm_format": "f32le",
+              "sample_count": 62464,
+              "sample_rate": 48000,
+              "sha256": "9ebf882d42a601c255ecd3491392363506b50e4cbdc921be8eda81726d5760d3",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "assembled/dailies_normalized/clip_0002.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "29862367904431e1acdf634aff78f2512edf821b100bf12b5c5cb800a71d079d",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "70131175a389dfd21f4f63a3063bb02367148caf41b57a064a3e144538d0ded0",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            },
+            {
+              "channels": 2,
+              "codec": "aac",
+              "duration_s": 2.0,
+              "pcm_format": "f32le",
+              "sample_count": 96256,
+              "sample_rate": 48000,
+              "sha256": "584d3afaee840c08f1f48e04f8d970dca5def40d472b750f51ec516535897e8d",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "assembled/dailies_normalized/concat_list.txt": {
+          "mode": "text_portable_workspace",
+          "sha256": "4cd52d851fed1b9af4c60cba6111aa4c5e70e1394bc4b0ff214921c1b2823895"
+        },
+        "assembled/dailies_reel.mp4": {
+          "duration_s": 5.313,
+          "mode": "decoded_video",
+          "sha256": "4304782aac29cc831ace70288d887acf0d11ff6a309a7a8920820ccdf472c34f",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 5.291667,
+              "frame_count": 127,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "f067e9702e23d752b534af9e08cfd94f08fce7e88a6a55a2db94d3b4452d71e1",
+              "start_s": 0.020996,
+              "type": "video",
+              "width": 1920
+            },
+            {
+              "channels": 2,
+              "codec": "aac",
+              "duration_s": 5.313,
+              "pcm_format": "f32le",
+              "sample_count": 257024,
+              "sample_rate": 48000,
+              "sha256": "55efc830420eb5f9711844860e884dd6ffbe332c2eb4c20adb48ef35dcbe0769",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "assembled/sequence.json": {
+          "mode": "json_portable_workspace",
+          "sha256": "996ee59b3b9e6e93ea3386851413046a3ef63f1b73f8a45360c3a80120772065"
+        }
+      },
+      "dialogue_seeded_prng": {
+        "runs/receipts/syn_shot_01_silent/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "f64cf4b6b69eb1cfd48efa9ce87381d5fca16385182a74ee1c6ad3629488f2c2"
+        },
+        "runs/receipts/syn_shot_01_silent/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "ccf1d3ccb8b8e73423ce4c9a97d2a3354f1ae31935ff634db544cac8308ff690"
+        },
+        "runs/syn_shot_01_silent/post/syn_shot_01_silent_post.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "a8a8d78522f697d27c120d1591001528064f2f16e9b01f43dca1526d46c5fe66",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "66f16ac6332541667288cf07d45dd08f819dcf14c2a070997759c02027215c26",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_01_silent/post/syn_shot_01_silent_post_audit.json": {
+          "mode": "raw",
+          "sha256": "c02a9bdf859a73c296ed747b2636b66021f4aa3862c324b3a6bb4321afc2c34f"
+        },
+        "runs/syn_shot_01_silent/puppet_2d/syn_shot_01_silent_puppet.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "8fba0f5fb8bd46e4fc3ce84f72b8e8ca8daa8af051e1b494086b65ccd868c31b",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "4c8335eb19f61bdf37d9a172571035a40f4c3ee60fa49ade51b1c8ee9f34b814",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_01_silent/run_status.json": {
+          "mode": "raw",
+          "sha256": "908903b52b653527f3b8c0ab23d436938bdf6ee4007d12a1f36d0b013c283261"
+        }
+      },
+      "dialogue_wav_envelope": {
+        "runs/receipts/syn_shot_01_dialogue/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "cb6b39b1f090fb87be0ad8c35ddd43b6f80382fa5ced51ecda183de897a659a8"
+        },
+        "runs/receipts/syn_shot_01_dialogue/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "d070e98caf3ecb22647232a2cec5cbac95de1e3133e405f00e7e451ff0adc896"
+        },
+        "runs/syn_shot_01_dialogue/post/syn_shot_01_dialogue_post.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "c91ec17e429586240b27e029432ece114389574133c05586692c63b1d633fdc9",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "ad138bac9a4732115056aef54c7c1037261033d653465cc15cfecb4e374b0961",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            },
+            {
+              "channels": 1,
+              "codec": "aac",
+              "duration_s": 2.0,
+              "pcm_format": "f32le",
+              "sample_count": 96256,
+              "sample_rate": 48000,
+              "sha256": "7670bbe37130f40e59a0de58d985f72ae3ade7600e97364b7a91cbe5653570cd",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "runs/syn_shot_01_dialogue/post/syn_shot_01_dialogue_post_audit.json": {
+          "mode": "raw",
+          "sha256": "ea9c529c32f9b1820b1bb04907bf1796b270451716f44165ca83d808b70c9762"
+        },
+        "runs/syn_shot_01_dialogue/puppet_2d/syn_shot_01_dialogue_puppet.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "e8fcccbf4d4a25f27a67e1966d936f08718ce75c97f477cb0bbdca608c455c1b",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "ff34e7f5682cf8cffd4af03123ed7de4b7966639f80fb16667cea3fb09d7087e",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_01_dialogue/run_status.json": {
+          "mode": "raw",
+          "sha256": "648373464b8333c52f7ec3c4d0d634c3f821b469a6619dbf8ce6386f016db341"
+        }
+      },
+      "episode_assembly": {
+        "episode/cost_ledger.json": {
+          "mode": "raw",
+          "sha256": "b8cf69316c83792e89c049ce9e9d60f943180b08418ef9cb9ae748c15cd491ad"
+        },
+        "episode/cost_ledger.md": {
+          "mode": "raw",
+          "sha256": "e39a22ee89330002ae4e22b35ce0567160da757f0293006897f73ef55ddca402"
+        },
+        "episode/dailies/dailies.html": {
+          "mode": "raw",
+          "sha256": "8b973ff50437f85d33eb2fdb398ab10e90b95fb0823ef439e0fddd6cd2d77bfa"
+        },
+        "episode/dailies/dailies.md": {
+          "mode": "raw",
+          "sha256": "9613040f94fc237b220abd64b083a6fd2b6382127ef5abae35aa98c9bc6906bd"
+        },
+        "episode/hygiene.json": {
+          "mode": "raw",
+          "sha256": "f32b08d30fa98d508484b807e3c5078b1c90a2115bf07f2731ecd281272cc0b5"
+        },
+        "episode/qa/syn_shot_01_dialogue.qa.json": {
+          "mode": "raw",
+          "sha256": "5d1d22d7d66c1fe1b151a8ce0e27e021226f97abf7ce441f8b405d7284ce0730"
+        },
+        "episode/qa/syn_shot_02_bridge__b01.qa.json": {
+          "mode": "raw",
+          "sha256": "688b8f0b3d274e775bce96a31ad0289153d37ad2fde0b1bf7b1d7a20b15c8621"
+        },
+        "episode/qa/syn_shot_02_bridge__b02.qa.json": {
+          "mode": "raw",
+          "sha256": "a8374e1e72c1d13dcf463394c2fc97c7b4da425feef4d2d2e584d4c6b3c6f19a"
+        },
+        "episode/qa/syn_shot_03_hold.qa.json": {
+          "mode": "raw",
+          "sha256": "d56bee931a38b189a4ca4c2bbaefdd3230380786346407745c1639341a19d2f7"
+        },
+        "episode/rigs/syn_shot_01_dialogue.rig.json": {
+          "mode": "raw",
+          "sha256": "8a7f9c0d142febcc8d81176b47ba900cfc896df50fea666cbd64b7204283e00c"
+        },
+        "episode/rigs/syn_shot_02_bridge__b01.rig.json": {
+          "mode": "raw",
+          "sha256": "2873327055f0941a1ba21f3dd0dba7659d178eea7a9dbff1686c35a650c8664f"
+        },
+        "episode/rigs/syn_shot_02_bridge__b02.rig.json": {
+          "mode": "raw",
+          "sha256": "154ca113b8f63b53565d92125d4f5a4006503856c9b0b9276c17eb96fe5b96d2"
+        },
+        "episode/rigs/syn_shot_03_hold.rig.json": {
+          "mode": "raw",
+          "sha256": "4e7ddf6ac653f757def632c1521c907e17edfcf5159104ab4a8ec8a0633d884b"
+        },
+        "episode/runs/receipts/syn_shot_01_dialogue/mastering.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "434369a8aa923f1406b2de0890e93127460b8d0cf182403985635ec934788bc4"
+        },
+        "episode/runs/receipts/syn_shot_01_dialogue/parallax.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "f6bf017f27125df828cd1903b1b385a9d6c8e750dca7b116fbd1f8322147bd1c"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b01/mastering.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "a165037679fecd040ea5764933aaea17bff5aab7333dda23fef1ff9b125e39b2"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b01/parallax.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "fc8f9b0a55c2312665fecea4cb4361f67dc4aae80300a832f60ab2948047aa96"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b02/mastering.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "300fa37c1dcabe21a318589b3b459fa442b4f197b7854a07654037437b4e17db"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b02/parallax.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "19aac79195a0026e0aa1cf8cb374e375a62519a1542f2ed56fb5a529afa2874e"
+        },
+        "episode/runs/receipts/syn_shot_03_hold/mastering.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "a5388c4bac96c0450d2708fec8469e37cd36258b4d79e911bd31c3ffa8a1a8e0"
+        },
+        "episode/runs/receipts/syn_shot_03_hold/parallax.receipt.json": {
+          "mode": "json_media_references",
+          "sha256": "b51d9965540e9a1c802e51d0af8f9b12c3fffb39db877413a5f9ebb4351ea278"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0000.png": {
+          "mode": "decoded_image",
+          "sha256": "c0fffd65f40feb80c4aa64db9a6ac0ac13614c51ec6a68e0440436ad56359b5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9c712e6022e920e289789077e3db51cbedb92fa12106fbdd36eeda4f8569fe4e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0001.png": {
+          "mode": "decoded_image",
+          "sha256": "96cde1e45b2236227c781fab56a9ed3283668e92ed79e63c2b0e1029f22a391d",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d8f7e2b5b9ae459e20e5b2278d8285be88bf8c03f2a4a317b3adbb00415e0a6d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0002.png": {
+          "mode": "decoded_image",
+          "sha256": "7c3fdfb43166f253363e98eb8feee2a21867d7324b3bf4ed13a9d640cf1cade5",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "c840be6aae8ce39148b05c22d84d9d2ee01ab004db56c08c96410e3da27cb108",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0003.png": {
+          "mode": "decoded_image",
+          "sha256": "bf78cfd6f490df43a07d0a196da5fa1dd562a75cf3f337a7093e9021c6bea728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b1a066b78b67779506644b3bc53bba726c1ce3400921e25de085437660c2b2ce",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0004.png": {
+          "mode": "decoded_image",
+          "sha256": "6b64896d51f821148764f4217f0fea27292f3be1cb857a463311cf1d913da844",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5adac0784d80d18f16665e02128c6f86f1e7a8513c75c74a9e78cb5745d8b0ac",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0005.png": {
+          "mode": "decoded_image",
+          "sha256": "ba33f0fe0a2c56cfd837303932a9a4ce1eb1dda4d05b1e5415eab15a5c0c3f51",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d0a2ccf2aa061871261923ca9d63786db22ee820ec306e7deb9276ebc25acbc7",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0006.png": {
+          "mode": "decoded_image",
+          "sha256": "49a1516b42ab1a9d32a2ad4f5d2c9472408d9082ad71d791004585d58ea74470",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2261b89b5408c677da136d9733fa1a9c9e92c7828e2a5c9a1f945377eb4c2525",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0007.png": {
+          "mode": "decoded_image",
+          "sha256": "3a93e3e61ab1c76f274948cd624adf47cc7ce6fd649b937b1606660ded021f8e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f8c8ace10ff0691e8b413a92174ad96dca868bb93e259da0709a5cf5df34669e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0008.png": {
+          "mode": "decoded_image",
+          "sha256": "4ba563b96940cc7381ab08af4d8cb2847676e497c91a23fa1f6ae9ba25558122",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f14a233df27a4352227365599360aa05f33d3b457ce27892a76e7578c8c00c7b",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0009.png": {
+          "mode": "decoded_image",
+          "sha256": "71bdaf9b5ef6b6cc8f66c7a8bd030b38ccb950e35d5782854da0069ebfaf0ece",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7c884dccbd2bb21d64ccf1dae678865a22998cc2e02566a6015eec88af656e9e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0010.png": {
+          "mode": "decoded_image",
+          "sha256": "04a2f60393943ef7d6a19d4ec34dbc4ddca00d1bd98b3ae912f819accb9aff28",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "1085a3e5280b81d3bf77725ff4f7cc27d8df492f37ea694c6c0a61567ed5c9ad",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0011.png": {
+          "mode": "decoded_image",
+          "sha256": "976230bf8a7ee5d5d4f5f5d3e783586afcaa76b318d3bf71b996efdcf4e26cbe",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "410900cdb03ab546329cdd6985173fca3c99a507c8f39e1677709a90eefbbe85",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0012.png": {
+          "mode": "decoded_image",
+          "sha256": "49c64fc6b94df346abc4c2c19754a68989d18c09c9d4687e730f829c7494d051",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "27ec470ad39399e3a6c836d8f6330e60e6c04f8279a8205139f023458b81652a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0013.png": {
+          "mode": "decoded_image",
+          "sha256": "255e0bea47984d1f363263cffe69ccc8d2e3819bce4351d1fc2a69f9a9634dc8",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "45644c7c28d37a68b125ee7fb985b125daa1e1ff82e865c1098861f5210aa39e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0014.png": {
+          "mode": "decoded_image",
+          "sha256": "3d6c73dd77c8b538d9b9b16b9fbb41fa5f84c73b891436e15f69b52574da2b99",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "659b981e2e4e211aa71d3f44868211794a90e38f244a94f98c8b48ecd909a399",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0015.png": {
+          "mode": "decoded_image",
+          "sha256": "1eaf7639aad5c2a26b8d2dedb652323f226c75d2b8e52559c432b5d75a6ee076",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "42c9922e7082d59560734ec1bee7f069fb54f110b6302b64e2fd7f7f56fd71ed",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0016.png": {
+          "mode": "decoded_image",
+          "sha256": "d3af91925a08ca4c769d491265331a26c3f3c15b7fa7f07c8a39c32031cb6975",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b3db794b4e591e41816114d62539dc025e565c7cb2707cbf5e10f66083a74111",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0017.png": {
+          "mode": "decoded_image",
+          "sha256": "26432cce23c9fd8f59968a4fba848162f5f803e818abc41fb76581cf81f48eba",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d32d27b439a51d8042cacd9f7e156b851e9d3829f96e5c6cf878e2bbd2b7670",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0018.png": {
+          "mode": "decoded_image",
+          "sha256": "c158f5c77f2b4f3247198be155c55195f1989598beec4e5aeeb43ecd47a0f2f7",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5cc3687c49cd6173b9fc2eccc355261d48ca1695ae490a19d9893e18595d6413",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0019.png": {
+          "mode": "decoded_image",
+          "sha256": "2692c977d7699ae03ac06ab88a974879e0dc6df5e1f1c925c6fc05b6eb4bc19f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "3af753ef1e5e60b9742d0e15b947a13435cee73816ad830dd661716a838fddcc",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0020.png": {
+          "mode": "decoded_image",
+          "sha256": "76003c64c586a4a0e597968e4ef2f7cdf61bf5f64780c7e241da49566715b709",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d57028ab419680748bd2d8803a2a41d5147a120cb5055a30b1903072249ddffc",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0021.png": {
+          "mode": "decoded_image",
+          "sha256": "31837be4d757714874d3ffb3f0018f16ea5181c9affaee2661e9b9214f8f3520",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "99795dd94e665b90675ef71def370ff9b6767ee7b8e139dc92a5b4f1da4ffb05",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0022.png": {
+          "mode": "decoded_image",
+          "sha256": "29b4914796dfc780250b0c299b1de11718a9465f7b491dea80914cbfab5325cf",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fcb00c364a83a660db4cfc5cd575b5b16db3fd9e88f4f8007e4d014387fa6ac9",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0023.png": {
+          "mode": "decoded_image",
+          "sha256": "644750cc8cb060fd40b1ba7a678ae36f0eab73cc0830b410a74c674398cf116e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e12bc268e954a3273d76d59b93f783c3a0f38961796c949efde40bd0c24a692c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0024.png": {
+          "mode": "decoded_image",
+          "sha256": "d8cc748c24ef982f7e469956958853fc756966f9cc5adb297674ea270995b28f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9353bfde081752572742168c23aa7ff3c4fa443cb74b63b7e335d016fbd88853",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0025.png": {
+          "mode": "decoded_image",
+          "sha256": "17ee40cbd36a72a5b92f4b61cd19e1bc29260914403882aecb552e641050efe0",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "738abe59e92357b9fcc8a6e284191092595381799f3667962787a1f8870792a6",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0026.png": {
+          "mode": "decoded_image",
+          "sha256": "f09cf3aa0ae8227714ad03526d6f5e04b86240c76ad7c620ccb609d56bd64c7a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7f02ae01e7015873dafa9abc9a28897d94b75a88690423894b10458b83f9138c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0027.png": {
+          "mode": "decoded_image",
+          "sha256": "805b35466e91c2e3115b9738761d1355825ae61569eaf9054794cbbec6ba8506",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "cf69440f81cd9722824475273abb667c3e22dfa1c47d03ccb9b8e1aedf1eed6f",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0028.png": {
+          "mode": "decoded_image",
+          "sha256": "6dfee363322670af4b760027ce01a013ef2f07c032847897860f419cdc35e33f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7658419404a39a5b7ccd257a6cf1be4433189ebc2c605d89be866598b38a6aa4",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0029.png": {
+          "mode": "decoded_image",
+          "sha256": "27010c8754a781ab57bdb200c708089d77afb6fb5d1a8eb318d086d0b5731e5b",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "0c1c215d55a8f3be0d4fe60ba9332b2c7d522b3edac419a4a6cf269fcf795362",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0030.png": {
+          "mode": "decoded_image",
+          "sha256": "d36e98f0b72cdef69fd6386d6eae56efc2bdde3a7926293d8a1f71f9aebc357a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "6f14afa7567309d129c3cc558cce2e8992d91eaf4dd2b56cc94064db5d5d6b71",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0031.png": {
+          "mode": "decoded_image",
+          "sha256": "3701aa94c2c4f49c9537f7167678e97a0c46e103c39a30263f073bff32628be3",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d9c39fba881eac0367e7b9ea026b5c9e143aa0cfac783db2981a07d98ef667c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0032.png": {
+          "mode": "decoded_image",
+          "sha256": "4c0208f3d77cd4028445e295c356ffa5de2c0fa18a1166b6cfd99e2d7eccd0ed",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f4fbe95ffd8120112a8b5957ad48995c3ded2d7b56de369d92aa7f3b989511d5",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0033.png": {
+          "mode": "decoded_image",
+          "sha256": "c88186cb56f6e8393bac31830676696e73175fe5f1dc5f48af5800942b9f8a64",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "82c9f20be5cadc40e9df87fde4bad7550a6d70167d5996c2e74bad962e1507d2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0034.png": {
+          "mode": "decoded_image",
+          "sha256": "bdd5d1550780938668437cd7c5b38067909975fa3afd487a9f9c1bd61a7b1b8a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f1d45ef13c6e6d04b63dfabb7d99cf465f747f0d297bd84ed35f837910ef9e99",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0035.png": {
+          "mode": "decoded_image",
+          "sha256": "a647bd83f84e0f26b162da8232b31b08748d803cd562e4c7cd5baaee7bb19e5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "1296792e477bad958976551f855e498ceca005159ea2ebc5172c62679d71378d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0036.png": {
+          "mode": "decoded_image",
+          "sha256": "7dc5917423b66a8a8de62b72648582a108a72e3a0207b1d9ebb7e2657ba689ab",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "102945f41e1f0c673199fed381951f1ca39f5da44f61c546b38e6b71916e0196",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0037.png": {
+          "mode": "decoded_image",
+          "sha256": "070442ee43715d309f6363fad333263e3a669c9e6c7ddafc015d3b9e691d9ba8",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "a019509e9cd5cce34fa12f63e51d4bdba1b8ab7be0e2b354c37deb5bf1a0609d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0038.png": {
+          "mode": "decoded_image",
+          "sha256": "aec047420a820ab2c753189a28dbf388d32a24cf0ff5f525ff89871ba8b866b6",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "528a0161c6d89fe0be7c9ac4dd362d0b1fbdd14f30c8ec55a77634871b1beaf3",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0039.png": {
+          "mode": "decoded_image",
+          "sha256": "e05322bfed809144e5b885bc1ef603a5ecd0d2abe7d4929f5655c5d9cc786fdb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e1e4b14f4bf2da1023ae8ade00e5595a7ed2995761d0cf3eb4a4e06a01df3dd1",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0040.png": {
+          "mode": "decoded_image",
+          "sha256": "8411bc7125cb6865bff3fad309e200fd8b1aa174d40d77438cf85021c2922e46",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "bc5a673f413049835e327e064b1aa1b43db26c230a7cd54ba9553a46a9fee582",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0041.png": {
+          "mode": "decoded_image",
+          "sha256": "93083039acd366d78ff2aaea43c9978a683d7d839507324a9f1da02d600df728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "36931a095538f912aeab7929bc8697c7d080cb89b7055507d920acc8d06de870",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0042.png": {
+          "mode": "decoded_image",
+          "sha256": "46c397818df035c488c27c224dd53c026866f4fdb293b70a4f9305e5113903f2",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "97a8e8d701889c1172111bf943f75fca25dd23f1e39980507b2fa44fe58f56cd",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0043.png": {
+          "mode": "decoded_image",
+          "sha256": "31067e2c3efdfb4bef28d90f36547666d59710cba3671b3d1f788899f915dc18",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2a872f094a6c99a6da125a82a590043774166c438f751819d89876b149631935",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0044.png": {
+          "mode": "decoded_image",
+          "sha256": "8f2f8474b077e365592687d5b94630b2548da665fe0af913000381dcad0ae634",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "78dfcf182b410b31ebb307ab91f8148e9d77ab12222f79fd3baa3150490caf51",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0045.png": {
+          "mode": "decoded_image",
+          "sha256": "c37f303da31aa0005f404e70e59ada26c64615e8b223f2f6fa80259309de971c",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e4d522f34fe98b5858f9b7888ee8d40955a3266e9e4dd268c1606b5580f1ba40",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0046.png": {
+          "mode": "decoded_image",
+          "sha256": "bfb8e4a7d7109448e93398d109f88fd2b6dd61cc1ba3adcc0d140ed7bde9f587",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5b70fea89d8db194ab88880d47ce85ae6c6c07eb36258f015757935ce648ed9e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0047.png": {
+          "mode": "decoded_image",
+          "sha256": "2533bfe6f9844ea7101a46471fe50d854a156d4c37f67eeef363fb62b34dcabb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fda26deba3198a2c461893e76ff1f08dc6617b78273679b963f4bcc01817c71a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/syn_shot_01_dialogue_master_720p.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "c2331807008465cd16081ad6b7b383ffa5a8505fb65f5aabe568bc96b79b15ca",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "afb33774f39a1e77a829abdf311d64ef8098e2392c4cff18aa414535149e38f6",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            }
+          ]
+        },
+        "episode/runs/syn_shot_01_dialogue/syn_shot_01_dialogue_parallax.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "15349882347292ce3749836be63e8c36078fb778d77d6c9ca26707ff7ba3e2eb",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 180,
+              "pixel_format": "yuv420p",
+              "sha256": "6e8357e85a7863ba8ef54694866f427bc66431525a2ac5bf84226995610d3f2f",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0000.png": {
+          "mode": "decoded_image",
+          "sha256": "c0fffd65f40feb80c4aa64db9a6ac0ac13614c51ec6a68e0440436ad56359b5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9c712e6022e920e289789077e3db51cbedb92fa12106fbdd36eeda4f8569fe4e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0001.png": {
+          "mode": "decoded_image",
+          "sha256": "bf78cfd6f490df43a07d0a196da5fa1dd562a75cf3f337a7093e9021c6bea728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b1a066b78b67779506644b3bc53bba726c1ce3400921e25de085437660c2b2ce",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0002.png": {
+          "mode": "decoded_image",
+          "sha256": "ba33f0fe0a2c56cfd837303932a9a4ce1eb1dda4d05b1e5415eab15a5c0c3f51",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d0a2ccf2aa061871261923ca9d63786db22ee820ec306e7deb9276ebc25acbc7",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0003.png": {
+          "mode": "decoded_image",
+          "sha256": "4ba563b96940cc7381ab08af4d8cb2847676e497c91a23fa1f6ae9ba25558122",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f14a233df27a4352227365599360aa05f33d3b457ce27892a76e7578c8c00c7b",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0004.png": {
+          "mode": "decoded_image",
+          "sha256": "976230bf8a7ee5d5d4f5f5d3e783586afcaa76b318d3bf71b996efdcf4e26cbe",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "410900cdb03ab546329cdd6985173fca3c99a507c8f39e1677709a90eefbbe85",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0005.png": {
+          "mode": "decoded_image",
+          "sha256": "3d6c73dd77c8b538d9b9b16b9fbb41fa5f84c73b891436e15f69b52574da2b99",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "659b981e2e4e211aa71d3f44868211794a90e38f244a94f98c8b48ecd909a399",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0006.png": {
+          "mode": "decoded_image",
+          "sha256": "26432cce23c9fd8f59968a4fba848162f5f803e818abc41fb76581cf81f48eba",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d32d27b439a51d8042cacd9f7e156b851e9d3829f96e5c6cf878e2bbd2b7670",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0007.png": {
+          "mode": "decoded_image",
+          "sha256": "fd11ec177d9e445985abee62d80696072d4b9fb81b0d6ff0c7ce331ac1efe149",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "3d69d6c4b6edadbb11f1252bcd66c808b6edd1f3d0e32465ff309e4f1e7defb4",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0008.png": {
+          "mode": "decoded_image",
+          "sha256": "29b4914796dfc780250b0c299b1de11718a9465f7b491dea80914cbfab5325cf",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fcb00c364a83a660db4cfc5cd575b5b16db3fd9e88f4f8007e4d014387fa6ac9",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0009.png": {
+          "mode": "decoded_image",
+          "sha256": "17ee40cbd36a72a5b92f4b61cd19e1bc29260914403882aecb552e641050efe0",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "738abe59e92357b9fcc8a6e284191092595381799f3667962787a1f8870792a6",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0010.png": {
+          "mode": "decoded_image",
+          "sha256": "735af68d12dba2f8038cb0bc9809b511107ac9b691a56b16641f3ec7a35925f9",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f83c553ed420fd2992b45642f85bf21fe8431c293fea475a1368142354c1d1f2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0011.png": {
+          "mode": "decoded_image",
+          "sha256": "d36e98f0b72cdef69fd6386d6eae56efc2bdde3a7926293d8a1f71f9aebc357a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "6f14afa7567309d129c3cc558cce2e8992d91eaf4dd2b56cc94064db5d5d6b71",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0012.png": {
+          "mode": "decoded_image",
+          "sha256": "c88186cb56f6e8393bac31830676696e73175fe5f1dc5f48af5800942b9f8a64",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "82c9f20be5cadc40e9df87fde4bad7550a6d70167d5996c2e74bad962e1507d2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0013.png": {
+          "mode": "decoded_image",
+          "sha256": "7dc5917423b66a8a8de62b72648582a108a72e3a0207b1d9ebb7e2657ba689ab",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "102945f41e1f0c673199fed381951f1ca39f5da44f61c546b38e6b71916e0196",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0014.png": {
+          "mode": "decoded_image",
+          "sha256": "e05322bfed809144e5b885bc1ef603a5ecd0d2abe7d4929f5655c5d9cc786fdb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e1e4b14f4bf2da1023ae8ade00e5595a7ed2995761d0cf3eb4a4e06a01df3dd1",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0015.png": {
+          "mode": "decoded_image",
+          "sha256": "46c397818df035c488c27c224dd53c026866f4fdb293b70a4f9305e5113903f2",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "97a8e8d701889c1172111bf943f75fca25dd23f1e39980507b2fa44fe58f56cd",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0016.png": {
+          "mode": "decoded_image",
+          "sha256": "8f2f8474b077e365592687d5b94630b2548da665fe0af913000381dcad0ae634",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "78dfcf182b410b31ebb307ab91f8148e9d77ab12222f79fd3baa3150490caf51",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0017.png": {
+          "mode": "decoded_image",
+          "sha256": "2533bfe6f9844ea7101a46471fe50d854a156d4c37f67eeef363fb62b34dcabb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fda26deba3198a2c461893e76ff1f08dc6617b78273679b963f4bcc01817c71a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/syn_shot_02_bridge__b01_master_720p.mp4": {
+          "duration_s": 0.75,
+          "mode": "decoded_video",
+          "sha256": "f8483e582095f5b6b5367126007e148545317653617b5ad89576c338e267fc01",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 0.75,
+              "frame_count": 18,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "ccef5ff85ead73483a47c8a6d9f39d8638065727ff8d3f26cf55d1688fe57192",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b01/syn_shot_02_bridge__b01_parallax.mp4": {
+          "duration_s": 0.75,
+          "mode": "decoded_video",
+          "sha256": "d97a7650db53021c431b1f3f2b89aaf8763cfcf288d8978d45afdd00f7364144",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 0.75,
+              "frame_count": 18,
+              "frame_rate": "24/1",
+              "height": 180,
+              "pixel_format": "yuv420p",
+              "sha256": "561fc0606f9cd6a91ee04faffc450fec3e497749ab8a4e59cd20d11e63f0a7b3",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0000.png": {
+          "mode": "decoded_image",
+          "sha256": "c0fffd65f40feb80c4aa64db9a6ac0ac13614c51ec6a68e0440436ad56359b5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9c712e6022e920e289789077e3db51cbedb92fa12106fbdd36eeda4f8569fe4e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0001.png": {
+          "mode": "decoded_image",
+          "sha256": "bf78cfd6f490df43a07d0a196da5fa1dd562a75cf3f337a7093e9021c6bea728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b1a066b78b67779506644b3bc53bba726c1ce3400921e25de085437660c2b2ce",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0002.png": {
+          "mode": "decoded_image",
+          "sha256": "ba33f0fe0a2c56cfd837303932a9a4ce1eb1dda4d05b1e5415eab15a5c0c3f51",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d0a2ccf2aa061871261923ca9d63786db22ee820ec306e7deb9276ebc25acbc7",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0003.png": {
+          "mode": "decoded_image",
+          "sha256": "4ba563b96940cc7381ab08af4d8cb2847676e497c91a23fa1f6ae9ba25558122",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f14a233df27a4352227365599360aa05f33d3b457ce27892a76e7578c8c00c7b",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0004.png": {
+          "mode": "decoded_image",
+          "sha256": "976230bf8a7ee5d5d4f5f5d3e783586afcaa76b318d3bf71b996efdcf4e26cbe",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "410900cdb03ab546329cdd6985173fca3c99a507c8f39e1677709a90eefbbe85",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0005.png": {
+          "mode": "decoded_image",
+          "sha256": "3d6c73dd77c8b538d9b9b16b9fbb41fa5f84c73b891436e15f69b52574da2b99",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "659b981e2e4e211aa71d3f44868211794a90e38f244a94f98c8b48ecd909a399",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0006.png": {
+          "mode": "decoded_image",
+          "sha256": "26432cce23c9fd8f59968a4fba848162f5f803e818abc41fb76581cf81f48eba",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d32d27b439a51d8042cacd9f7e156b851e9d3829f96e5c6cf878e2bbd2b7670",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0007.png": {
+          "mode": "decoded_image",
+          "sha256": "fd11ec177d9e445985abee62d80696072d4b9fb81b0d6ff0c7ce331ac1efe149",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "3d69d6c4b6edadbb11f1252bcd66c808b6edd1f3d0e32465ff309e4f1e7defb4",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0008.png": {
+          "mode": "decoded_image",
+          "sha256": "29b4914796dfc780250b0c299b1de11718a9465f7b491dea80914cbfab5325cf",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fcb00c364a83a660db4cfc5cd575b5b16db3fd9e88f4f8007e4d014387fa6ac9",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0009.png": {
+          "mode": "decoded_image",
+          "sha256": "17ee40cbd36a72a5b92f4b61cd19e1bc29260914403882aecb552e641050efe0",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "738abe59e92357b9fcc8a6e284191092595381799f3667962787a1f8870792a6",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0010.png": {
+          "mode": "decoded_image",
+          "sha256": "735af68d12dba2f8038cb0bc9809b511107ac9b691a56b16641f3ec7a35925f9",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f83c553ed420fd2992b45642f85bf21fe8431c293fea475a1368142354c1d1f2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0011.png": {
+          "mode": "decoded_image",
+          "sha256": "d36e98f0b72cdef69fd6386d6eae56efc2bdde3a7926293d8a1f71f9aebc357a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "6f14afa7567309d129c3cc558cce2e8992d91eaf4dd2b56cc94064db5d5d6b71",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0012.png": {
+          "mode": "decoded_image",
+          "sha256": "c88186cb56f6e8393bac31830676696e73175fe5f1dc5f48af5800942b9f8a64",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "82c9f20be5cadc40e9df87fde4bad7550a6d70167d5996c2e74bad962e1507d2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0013.png": {
+          "mode": "decoded_image",
+          "sha256": "7dc5917423b66a8a8de62b72648582a108a72e3a0207b1d9ebb7e2657ba689ab",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "102945f41e1f0c673199fed381951f1ca39f5da44f61c546b38e6b71916e0196",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0014.png": {
+          "mode": "decoded_image",
+          "sha256": "e05322bfed809144e5b885bc1ef603a5ecd0d2abe7d4929f5655c5d9cc786fdb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e1e4b14f4bf2da1023ae8ade00e5595a7ed2995761d0cf3eb4a4e06a01df3dd1",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0015.png": {
+          "mode": "decoded_image",
+          "sha256": "46c397818df035c488c27c224dd53c026866f4fdb293b70a4f9305e5113903f2",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "97a8e8d701889c1172111bf943f75fca25dd23f1e39980507b2fa44fe58f56cd",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0016.png": {
+          "mode": "decoded_image",
+          "sha256": "8f2f8474b077e365592687d5b94630b2548da665fe0af913000381dcad0ae634",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "78dfcf182b410b31ebb307ab91f8148e9d77ab12222f79fd3baa3150490caf51",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0017.png": {
+          "mode": "decoded_image",
+          "sha256": "2533bfe6f9844ea7101a46471fe50d854a156d4c37f67eeef363fb62b34dcabb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fda26deba3198a2c461893e76ff1f08dc6617b78273679b963f4bcc01817c71a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/syn_shot_02_bridge__b02_master_720p.mp4": {
+          "duration_s": 0.75,
+          "mode": "decoded_video",
+          "sha256": "f8483e582095f5b6b5367126007e148545317653617b5ad89576c338e267fc01",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 0.75,
+              "frame_count": 18,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "ccef5ff85ead73483a47c8a6d9f39d8638065727ff8d3f26cf55d1688fe57192",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            }
+          ]
+        },
+        "episode/runs/syn_shot_02_bridge__b02/syn_shot_02_bridge__b02_parallax.mp4": {
+          "duration_s": 0.75,
+          "mode": "decoded_video",
+          "sha256": "d97a7650db53021c431b1f3f2b89aaf8763cfcf288d8978d45afdd00f7364144",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 0.75,
+              "frame_count": 18,
+              "frame_rate": "24/1",
+              "height": 180,
+              "pixel_format": "yuv420p",
+              "sha256": "561fc0606f9cd6a91ee04faffc450fec3e497749ab8a4e59cd20d11e63f0a7b3",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0000.png": {
+          "mode": "decoded_image",
+          "sha256": "c0fffd65f40feb80c4aa64db9a6ac0ac13614c51ec6a68e0440436ad56359b5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9c712e6022e920e289789077e3db51cbedb92fa12106fbdd36eeda4f8569fe4e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0001.png": {
+          "mode": "decoded_image",
+          "sha256": "96cde1e45b2236227c781fab56a9ed3283668e92ed79e63c2b0e1029f22a391d",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d8f7e2b5b9ae459e20e5b2278d8285be88bf8c03f2a4a317b3adbb00415e0a6d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0002.png": {
+          "mode": "decoded_image",
+          "sha256": "7c3fdfb43166f253363e98eb8feee2a21867d7324b3bf4ed13a9d640cf1cade5",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "c840be6aae8ce39148b05c22d84d9d2ee01ab004db56c08c96410e3da27cb108",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0003.png": {
+          "mode": "decoded_image",
+          "sha256": "bf78cfd6f490df43a07d0a196da5fa1dd562a75cf3f337a7093e9021c6bea728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b1a066b78b67779506644b3bc53bba726c1ce3400921e25de085437660c2b2ce",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0004.png": {
+          "mode": "decoded_image",
+          "sha256": "6b64896d51f821148764f4217f0fea27292f3be1cb857a463311cf1d913da844",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5adac0784d80d18f16665e02128c6f86f1e7a8513c75c74a9e78cb5745d8b0ac",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0005.png": {
+          "mode": "decoded_image",
+          "sha256": "ba33f0fe0a2c56cfd837303932a9a4ce1eb1dda4d05b1e5415eab15a5c0c3f51",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d0a2ccf2aa061871261923ca9d63786db22ee820ec306e7deb9276ebc25acbc7",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0006.png": {
+          "mode": "decoded_image",
+          "sha256": "49a1516b42ab1a9d32a2ad4f5d2c9472408d9082ad71d791004585d58ea74470",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2261b89b5408c677da136d9733fa1a9c9e92c7828e2a5c9a1f945377eb4c2525",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0007.png": {
+          "mode": "decoded_image",
+          "sha256": "3a93e3e61ab1c76f274948cd624adf47cc7ce6fd649b937b1606660ded021f8e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f8c8ace10ff0691e8b413a92174ad96dca868bb93e259da0709a5cf5df34669e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0008.png": {
+          "mode": "decoded_image",
+          "sha256": "4ba563b96940cc7381ab08af4d8cb2847676e497c91a23fa1f6ae9ba25558122",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f14a233df27a4352227365599360aa05f33d3b457ce27892a76e7578c8c00c7b",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0009.png": {
+          "mode": "decoded_image",
+          "sha256": "71bdaf9b5ef6b6cc8f66c7a8bd030b38ccb950e35d5782854da0069ebfaf0ece",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7c884dccbd2bb21d64ccf1dae678865a22998cc2e02566a6015eec88af656e9e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0010.png": {
+          "mode": "decoded_image",
+          "sha256": "04a2f60393943ef7d6a19d4ec34dbc4ddca00d1bd98b3ae912f819accb9aff28",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "1085a3e5280b81d3bf77725ff4f7cc27d8df492f37ea694c6c0a61567ed5c9ad",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0011.png": {
+          "mode": "decoded_image",
+          "sha256": "976230bf8a7ee5d5d4f5f5d3e783586afcaa76b318d3bf71b996efdcf4e26cbe",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "410900cdb03ab546329cdd6985173fca3c99a507c8f39e1677709a90eefbbe85",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0012.png": {
+          "mode": "decoded_image",
+          "sha256": "49c64fc6b94df346abc4c2c19754a68989d18c09c9d4687e730f829c7494d051",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "27ec470ad39399e3a6c836d8f6330e60e6c04f8279a8205139f023458b81652a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0013.png": {
+          "mode": "decoded_image",
+          "sha256": "255e0bea47984d1f363263cffe69ccc8d2e3819bce4351d1fc2a69f9a9634dc8",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "45644c7c28d37a68b125ee7fb985b125daa1e1ff82e865c1098861f5210aa39e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0014.png": {
+          "mode": "decoded_image",
+          "sha256": "3d6c73dd77c8b538d9b9b16b9fbb41fa5f84c73b891436e15f69b52574da2b99",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "659b981e2e4e211aa71d3f44868211794a90e38f244a94f98c8b48ecd909a399",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0015.png": {
+          "mode": "decoded_image",
+          "sha256": "1eaf7639aad5c2a26b8d2dedb652323f226c75d2b8e52559c432b5d75a6ee076",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "42c9922e7082d59560734ec1bee7f069fb54f110b6302b64e2fd7f7f56fd71ed",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0016.png": {
+          "mode": "decoded_image",
+          "sha256": "d3af91925a08ca4c769d491265331a26c3f3c15b7fa7f07c8a39c32031cb6975",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "b3db794b4e591e41816114d62539dc025e565c7cb2707cbf5e10f66083a74111",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0017.png": {
+          "mode": "decoded_image",
+          "sha256": "26432cce23c9fd8f59968a4fba848162f5f803e818abc41fb76581cf81f48eba",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d32d27b439a51d8042cacd9f7e156b851e9d3829f96e5c6cf878e2bbd2b7670",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0018.png": {
+          "mode": "decoded_image",
+          "sha256": "c158f5c77f2b4f3247198be155c55195f1989598beec4e5aeeb43ecd47a0f2f7",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5cc3687c49cd6173b9fc2eccc355261d48ca1695ae490a19d9893e18595d6413",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0019.png": {
+          "mode": "decoded_image",
+          "sha256": "2692c977d7699ae03ac06ab88a974879e0dc6df5e1f1c925c6fc05b6eb4bc19f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "3af753ef1e5e60b9742d0e15b947a13435cee73816ad830dd661716a838fddcc",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0020.png": {
+          "mode": "decoded_image",
+          "sha256": "76003c64c586a4a0e597968e4ef2f7cdf61bf5f64780c7e241da49566715b709",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "d57028ab419680748bd2d8803a2a41d5147a120cb5055a30b1903072249ddffc",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0021.png": {
+          "mode": "decoded_image",
+          "sha256": "31837be4d757714874d3ffb3f0018f16ea5181c9affaee2661e9b9214f8f3520",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "99795dd94e665b90675ef71def370ff9b6767ee7b8e139dc92a5b4f1da4ffb05",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0022.png": {
+          "mode": "decoded_image",
+          "sha256": "29b4914796dfc780250b0c299b1de11718a9465f7b491dea80914cbfab5325cf",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fcb00c364a83a660db4cfc5cd575b5b16db3fd9e88f4f8007e4d014387fa6ac9",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0023.png": {
+          "mode": "decoded_image",
+          "sha256": "644750cc8cb060fd40b1ba7a678ae36f0eab73cc0830b410a74c674398cf116e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e12bc268e954a3273d76d59b93f783c3a0f38961796c949efde40bd0c24a692c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0024.png": {
+          "mode": "decoded_image",
+          "sha256": "d8cc748c24ef982f7e469956958853fc756966f9cc5adb297674ea270995b28f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "9353bfde081752572742168c23aa7ff3c4fa443cb74b63b7e335d016fbd88853",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0025.png": {
+          "mode": "decoded_image",
+          "sha256": "17ee40cbd36a72a5b92f4b61cd19e1bc29260914403882aecb552e641050efe0",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "738abe59e92357b9fcc8a6e284191092595381799f3667962787a1f8870792a6",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0026.png": {
+          "mode": "decoded_image",
+          "sha256": "f09cf3aa0ae8227714ad03526d6f5e04b86240c76ad7c620ccb609d56bd64c7a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7f02ae01e7015873dafa9abc9a28897d94b75a88690423894b10458b83f9138c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0027.png": {
+          "mode": "decoded_image",
+          "sha256": "805b35466e91c2e3115b9738761d1355825ae61569eaf9054794cbbec6ba8506",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "cf69440f81cd9722824475273abb667c3e22dfa1c47d03ccb9b8e1aedf1eed6f",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0028.png": {
+          "mode": "decoded_image",
+          "sha256": "6dfee363322670af4b760027ce01a013ef2f07c032847897860f419cdc35e33f",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "7658419404a39a5b7ccd257a6cf1be4433189ebc2c605d89be866598b38a6aa4",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0029.png": {
+          "mode": "decoded_image",
+          "sha256": "27010c8754a781ab57bdb200c708089d77afb6fb5d1a8eb318d086d0b5731e5b",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "0c1c215d55a8f3be0d4fe60ba9332b2c7d522b3edac419a4a6cf269fcf795362",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0030.png": {
+          "mode": "decoded_image",
+          "sha256": "d36e98f0b72cdef69fd6386d6eae56efc2bdde3a7926293d8a1f71f9aebc357a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "6f14afa7567309d129c3cc558cce2e8992d91eaf4dd2b56cc94064db5d5d6b71",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0031.png": {
+          "mode": "decoded_image",
+          "sha256": "3701aa94c2c4f49c9537f7167678e97a0c46e103c39a30263f073bff32628be3",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2d9c39fba881eac0367e7b9ea026b5c9e143aa0cfac783db2981a07d98ef667c",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0032.png": {
+          "mode": "decoded_image",
+          "sha256": "4c0208f3d77cd4028445e295c356ffa5de2c0fa18a1166b6cfd99e2d7eccd0ed",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f4fbe95ffd8120112a8b5957ad48995c3ded2d7b56de369d92aa7f3b989511d5",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0033.png": {
+          "mode": "decoded_image",
+          "sha256": "c88186cb56f6e8393bac31830676696e73175fe5f1dc5f48af5800942b9f8a64",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "82c9f20be5cadc40e9df87fde4bad7550a6d70167d5996c2e74bad962e1507d2",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0034.png": {
+          "mode": "decoded_image",
+          "sha256": "bdd5d1550780938668437cd7c5b38067909975fa3afd487a9f9c1bd61a7b1b8a",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "f1d45ef13c6e6d04b63dfabb7d99cf465f747f0d297bd84ed35f837910ef9e99",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0035.png": {
+          "mode": "decoded_image",
+          "sha256": "a647bd83f84e0f26b162da8232b31b08748d803cd562e4c7cd5baaee7bb19e5e",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "1296792e477bad958976551f855e498ceca005159ea2ebc5172c62679d71378d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0036.png": {
+          "mode": "decoded_image",
+          "sha256": "7dc5917423b66a8a8de62b72648582a108a72e3a0207b1d9ebb7e2657ba689ab",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "102945f41e1f0c673199fed381951f1ca39f5da44f61c546b38e6b71916e0196",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0037.png": {
+          "mode": "decoded_image",
+          "sha256": "070442ee43715d309f6363fad333263e3a669c9e6c7ddafc015d3b9e691d9ba8",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "a019509e9cd5cce34fa12f63e51d4bdba1b8ab7be0e2b354c37deb5bf1a0609d",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0038.png": {
+          "mode": "decoded_image",
+          "sha256": "aec047420a820ab2c753189a28dbf388d32a24cf0ff5f525ff89871ba8b866b6",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "528a0161c6d89fe0be7c9ac4dd362d0b1fbdd14f30c8ec55a77634871b1beaf3",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0039.png": {
+          "mode": "decoded_image",
+          "sha256": "e05322bfed809144e5b885bc1ef603a5ecd0d2abe7d4929f5655c5d9cc786fdb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e1e4b14f4bf2da1023ae8ade00e5595a7ed2995761d0cf3eb4a4e06a01df3dd1",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0040.png": {
+          "mode": "decoded_image",
+          "sha256": "8411bc7125cb6865bff3fad309e200fd8b1aa174d40d77438cf85021c2922e46",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "bc5a673f413049835e327e064b1aa1b43db26c230a7cd54ba9553a46a9fee582",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0041.png": {
+          "mode": "decoded_image",
+          "sha256": "93083039acd366d78ff2aaea43c9978a683d7d839507324a9f1da02d600df728",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "36931a095538f912aeab7929bc8697c7d080cb89b7055507d920acc8d06de870",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0042.png": {
+          "mode": "decoded_image",
+          "sha256": "46c397818df035c488c27c224dd53c026866f4fdb293b70a4f9305e5113903f2",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "97a8e8d701889c1172111bf943f75fca25dd23f1e39980507b2fa44fe58f56cd",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0043.png": {
+          "mode": "decoded_image",
+          "sha256": "31067e2c3efdfb4bef28d90f36547666d59710cba3671b3d1f788899f915dc18",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "2a872f094a6c99a6da125a82a590043774166c438f751819d89876b149631935",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0044.png": {
+          "mode": "decoded_image",
+          "sha256": "8f2f8474b077e365592687d5b94630b2548da665fe0af913000381dcad0ae634",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "78dfcf182b410b31ebb307ab91f8148e9d77ab12222f79fd3baa3150490caf51",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0045.png": {
+          "mode": "decoded_image",
+          "sha256": "c37f303da31aa0005f404e70e59ada26c64615e8b223f2f6fa80259309de971c",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "e4d522f34fe98b5858f9b7888ee8d40955a3266e9e4dd268c1606b5580f1ba40",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0046.png": {
+          "mode": "decoded_image",
+          "sha256": "bfb8e4a7d7109448e93398d109f88fd2b6dd61cc1ba3adcc0d140ed7bde9f587",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "5b70fea89d8db194ab88880d47ce85ae6c6c07eb36258f015757935ce648ed9e",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0047.png": {
+          "mode": "decoded_image",
+          "sha256": "2533bfe6f9844ea7101a46471fe50d854a156d4c37f67eeef363fb62b34dcabb",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 180,
+              "pixel_format": "RGBA",
+              "sha256": "fda26deba3198a2c461893e76ff1f08dc6617b78273679b963f4bcc01817c71a",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 320
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/syn_shot_03_hold_master_720p.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "c2331807008465cd16081ad6b7b383ffa5a8505fb65f5aabe568bc96b79b15ca",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "afb33774f39a1e77a829abdf311d64ef8098e2392c4cff18aa414535149e38f6",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            }
+          ]
+        },
+        "episode/runs/syn_shot_03_hold/syn_shot_03_hold_parallax.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "15349882347292ce3749836be63e8c36078fb778d77d6c9ca26707ff7ba3e2eb",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 180,
+              "pixel_format": "yuv420p",
+              "sha256": "6e8357e85a7863ba8ef54694866f427bc66431525a2ac5bf84226995610d3f2f",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 320
+            }
+          ]
+        },
+        "episode/sequence_canonical.json": {
+          "mode": "raw",
+          "sha256": "6adaff30038bf9dfe253dde77f0c465f3118c7572b825572a6ca487a422ea9d7"
+        },
+        "episode/split/syn_shot_01_dialogue.json": {
+          "mode": "raw",
+          "sha256": "5dd032b88e56e7cd11e9ae4ebff8117487aa6e6776f6bde18504901d086df141"
+        },
+        "episode/split/syn_shot_02_bridge__b01.json": {
+          "mode": "raw",
+          "sha256": "c8e947aee284680e1bcaa352b882681ebc9466a931c0d9b7b02f413d314c51b5"
+        },
+        "episode/split/syn_shot_02_bridge__b02.json": {
+          "mode": "raw",
+          "sha256": "fc4f219ac550fa54bee517db59c86280a06225e8b621ceb57dd4a726080d6a32"
+        },
+        "episode/split/syn_shot_03_hold.json": {
+          "mode": "raw",
+          "sha256": "bb85da6d47563857a65ff517bcc412fbe05480804bf06d34bad7e484bcaf2fef"
+        },
+        "episode_stages.json": {
+          "mode": "json_portable_workspace",
+          "sha256": "a86c48fa2e8b765799ff88daa4379914477492a2d7c3b3cb344c3f5b2c65d771"
+        }
+      },
+      "inputs": {
+        "synthetic_3shot/asset_pack/bg_dark_ruins.png": {
+          "mode": "decoded_image",
+          "sha256": "9e8c605df0ac7ffd7a9004c653a1bde388206619e1a9d3d5678aa42514f9e940",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 540,
+              "pixel_format": "RGBA",
+              "sha256": "dd688a114e84cd1d0eef4e0eae3a9711efd5aad87191bf33c55dcce628316948",
+              "source_mode": "RGB",
+              "type": "image",
+              "width": 960
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/char_angle_front.png": {
+          "mode": "decoded_image",
+          "sha256": "f5c06aa72def58d3fb62d1c3f62dc73a753e950a72fd979022fde4d0c4dcde5b",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 520,
+              "pixel_format": "RGBA",
+              "sha256": "8e86d4007f892ca5457aabebe8fbe8298a3be7efd8eb42acb67072ef882758e1",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 240
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/char_expr_neutral.png": {
+          "mode": "decoded_image",
+          "sha256": "21cae965cee531e84b21b5689397df5c35c6cdb079dbb55b95e0cbcd37aaa955",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 160,
+              "pixel_format": "RGBA",
+              "sha256": "d0d047eb4f024eac1d405914b5f23a8e9ee0fabced214f6b7de84052f4b833d5",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 160
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/char_prop_blade.png": {
+          "mode": "decoded_image",
+          "sha256": "da06cb26928a13a2c96d06ccb6533bb7735113685d90aa649a7144845daaeaad",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 300,
+              "pixel_format": "RGBA",
+              "sha256": "fa613a1538f77f189de1b92a7afbabf85b50c0830eeba2dacd5e027aa9a87840",
+              "source_mode": "RGBA",
+              "type": "image",
+              "width": 60
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/hero_slash_end.png": {
+          "mode": "decoded_image",
+          "sha256": "75640d2c03383bf7dd521ea0f44237e4a8ae54638334cb466d8a030d365e34d9",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 720,
+              "pixel_format": "RGBA",
+              "sha256": "26cc190d1bd6000315970c47bafcc989163ab2828ef16656917e0d95c30927b9",
+              "source_mode": "RGB",
+              "type": "image",
+              "width": 1280
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/hero_slash_start.png": {
+          "mode": "decoded_image",
+          "sha256": "ed2f89a44942c42783d8fd3141b4074d11262da2dcc248f1f8362b7ff0106b96",
+          "streams": [
+            {
+              "frame_count": 1,
+              "height": 720,
+              "pixel_format": "RGBA",
+              "sha256": "7203e93b47b4036bea6a8a1cd2b8c5f938e4fcb0377cc4bb1a109de8352c80fb",
+              "source_mode": "RGB",
+              "type": "image",
+              "width": 1280
+            }
+          ]
+        },
+        "synthetic_3shot/asset_pack/sheet.json": {
+          "mode": "raw",
+          "sha256": "7c3598080a7c19c5ee143dc2e1a9227259d787cd1b122c09157b442d951bab73"
+        },
+        "synthetic_3shot/audio/shot1_dialogue.wav": {
+          "duration_s": 2.0,
+          "mode": "decoded_audio",
+          "sha256": "b5b25c40ff6c1b7f871d5d033454690fd1019dab94c4d61b50b6e1e5b8cacfa3",
+          "streams": [
+            {
+              "channels": 1,
+              "codec": "pcm_s16le",
+              "duration_s": 2.0,
+              "pcm_format": "f32le",
+              "sample_count": 96000,
+              "sample_rate": 48000,
+              "sha256": "79ad25a278433f9edf8329a83ec6b877929b6c683fad047caa7ae8cbe101ed3a",
+              "start_s": null,
+              "type": "audio"
+            }
+          ]
+        },
+        "synthetic_3shot/beat_sheet.json": {
+          "mode": "raw",
+          "sha256": "3ce2ece1abb58b078be6f345c8d566c2639ba1cd7815f8376a514d7546c61496"
+        },
+        "synthetic_3shot/manual_handoff/shot2_bridge_raw.mp4": {
+          "duration_s": 1.5,
+          "mode": "decoded_video",
+          "sha256": "2753e7814d31be4aeba97f4a7303b3d2fe7e12d147b036ba6f0a521e87e8602f",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 1.5,
+              "frame_count": 36,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "f19e86dd48ab397a2c760b5c1949f4d9366e427e9fc7384e7213848ac1078a1f",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            },
+            {
+              "channels": 1,
+              "codec": "aac",
+              "duration_s": 1.5,
+              "pcm_format": "f32le",
+              "sample_count": 72704,
+              "sample_rate": 48000,
+              "sha256": "d138d4326e1115734432db7392b98d57273035c82034b83e3c8698ea3ad3b500",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "synthetic_3shot/shot_01_dialogue.json": {
+          "mode": "raw",
+          "sha256": "e4eb96067b49442e34733b5d1c387f629f8b2cf2c654934d1c252f46d22a117b"
+        },
+        "synthetic_3shot/shot_02_bridge.json": {
+          "mode": "raw",
+          "sha256": "949fe0d0e3a427ad1a25ddd8758349a7b21428aedb444d27960954bd62574130"
+        },
+        "synthetic_3shot/shot_03_hold.json": {
+          "mode": "raw",
+          "sha256": "b43d787a39c7bfb04ecbeda9f0ba850e59b271c5ff2dc34b5171584ebbfe7cae"
+        }
+      },
+      "other_shots": {
+        "runs/receipts/syn_shot_02_bridge/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "526e9f081aaa5a6dc2554f5a0f9b113a87028767e30f09cb796f00b4647d1155"
+        },
+        "runs/receipts/syn_shot_02_bridge/skinning.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "05a2c958b23af123d76f8e8e9a042b967da3ea626aac32b69c49ac742d81b082"
+        },
+        "runs/receipts/syn_shot_03_hold/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "5f1dd1eea62c9d55c9b439764c15b3f389be10c44c6aba273fb9032274aeb7ca"
+        },
+        "runs/receipts/syn_shot_03_hold/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "df937fab31545c177d121d3f9df0f77c75c525649789c72244dc96ab55492e53"
+        },
+        "runs/syn_shot_02_bridge/post/syn_shot_02_bridge_post.mp4": {
+          "duration_s": 1.291667,
+          "mode": "decoded_video",
+          "sha256": "f1f221ba303103e6febe6e041a38f0914f87aea0918250c10df9732a9ec05d1f",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 1.291667,
+              "frame_count": 31,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "f8576a0672523fd5a018a4bc06ec6bf88d720bd15896fca237cbe6a32f0e4ef2",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_02_bridge/post/syn_shot_02_bridge_post_audit.json": {
+          "mode": "raw",
+          "sha256": "2b26b423d52e726156fcb8ed36eb4b90b8b017ae5ff82901b25ea6171aa9bd6e"
+        },
+        "runs/syn_shot_02_bridge/run_status.json": {
+          "mode": "raw",
+          "sha256": "a44328eb9ab47a2f3c70d7edacd1b513d6cedacf5c24fed100b19022b1880875"
+        },
+        "runs/syn_shot_02_bridge/skinning/handoff_spec.json": {
+          "mode": "raw",
+          "sha256": "2cd295578af7813fa43836a1ac575578fbb29019868a47ea9c0bdefaa9de563d"
+        },
+        "runs/syn_shot_02_bridge/skinning/syn_shot_02_bridge_skinned.mp4": {
+          "duration_s": 1.5,
+          "mode": "decoded_video",
+          "sha256": "2753e7814d31be4aeba97f4a7303b3d2fe7e12d147b036ba6f0a521e87e8602f",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 1.5,
+              "frame_count": 36,
+              "frame_rate": "24/1",
+              "height": 720,
+              "pixel_format": "yuv420p",
+              "sha256": "f19e86dd48ab397a2c760b5c1949f4d9366e427e9fc7384e7213848ac1078a1f",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1280
+            },
+            {
+              "channels": 1,
+              "codec": "aac",
+              "duration_s": 1.5,
+              "pcm_format": "f32le",
+              "sample_count": 72704,
+              "sample_rate": 48000,
+              "sha256": "d138d4326e1115734432db7392b98d57273035c82034b83e3c8698ea3ad3b500",
+              "start_s": 0.0,
+              "type": "audio"
+            }
+          ]
+        },
+        "runs/syn_shot_03_hold/post/syn_shot_03_hold_post.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "a61a318b9afd5d563b5eb6a62c1b735a587737af7af57e57ba4395578d99c01f",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "285ce0e806935df692896148d2c7f9c5b0dc2e7b61ec363751cb4f7cae4bc1f5",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_03_hold/post/syn_shot_03_hold_post_audit.json": {
+          "mode": "raw",
+          "sha256": "c1bc9b2ab1945a26d2bb24616f2110e7aad8938dc3238ed59665900cd19b7097"
+        },
+        "runs/syn_shot_03_hold/puppet_2d/syn_shot_03_hold_puppet.mp4": {
+          "duration_s": 2.0,
+          "mode": "decoded_video",
+          "sha256": "d384a47561b1b6df3db6d1b6bf40d72ccbff1bcc237a2aedf027d167d28fbec8",
+          "streams": [
+            {
+              "codec": "h264",
+              "duration_s": 2.0,
+              "frame_count": 48,
+              "frame_rate": "24/1",
+              "height": 1080,
+              "pixel_format": "yuv420p",
+              "sha256": "f1592544d5deed01f93d1cc7b24a91591e64b798aeb965cc94bc384cc29d2d5f",
+              "start_s": 0.0,
+              "type": "video",
+              "width": 1920
+            }
+          ]
+        },
+        "runs/syn_shot_03_hold/run_status.json": {
+          "mode": "raw",
+          "sha256": "5e2cea3fa2ee97bd35edef95ff1245ef392a04f99fc376283b49a2c6aa6b8c71"
+        }
+      },
+      "renderer_direct": {
+        "direct/seeded_prng.json": {
+          "mode": "raw",
+          "sha256": "11049ef26ca07467e7ac0e655538c904d0c69005cfe0acce00c94ffc44b9d274"
+        },
+        "direct/wav_envelope.json": {
+          "mode": "raw",
+          "sha256": "9f6488e1a9ecc25318973b7196d0b6c1277238cd31cbe7e61524226b319febd0"
+        }
+      },
+      "sequence_plan": {
+        "sequence/checkpoints/syn_episode.sequence_checkpoint.json": {
+          "mode": "raw",
+          "sha256": "8b3ca32dd789b4795873f42a10902e574844af48388ef799b8d1e28141005fbb"
+        },
+        "sequence_plan.json": {
+          "mode": "raw",
+          "sha256": "7668dc1fc3887aa62dda7b8a28dafb0d25c65a0a34a9be3e6e3669fa8e5927c8"
+        }
+      },
+      "timeline_exports": {
+        "assembled/cuts.json": {
+          "mode": "raw",
+          "sha256": "83a55b328dde73a3881e3d7fa0cd6efda6ba8d24dd49f1917e3f931d83596bdf"
+        },
+        "assembled/timeline.edl": {
+          "mode": "raw",
+          "sha256": "5405e793268a4881c43184779a309a741fde595f7391020c534a707017765eda"
+        },
+        "assembled/timeline.otio": {
+          "mode": "raw",
+          "sha256": "e9747ce2e6b7f671ac2ce6d01155aedef94ef97df65541d6ed5d400ad573ec73"
+        }
+      }
+    },
+    "mouth_drivers": {
+      "seeded_prng": "seeded_prng",
+      "wav_envelope": "wav_envelope"
+    },
+    "runs": {
+      "syn_shot_01_dialogue": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      },
+      "syn_shot_01_silent": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      },
+      "syn_shot_02_bridge": {
+        "cost_usd": 0.0,
+        "effective_route": "BlueprintRoute",
+        "passed": true,
+        "receipt_stages": [
+          "skinning",
+          "post"
+        ]
+      },
+      "syn_shot_03_hold": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      }
+    }
+  },
+  "schema_version": 2
+}

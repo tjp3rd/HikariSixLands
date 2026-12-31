@@ -885,6 +885,260 @@
         "native_lipsync_dialogue"
       ],
       "default": "diegetic_foley_only"
+    },
+    "lip_sync": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional lip sync settings. Absent means the shot renders exactly as before (PuppetRoute keeps its envelope / seeded driver). The shot references LipSyncTracks and never copies mouth timing. Relative paths resolve against the directory containing this document.",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "False inserts the shot as a finished clip with lip sync disabled (e.g. reused story clips); renderer and fallback_renderer must then be absent or none. If omitted, a lip_sync block is treated as enabled."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sing",
+            "dialogue"
+          ]
+        },
+        "driver": {
+          "type": "string",
+          "enum": [
+            "envelope",
+            "track"
+          ],
+          "description": "Mouth driver. Omitted means envelope: the existing wav_envelope / seeded_prng behaviour is unchanged. track drives mouths from the referenced LipSyncTrack(s). With track, provide either the top-level track_ref or a track_ref for every speaker whose visible is not false."
+        },
+        "track_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the LipSyncTrack for a single-speaker shot. Mutually exclusive with speakers[].track_ref. Relative paths resolve against the directory containing this document."
+        },
+        "track_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "start_sample": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Absolute sample in the 48 kHz master audio where this shot starts. The time authority; frames are derived."
+        },
+        "offset_samples": {
+          "type": "integer",
+          "description": "Signed shift in samples at 48000 Hz. Positive: the track starts that many samples after the shot audio start. Negative: the track starts that many samples before the shot audio start. Omitted or 0: no shift. Added to any per-speaker offset_samples."
+        },
+        "speakers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "speaker_id"
+            ],
+            "properties": {
+              "speaker_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
+              },
+              "track_ref": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Path of this speaker's LipSyncTrack. Mutually exclusive with the top-level lip_sync.track_ref. Relative paths resolve against the directory containing this document."
+              },
+              "track_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+              },
+              "visible": {
+                "enum": [
+                  true,
+                  false,
+                  "partial"
+                ],
+                "description": "Whether this speaker's face is visible in this shot: true, false, or \"partial\". Set by the contract or a person, never guessed; compare by type and value, not truthiness. If false, this speaker is off-screen, and every face visible in the shot keeps a rest mouth while this speaker's line plays."
+              },
+              "mouth_target": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])",
+                "description": "Mouth target (e.g. puppet layer or mouth box id) driven for this speaker."
+              },
+              "mouth_box": {
+                "$ref": "#/properties/puppet/properties/mouth_box"
+              },
+              "offset_samples": {
+                "type": "integer",
+                "description": "Signed shift in samples at 48000 Hz. Positive: the speaker's track starts that many samples after the shot audio start. Negative: the speaker's track starts that many samples before the shot audio start. Omitted or 0: no shift. Added to any lip_sync.offset_samples."
+              },
+              "mouth_occluded": {
+                "type": "boolean",
+                "description": "Set by a person or the contract; never guessed."
+              }
+            }
+          }
+        },
+        "detail_level": {
+          "type": "string",
+          "enum": [
+            "basic_3",
+            "extended"
+          ],
+          "description": "basic_3 (default when omitted): closed/half/open. extended: Rhubarb A-H plus X."
+        },
+        "mouth_set_manifest": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path of the mouthset_manifest for the extended mouth set. Relative paths resolve against the directory containing this document."
+        },
+        "mouth_set_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        },
+        "mouth_occluded": {
+          "type": "boolean",
+          "description": "Set by a person or the contract; never guessed."
+        },
+        "renderer": {
+          "type": "string",
+          "enum": [
+            "mouth_set_track",
+            "kling_lip_sync",
+            "none"
+          ],
+          "description": "Lip sync renderer for this shot, separate from the ShotContract route (PuppetRoute, BlueprintRoute). mouth_set_track renders from a mouth set; kling_lip_sync is a paid renderer and is rejected by the ValidationGate unless the existing $0 budget gate passes (budget.allow_paid true and estimated cost within budget.max_cost_usd); none applies no lip sync renderer, so the existing puppet mouth behaviour (wav_envelope / seeded_prng) is unchanged. Omitted means none. mouth_set_track works with either driver: driver envelope picks basic closed/half/open shapes from the audio envelope (no track needed); driver track uses the LipSyncTrack shapes. Third-party renderers (musetalk, latentsync, wav2lip) are not listed because they are disabled and unreviewed in the component registry; they are added as new enum values only when cleared."
+        },
+        "fallback_renderer": {
+          "type": "string",
+          "enum": [
+            "mouth_set_track",
+            "rest_mouth",
+            "none"
+          ],
+          "description": "Per-shot lip sync fallback renderer, recorded in the lipsync_render receipt; separate from the 4-rung fallback ladder and from the ShotContract route."
+        },
+        "audio_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
+        },
+        "audio_license_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "License or rights review record id for audio_ref. The ValidationGate requires a non-empty value whenever audio_ref is present and lip sync is not disabled."
+        },
+        "text_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Lyric or dialogue text file for alignment. Relative paths resolve against the directory containing this document."
+        },
+        "song_sidecar_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
+        },
+        "song_sidecar_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "driver"
+            ],
+            "properties": {
+              "driver": {
+                "const": "track"
+              }
+            }
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "track_ref"
+                ]
+              },
+              {
+                "required": [
+                  "speakers"
+                ],
+                "properties": {
+                  "speakers": {
+                    "contains": {
+                      "required": [
+                        "track_ref"
+                      ]
+                    },
+                    "items": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "track_ref"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "visible"
+                          ],
+                          "properties": {
+                            "visible": {
+                              "const": false
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "track_ref"
+            ]
+          },
+          "then": {
+            "properties": {
+              "speakers": {
+                "items": {
+                  "not": {
+                    "required": [
+                      "track_ref"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "enabled"
+            ],
+            "properties": {
+              "enabled": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "renderer": {
+                "const": "none"
+              },
+              "fallback_renderer": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$defs": {

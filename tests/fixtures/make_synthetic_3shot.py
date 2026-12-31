@@ -114,6 +114,8 @@ def bridge_clip(path: Path) -> None:
         "ffmpeg", "-y", "-v", "error", "-framerate", "24", "-i", str(tmp / "f_%06d.png"),
         "-f", "lavfi", "-i", "sine=frequency=880:sample_rate=48000:duration=1.5",
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "12",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0",
+        "-fflags", "+bitexact", "-flags:v", "+bitexact",
         "-c:a", "aac", "-shortest", "-map_metadata", "-1", str(path)], check=True)
     for f in tmp.iterdir():
         f.unlink()

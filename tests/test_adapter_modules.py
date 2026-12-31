@@ -31,7 +31,6 @@ from animepipe.performance.registry import list_recipes
 
 TESTS_DIR = Path(__file__).resolve().parent
 FIXTURES = TESTS_DIR / "fixtures" / "synthetic_3shot"
-SMOKE_RUN = TESTS_DIR.parent / "runs" / "v0_smoke_clean"
 SHOT_FILES = ("shot_01_dialogue.json", "shot_02_bridge.json", "shot_03_hold.json")
 SHOT_IDS = ("syn_shot_01_dialogue", "syn_shot_02_bridge", "syn_shot_03_hold")
 
@@ -56,9 +55,9 @@ def fixtures_copy(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def smoke_copy(tmp_path: Path) -> Path:
+def smoke_copy(tmp_path: Path, smoke_run: Path) -> Path:
     dest = tmp_path / "run"
-    shutil.copytree(SMOKE_RUN, dest)
+    shutil.copytree(smoke_run, dest)
     return dest
 
 

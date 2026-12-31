@@ -15,7 +15,7 @@ Checked from commit `9fcbe77` (`Update README.md`, 2026-12-07), branch `main`, b
 | stills/Doorway and Other Things.png | `801bb82` | PNG, 1920x1200 RGBA, 2,179,102 bytes | yes |
 | stills/In Motion.png | `801bb82` | PNG, 1920x1200 RGBA, 1,841,700 bytes | yes |
 | stills/Rows.png | `801bb82` | PNG, 1920x1200 RGBA, 2,486,062 bytes | yes |
-| stills/The Entity.png | `801bb82` | PNG, 1920x1200 RGBA, 2,033,624 bytes | yes |
+| stills/Virtue.png | `801bb82` | PNG, 1920x1200 RGBA, 2,033,624 bytes | yes |
 | stills/Transformation.png | `801bb82` | PNG, 1920x1200 RGBA, 1,538,827 bytes | yes |
 
 Nine files. `file(1)` identified every PNG. No other tracked paths.
@@ -45,7 +45,7 @@ Commits are GitHub web edits by the HikariSixLands account. Subjects are the web
 
 **Unexpected.**
 
-- Three still filenames contain spaces: `Doorway and Other Things.png`, `In Motion.png`, `The Entity.png`. They were left as published in `801bb82`. Renaming them would touch the owner's files. Markdown links to those names have to be the directory `stills/`, because the link checker stops at whitespace.
+- Two still filenames contain spaces: `Doorway and Other Things.png`, `In Motion.png`. They were left as published in `801bb82`. Renaming them would touch the owner's files. Markdown links to those names have to be the directory `stills/`, because the link checker stops at whitespace.
 - stills/.gitkeep (`7f52f9a`) is only a newline, and it is redundant once the PNGs exist. It was not deleted.
 - README.md line 3 calls the series an independent Epic Dark Fantasy animation series. The production-record overview calls the tone warm, romantic and magical. Both sentences are kept. They are not reconciled here.
 - The package overview had an HTML note asking for a public X account and a YouTube link. Both have been on README.md since `a75595f` (lines 6-9). The overview now points at that page instead of repeating the placeholder.

@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animepipe.local/schemas/mouth_job.schema.json",
+  "title": "MouthJob",
+  "description": "MouthSetRequest for one character and angle: which mouth shapes to render, on which backend, with locked camera, lighting and pose settings. Placeholder character ids only. Relative paths resolve against the directory containing this document.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "character_id",
+    "angle",
+    "shapes",
+    "backend",
+    "resolution",
+    "output_dir"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of this document format. Must be the integer 1."
+    },
+    "job_id": {
+      "$ref": "#/$defs/id"
+    },
+    "character_id": {
+      "$ref": "#/$defs/id",
+      "description": "Placeholder character id, e.g. placeholder_singer_a."
+    },
+    "angle": {
+      "$ref": "#/$defs/angle",
+      "description": "Angle rendered by this job. One job renders one character and angle so one backend owns the whole set."
+    },
+    "camera_id": {
+      "$ref": "#/$defs/id",
+      "description": "Saved camera name for the angle, e.g. cam_front or cam_three_quarter."
+    },
+    "shapes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/shape"
+      }
+    },
+    "backend": {
+      "$ref": "#/$defs/backend_request"
+    },
+    "allow_fallback": {
+      "type": "boolean",
+      "description": "Whether the other backend may be used after one retry, and only if its capability and license checks pass."
+    },
+    "mic_variant": {
+      "type": "boolean",
+      "description": "Render the microphone-in-front versions of the shapes."
+    },
+    "character_ref": {
+      "$ref": "#/$defs/character_ref"
+    },
+    "license_record": {
+      "$ref": "#/$defs/license_record"
+    },
+    "mapping_file": {
+      "$ref": "#/$defs/file_ref",
+      "description": "Shared shape-to-slider / shape-key mapping file."
+    },
+    "camera": {
+      "$ref": "#/$defs/camera"
+    },
+    "lighting": {
+      "$ref": "#/$defs/lighting"
+    },
+    "pose": {
+      "$ref": "#/$defs/pose"
+    },
+    "look": {
+      "$ref": "#/$defs/look"
+    },
+    "resolution": {
+      "$ref": "#/$defs/resolution"
+    },
+    "patch_size": {
+      "$ref": "#/$defs/patch_size",
+      "description": "Mouth patch size in pixels; identical for every shape of one character and angle."
+    },
+    "output_dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Relative paths resolve against the directory containing this document."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "closed",
+        "half",
+        "open",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "X"
+      ]
+    },
+    "angle": {
+      "type": "string",
+      "enum": [
+        "front",
+        "three_quarter",
+        "profile"
+      ]
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "blender_headless",
+        "cc4_rlpy"
+      ]
+    },
+    "backend_request": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "blender_headless",
+        "cc4_rlpy"
+      ],
+      "description": "auto (default when omitted) picks blender_headless if capable, else cc4_rlpy."
+    },
+    "file_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "character_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "CC4 project/character file (cc4_rlpy) or exported FBX / template .blend (blender_headless). Relative paths resolve against the directory containing this document."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cc4_project",
+            "cc4_character",
+            "fbx",
+            "blend"
+          ]
+        }
+      }
+    },
+    "license_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cc4_edition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "item_id",
+              "tier"
+            ],
+            "properties": {
+              "item_id": {
+                "$ref": "#/$defs/id"
+              },
+              "tier": {
+                "type": "string",
+                "enum": [
+                  "iContent",
+                  "Standard",
+                  "Enterprise",
+                  "own_made",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        },
+        "license_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Rights review record id."
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "camera_id": {
+          "$ref": "#/$defs/id"
+        },
+        "position": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "rotation_deg": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "lens_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "orthographic": {
+          "type": "boolean"
+        },
+        "ortho_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rig_id": {
+          "$ref": "#/$defs/id"
+        },
+        "settings_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "pose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pose_id": {
+          "$ref": "#/$defs/id"
+        },
+        "settings_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tone_steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outline_thickness_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "palette_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "patch_size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
