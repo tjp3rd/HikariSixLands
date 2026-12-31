@@ -31,6 +31,8 @@ raise ``MouthSetRenderError`` carrying that receipt.
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -427,11 +429,21 @@ def render_mouth_set(
     resumed: dict[str, tuple[int, Path]] = {}
     for _name in AUTO_ORDER:
         _marker = Path(request.work_dir) / request.job_id / f"{_name}_pending"
+        if _marker.is_symlink():
+            raise MouthSetError(f"pending marker must not be a symbolic link: {str(_marker)!r}")
         if _marker.is_file():
             _saved = _marker.read_text(encoding="utf-8").strip()
+            _matched = False
             for _i in range(1, MAX_ATTEMPTS + 1):
                 if _saved == f"{_name}_attempt{_i}":
                     resumed[_name] = (_i, Path(request.work_dir) / request.job_id / _saved)
+                    _matched = True
+                    break
+            if not _matched:
+                raise MouthSetError(
+                    f"unexpected pending marker in {str(_marker)!r}: {_saved!r}; "
+                    f"expected one of {_name}_attempt1..{_name}_attempt{MAX_ATTEMPTS}"
+                )
 
     def attempt_plan(name: str) -> list[tuple[int, Path]]:
         """Attempts for one backend; a resumed pending attempt keeps its directory
@@ -453,7 +465,20 @@ def render_mouth_set(
         base = Path(request.work_dir) / request.job_id
         if sig.work_dir.parent == base and sig.work_dir.name.startswith(f"{sig.backend}_attempt"):
             base.mkdir(parents=True, exist_ok=True)
-            (base / f"{sig.backend}_pending").write_text(sig.work_dir.name + "\n", encoding="utf-8")
+            marker_path = base / f"{sig.backend}_pending"
+            if marker_path.is_symlink():
+                raise MouthSetError(f"pending marker must not be a symbolic link: {str(marker_path)!r}")
+            fd, tmp_marker = tempfile.mkstemp(prefix=".pending-", suffix=".tmp", dir=str(base))
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                    fh.write(sig.work_dir.name + "\n")
+                    fh.flush()
+                    os.fsync(fh.fileno())
+                os.replace(tmp_marker, marker_path)
+            except BaseException:
+                if os.path.exists(tmp_marker):
+                    os.unlink(tmp_marker)
+                raise
         attempts.append(
             {
                 "backend": sig.backend,

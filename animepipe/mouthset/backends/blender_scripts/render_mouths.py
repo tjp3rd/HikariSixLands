@@ -24,6 +24,7 @@ import math
 import os
 import struct
 import sys
+import tempfile
 import zlib
 
 import bpy
@@ -51,11 +52,23 @@ def _sha256(path):
 
 
 def _write_json(path, payload):
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2, sort_keys=True)
-        fh.write("\n")
-    os.replace(tmp, path)
+    if os.path.islink(path):
+        raise JobError("refusing to write JSON to symbolic link: %r" % (path,))
+    parent = os.path.dirname(os.path.abspath(path))
+    if os.path.islink(parent):
+        raise JobError("refusing to write JSON into symbolic link directory: %r" % (parent,))
+    fd, tmp = tempfile.mkstemp(prefix=".blender-res-", suffix=".tmp", dir=parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=2, sort_keys=True)
+            fh.write("\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
 
 
 def list_shape_keys():
@@ -195,9 +208,7 @@ def choose_camera(scene, angle, cameras, camera_req):
         if obj is None or obj.type != "CAMERA" or obj.name not in scene.objects:
             raise JobError("camera %r for angle %r not found in the template scene" % (wanted, angle))
         return obj
-    if scene.camera is None:
-        raise JobError("template has no active camera and no camera is mapped for angle %r" % (angle,))
-    return scene.camera
+    raise JobError("no camera is mapped for angle %r (refusing to fall back to scene camera)" % (angle,))
 
 
 def apply_camera_overrides(cam, camera_req):
@@ -228,6 +239,9 @@ def apply_deterministic_settings(scene, width, height):
     render.use_motion_blur = False
     render.use_border = False
     render.use_stamp = False
+    render.use_compositing = False
+    render.use_sequencer = False
+    scene.use_nodes = False
     render.image_settings.file_format = "PNG"
     render.image_settings.color_mode = "RGBA"
     render.image_settings.color_depth = "8"

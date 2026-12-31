@@ -320,6 +320,8 @@ def write_atomic(path, data):
     try:
         with os.fdopen(fd, "wb") as stream:
             stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
         os.replace(temp, str(path))
     finally:
         if os.path.exists(temp):

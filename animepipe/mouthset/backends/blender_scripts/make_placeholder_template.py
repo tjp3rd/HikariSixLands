@@ -103,8 +103,11 @@ def build(out_path, options):
         text.write("import bpy\n\n\ndef _mark():\n    with open(%r, 'w') as fh:\n        fh.write('ran')\n\n\n_mark()\n" % marker)
         text.use_module = True
 
+    abs_out = os.path.abspath(out_path)
+    if (os.path.exists(abs_out) or os.path.islink(abs_out)) and not options.get("overwrite", False):
+        raise SystemExit(f"refusing to overwrite existing template {abs_out!r}; pass overwrite=true to replace")
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(out_path), check_existing=False)
+    bpy.ops.wm.save_as_mainfile(filepath=abs_out, check_existing=False)
     print("PLACEHOLDER_SAVED", os.path.abspath(out_path), engine)
 
 

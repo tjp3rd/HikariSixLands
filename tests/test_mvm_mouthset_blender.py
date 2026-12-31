@@ -90,7 +90,7 @@ def _write_json(path: Path, payload: object) -> Path:
 def _build_template(directory: Path, name: str = "template", **options: object) -> Path:
     assert BLENDER is not None
     out = directory / f"{name}.blend"
-    args = [BLENDER, "-b", "--factory-startup", "-P", str(PLACEHOLDER_SCRIPT), "--", str(out)]
+    args = [BLENDER, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(PLACEHOLDER_SCRIPT), "--", str(out)]
     if options:
         args.append(str(_write_json(directory / f"{name}_options.json", options)))
     proc = subprocess.run(

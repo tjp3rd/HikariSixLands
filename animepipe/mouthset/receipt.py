@@ -125,14 +125,22 @@ def validate_receipt(receipt: Mapping[str, Any]) -> None:
 
 
 def write_receipt(path: str | Path, receipt: Mapping[str, Any]) -> Path:
-    """Validate and atomically write a receipt."""
+    """Validate and atomically write a receipt, refusing symlinked paths or parent dirs."""
     validate_receipt(receipt)
     dest = Path(path)
+    if dest.is_symlink():
+        raise ReceiptError(f"receipt path must not be a symbolic link: {str(dest)!r}")
+    # Check immediate parent and any receipts/ ancestor for symlinks.
+    for ancestor in (dest.parent, dest.parent.parent):
+        if ancestor.is_symlink():
+            raise ReceiptError(f"receipt directory must not be a symbolic link: {str(ancestor)!r}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".receipt-", suffix=".tmp", dir=str(dest.parent))
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             fh.write(dump_receipt(receipt))
+            fh.flush()
+            os.fsync(fh.fileno())
         os.replace(tmp, dest)
     except BaseException:
         if os.path.exists(tmp):

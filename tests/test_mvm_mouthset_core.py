@@ -570,7 +570,8 @@ def test_anchor_registration_spaces(tmp_path: Path) -> None:
         box, mouth_center=CENTER, coordinate_space="base_still_px", base_still=still
     )
     assert px["mouth_center"] == {"x": float(CENTER[0]), "y": float(CENTER[1])}
-    assert px["mouth_box"]["x"] == box.x
+    assert px["mouth_box"]["x"] == float(CENTER[0])
+    assert px["mouth_box"]["y"] == float(CENTER[1])
     norm = post.register_anchors(
         box,
         mouth_center=CENTER,

@@ -344,7 +344,9 @@ def register_anchors(
       render mouth centre, i.e. renders at the base still's resolution and framing).
     - ``base_still_normalized``: fractions of the base still, within [0, 1].
 
-    ``mouth_box`` is the patch rectangle; x/y are its top-left corner.
+    ``mouth_box`` uses centre coordinates (x, y = centre; w, h = size) to match
+    ``puppet.mouth_box`` in ``shot_contract.schema.json`` and
+    ``animepipe/puppet_2d/renderer.py`` (_feature_box / _draw_mouth).
     """
     if coordinate_space not in COORDINATE_SPACES:
         raise PostError(f"unknown coordinate_space {coordinate_space!r}")
@@ -353,7 +355,7 @@ def register_anchors(
     if coordinate_space == "patch_px":
         anchors = {
             "mouth_center": {"x": box.w // 2, "y": box.h // 2},
-            "mouth_box": {"x": 0, "y": 0, "w": box.w, "h": box.h},
+            "mouth_box": {"x": box.w // 2, "y": box.h // 2, "w": box.w, "h": box.h},
             "coordinate_space": "patch_px",
         }
     else:
@@ -363,11 +365,10 @@ def register_anchors(
             bx, by = (float(v) for v in base_mouth_center)
         else:
             bx, by = float(cx), float(cy)
-        left, top = bx - box.w // 2, by - box.h // 2
         if coordinate_space == "base_still_px":
             anchors = {
                 "mouth_center": {"x": bx, "y": by},
-                "mouth_box": {"x": left, "y": top, "w": box.w, "h": box.h},
+                "mouth_box": {"x": bx, "y": by, "w": box.w, "h": box.h},
                 "coordinate_space": "base_still_px",
             }
         else:
@@ -377,8 +378,8 @@ def register_anchors(
             vals = {
                 "cx": bx / sw,
                 "cy": by / sh,
-                "x": left / sw,
-                "y": top / sh,
+                "x": bx / sw,
+                "y": by / sh,
                 "w": box.w / sw,
                 "h": box.h / sh,
             }

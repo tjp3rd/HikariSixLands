@@ -76,12 +76,34 @@ def set_dir(pack_dir: str | Path, character_id: str, angle: str, mic_variant: bo
     return base / "mic" if mic_variant else base
 
 
+def _reject_symlink_chain(root: Path, target: Path) -> None:
+    root_abs = Path(os.path.abspath(root))
+    target_abs = Path(os.path.abspath(target))
+    if root_abs.is_symlink():
+        raise PackWriteError(f"pack directory is a symbolic link: {str(root_abs)!r}")
+    try:
+        rel = target_abs.relative_to(root_abs)
+    except ValueError as exc:
+        raise PackWriteError(f"path {str(target)!r} escapes pack {str(root)!r}") from exc
+    cur = root_abs
+    for part in rel.parts:
+        cur = cur / part
+        if cur.is_symlink():
+            raise PackWriteError(f"symbolic link not allowed in pack path: {str(cur)!r}")
+
+
 def _atomic_write(path: Path, data: bytes) -> None:
+    if path.is_symlink():
+        raise PackWriteError(f"symbolic link not allowed: {str(path)!r}")
+    if path.parent.is_symlink():
+        raise PackWriteError(f"symbolic link directory not allowed: {str(path.parent)!r}")
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix=".mouthset-", suffix=".tmp", dir=str(path.parent))
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):
@@ -121,8 +143,16 @@ def _existing_backends(pack: Path, character_id: str, angle: str) -> dict[str, s
     return found
 
 
-def _update_pack_manifest(pack: Path, entries: Mapping[str, str], license_ref: str | None) -> Path:
+def _update_pack_manifest(
+    pack: Path,
+    entries: Mapping[str, str],
+    license_ref: str | None,
+    *,
+    removed: tuple[str, ...] = (),
+) -> Path:
     path = pack / PACK_MANIFEST_NAME
+    if path.is_symlink():
+        raise PackWriteError(f"symbolic link not allowed: {str(path)!r}")
     doc: dict[str, Any] = {}
     if path.exists():
         try:
@@ -140,6 +170,8 @@ def _update_pack_manifest(pack: Path, entries: Mapping[str, str], license_ref: s
             "existing manifest.json file table is not an object keyed by path; refusing to rewrite it"
         )
     files = dict(files)
+    for stale_rel in removed:
+        files.pop(stale_rel, None)
     for rel in sorted(entries):
         old = files.get(rel)
         entry = dict(old) if isinstance(old, dict) else {}
@@ -215,10 +247,14 @@ def write_mouth_set(
                 raise PackWriteError(
                     f"{shape}: patch size {img.size[0]}x{img.size[1]} differs from {pw}x{ph}"
                 )
+    _reject_symlink_chain(pack, target)
+    _reject_symlink_chain(pack, target / MANIFEST_NAME)
+    expected_names: set[str] = set()
     for shape in ordered:
         data = patches[shape]
         name = shape_filename(shape)
-        _atomic_write(target / name, data)
+        expected_names.add(name)
+        _reject_symlink_chain(pack, target / name)
         digest = sha256_bytes(data)
         entry: dict[str, Any] = {
             "name": name,
@@ -255,13 +291,29 @@ def write_mouth_set(
         manifest["license_ref"] = license_ref
     if camera_id:
         manifest["camera_id"] = camera_id
+    # Validate mouth_set.json BEFORE writing any patch PNGs so a failed run
+    # leaves zero partial PNGs on disk.
     errors = manifest_errors(manifest)
     if errors:
         raise PackWriteError("mouth_set.json fails mouthset_manifest schema: " + "; ".join(errors))
+
+    owned_names = {shape_filename(s) for s in SHAPES}
+    removed_rels: list[str] = []
+    if target.is_dir():
+        for existing in list(target.iterdir()):
+            if existing.name in owned_names and existing.name not in expected_names:
+                if existing.is_symlink():
+                    raise PackWriteError(f"symbolic link not allowed in pack: {str(existing)!r}")
+                existing.unlink()
+                removed_rels.append(existing.relative_to(pack).as_posix())
+
+    for shape in ordered:
+        _atomic_write(target / shape_filename(shape), patches[shape])
     manifest_path = target / MANIFEST_NAME
-    _atomic_write(manifest_path, dump_json(manifest))
-    pack_entries[manifest_path.relative_to(pack).as_posix()] = sha256_bytes(manifest_path.read_bytes())
-    pack_manifest = _update_pack_manifest(pack, pack_entries, license_ref)
+    manifest_bytes = dump_json(manifest)
+    _atomic_write(manifest_path, manifest_bytes)
+    pack_entries[manifest_path.relative_to(pack).as_posix()] = sha256_bytes(manifest_bytes)
+    pack_manifest = _update_pack_manifest(pack, pack_entries, license_ref, removed=tuple(removed_rels))
     return PackWriteResult(
         set_dir=target,
         manifest_path=manifest_path,

@@ -41,6 +41,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 import stat
 from pathlib import Path
 
@@ -131,8 +132,8 @@ def check_license(license_record: object) -> tuple[bool, str]:
     if not isinstance(license_record, dict) or not license_record:
         return False, "license_record missing or empty"
     items = license_record.get("items")
-    if not isinstance(items, list):
-        return False, "license_record.items missing"
+    if not isinstance(items, list) or not items:
+        return False, "license_record.items missing or empty"
     for index, item in enumerate(items):
         if not isinstance(item, dict):
             return False, f"license_record.items[{index}] is not an object"
@@ -247,13 +248,30 @@ class BlenderHeadlessBackend:
         return version, ".".join(str(v) for v in version), ""
 
     def _run_job(self, blender: str, template: Path, work_dir: Path, job: dict, timeout_s: float) -> dict:
+        if work_dir.is_symlink():
+            raise BlenderBackendError(f"work_dir must not be a symbolic link: {str(work_dir)!r}")
         work_dir.mkdir(parents=True, exist_ok=True)
         job_path = work_dir / f"blender_job_{job['mode']}.json"
         result_path = work_dir / f"blender_result_{job['mode']}.json"
+        if job_path.is_symlink():
+            raise BlenderBackendError(f"job file path must not be a symbolic link: {str(job_path)!r}")
+        if result_path.is_symlink():
+            raise BlenderBackendError(f"result file path must not be a symbolic link: {str(result_path)!r}")
         if result_path.exists():
             result_path.unlink()
         job = dict(job, result_path=str(result_path))
-        job_path.write_text(json.dumps(job, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        payload = (json.dumps(job, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        fd, tmp_job = tempfile.mkstemp(prefix=".blender-job-", suffix=".tmp", dir=str(work_dir))
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(payload)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp_job, job_path)
+        except BaseException:
+            if os.path.exists(tmp_job):
+                os.unlink(tmp_job)
+            raise
         cmd = self.build_command(blender, template, job_path)
         proc = self._run(cmd, timeout_s)
         result: object = None
@@ -361,7 +379,7 @@ class BlenderHeadlessBackend:
             unmapped = [s for s in shapes if s not in mapping["shapes"]]
             if unmapped:
                 reasons.append("mapping has no entry for shapes: " + ", ".join(unmapped))
-            elif checks["software"] and template_ok and blender is not None and template is not None:
+            elif checks["software"] and license_ok and template_ok and blender is not None and template is not None:
                 required = sorted({k for s in shapes for k in mapping["shapes"][s]})
                 try:
                     listing = self._run_job(
