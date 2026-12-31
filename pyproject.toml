@@ -26,6 +26,7 @@ include = ["animepipe*"]
 "animepipe.contract" = ["schemas/*.json"]
 "animepipe.performance" = ["data/*.json"]
 "animepipe.lipsync" = ["data/*.json"]
+"animepipe.mouthset.backends" = ["cc4_scripts/*.py", "blender_scripts/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
