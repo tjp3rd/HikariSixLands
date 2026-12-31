@@ -30,6 +30,12 @@ def _req(route_kind: str = "blueprint", **kw) -> RoutingRequest:
 # --- default routing -------------------------------------------------------
 
 
+def test_short_blueprint_without_provider_is_not_routed_to_kling():
+    decision = select_skin_provider(_req(duration_s=1.5))
+    assert decision.provider_id != "kling"
+    assert decision.provider_id == "grok_imagine"
+
+
 def test_default_blueprint_routes_to_kling_manual_handoff():
     decision = select_skin_provider(_req("blueprint"))
     assert decision.provider_id == "kling"

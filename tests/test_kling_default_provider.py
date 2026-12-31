@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from animepipe.adapter.brief_intake import compile_brief_to_shot_contract, validate_brief_request
 from animepipe.cli import _build_skin_provider
 from animepipe.contract.scaffold import build_shot_contract
 from animepipe.contract.validation_gate import ValidationGate
@@ -22,12 +23,18 @@ from animepipe.skinning.ingest import (
     resolve_provider,
 )
 from animepipe.skinning.kling_provider import KlingProvider
+from animepipe.skinning.prompt_compiler import compile_structured_prompt
 from animepipe.skinning.provider import GrokImagineProvider
 from animepipe.skinning.provider_router import RoutingRequest, select_skin_provider
 from animepipe.skinning.registry import get_skin_provider
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE_BRIDGE = ROOT / "tests" / "fixtures" / "synthetic_3shot" / "shot_02_bridge.json"
+FIXTURE_DIR = ROOT / "tests" / "fixtures" / "synthetic_3shot"
+FIXTURE_SHOTS = (
+    FIXTURE_DIR / "shot_01_dialogue.json",
+    FIXTURE_DIR / "shot_02_bridge.json",
+    FIXTURE_DIR / "shot_03_hold.json",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -117,7 +124,7 @@ def test_validation_gate_omitted_provider_backward_compat_and_kling_default():
     grok_legacy = _blueprint_contract(control_mode="image_to_video", image="hero.png")
     grok_legacy["blueprint"].pop("provider", None)
     omitted = gate.validate_shot_contract(grok_legacy)
-    assert any("provider" in e and "required" in e for e in omitted.errors)
+    assert omitted.passed, omitted.errors
     assert resolve_provider(grok_legacy) == "grok_imagine"
 
     grok_named = _blueprint_contract(
@@ -138,7 +145,10 @@ def test_validation_gate_omitted_provider_backward_compat_and_kling_default():
     omitted_kling_mode = _blueprint_contract(control_mode="start_end_frame")
     omitted_kling_mode["blueprint"].pop("provider", None)
     omitted_kling_mode["duration_s"] = 2.0
-    assert resolve_provider(omitted_kling_mode) == "kling"
+    assert resolve_provider(omitted_kling_mode) == "grok_imagine"
+    omitted_short = gate.validate_shot_contract(omitted_kling_mode)
+    assert omitted_short.passed is False
+    assert any("start_end_frame" in e and "image_to_video" in e for e in omitted_short.errors)
 
 
 def test_fallback_and_triage_use_shared_omitted_provider_rule():
@@ -202,9 +212,99 @@ def test_router_blueprint_defaults_to_kling_hero_frame_stays_grok():
 
 
 def test_synthetic_fixture_keeps_explicit_grok_imagine():
-    doc = json.loads(FIXTURE_BRIDGE.read_text(encoding="utf-8"))
-    assert doc["blueprint"]["provider"] == "grok_imagine"
-    assert resolve_provider(doc) == "grok_imagine"
+    docs = [json.loads(path.read_text(encoding="utf-8")) for path in FIXTURE_SHOTS]
+    assert [doc["shot_id"] for doc in docs] == [
+        "syn_shot_01_dialogue",
+        "syn_shot_02_bridge",
+        "syn_shot_03_hold",
+    ]
+    assert docs[0]["route"] == "PuppetRoute"
+    assert docs[2]["route"] == "PuppetRoute"
+    assert docs[1]["blueprint"]["provider"] == "grok_imagine"
+    assert resolve_provider(docs[1]) == "grok_imagine"
+    gate = ValidationGate()
+    for doc in docs:
+        result = gate.validate_shot_contract(doc)
+        assert result.passed, result.errors
+
+
+def test_short_blueprint_router_request_is_not_kling():
+    decision = select_skin_provider(
+        RoutingRequest(
+            route_kind="blueprint",
+            needs_control_pass=False,
+            duration_s=1.5,
+            width=1920,
+            height=1080,
+        )
+    )
+    assert decision.provider_id != "kling"
+    assert decision.provider_id == "grok_imagine"
+
+
+def test_legacy_one_second_bridge_without_provider_validates_and_compiles():
+    contract = _blueprint_contract(
+        control_mode="image_to_video",
+        image="hero.png",
+        gap_bridge_s=1.0,
+    )
+    contract["duration_s"] = 1.0
+    contract["blueprint"].pop("provider", None)
+    assert resolve_provider(contract) == "grok_imagine"
+    gate = ValidationGate()
+    result = gate.validate_shot_contract(contract)
+    assert result.passed, result.errors
+    provider = _build_skin_provider(contract)
+    assert isinstance(provider, GrokImagineProvider)
+    spec = provider.compile_handoff_spec(contract)
+    assert spec["provider"] == "grok_imagine"
+    assert spec["execution_mode"] == "manual_handoff"
+    assert spec["cost_usd"] == 0.0
+
+
+def test_three_second_kling_bridge_validates_and_compiles():
+    contract = _blueprint_contract(provider="kling", control_mode="start_end_frame")
+    contract["duration_s"] = 3.0
+    gate = ValidationGate()
+    result = gate.validate_shot_contract(contract)
+    assert result.passed, result.errors
+    provider = _build_skin_provider(contract)
+    assert isinstance(provider, KlingProvider)
+    spec = provider.compile_handoff_spec(contract)
+    assert spec["provider"] == "kling"
+    assert spec["cost_usd"] == 0.0
+
+
+def test_brief_intake_short_blueprint_defaults_and_explicit_kling_floor():
+    omitted = compile_brief_to_shot_contract(
+        {"route": "BlueprintRoute", "duration_s": 1.5, "prompt": "short bridge"}
+    )
+    assert omitted["blueprint"]["provider"] == "grok_imagine"
+    assert omitted["duration_s"] == 1.5
+    assert ValidationGate().validate_shot_contract(omitted).passed
+
+    defaulted = compile_brief_to_shot_contract({"route": "BlueprintRoute", "prompt": "default"})
+    assert defaulted["blueprint"]["provider"] == "kling"
+    assert defaulted["duration_s"] == 3.0
+
+    rejected = validate_brief_request(
+        {"route": "BlueprintRoute", "duration_s": 1.5, "provider": "kling"}
+    )
+    assert rejected.accepted is False
+    assert any("Kling minimum 3 s" in e for e in rejected.errors)
+
+
+def test_prompt_compiler_omitted_provider_uses_shared_rule():
+    grok_legacy = _blueprint_contract(control_mode="image_to_video", prompt="legacy grok")
+    grok_legacy["blueprint"].pop("provider", None)
+    compiled = compile_structured_prompt(grok_legacy, strict=False)
+    assert compiled.provider == "grok_imagine"
+
+    short = _blueprint_contract(control_mode="image_to_video", prompt="short", image="hero.png")
+    short["blueprint"].pop("provider", None)
+    short["duration_s"] = 1.5
+    compiled_short = compile_structured_prompt(short, strict=False)
+    assert compiled_short.provider == "grok_imagine"
 
 
 def test_paid_gates_stay_closed_for_default_kling():

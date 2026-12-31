@@ -104,6 +104,7 @@ def test_registry_matches_provider_definitions():
         ({"blueprint": {"control_mode": "image_to_video"}}, "grok_imagine"),
         ({"blueprint": {"control_mode": "pinned_keyframes"}}, "grok_imagine"),
         ({"blueprint": {"control_mode": "start_end_frame"}}, "kling"),
+        ({"duration_s": 1.5, "blueprint": {"control_mode": "start_end_frame"}}, "grok_imagine"),
         ({"control_mode": "ref_image"}, "kling"),
         ({"blueprint": {"provider": "kling"}}, "kling"),
         ({"skinning": {"provider": "kling"}}, "kling"),
