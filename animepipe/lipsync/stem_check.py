@@ -82,13 +82,29 @@ def absolute(path: Path) -> Path:
 
 
 def store_path(path: Path, base: Path, where: str) -> str:
+    base_abs = absolute(base)
+    if base_abs.is_symlink():
+        raise SongSidecarError(f"{where}: base directory is a symbolic link: {str(base_abs)!r}")
+    target_abs = absolute(path)
     try:
-        relative = os.path.relpath(absolute(path), absolute(base))
+        relative = os.path.relpath(target_abs, base_abs)
     except ValueError as exc:
         raise SongSidecarError(
             f"{where}: cannot store {str(path)!r} relative to {str(base)!r}"
         ) from exc
-    text = Path(relative).as_posix()
+    rel_path = Path(relative)
+    if ".." in rel_path.parts:
+        raise SongSidecarError(
+            f"{where}: parent traversal ('..') is not allowed in stored sidecar path: {rel_path.as_posix()!r}"
+        )
+    cur = base_abs
+    for part in rel_path.parts:
+        if part in ("", "."):
+            continue
+        cur = cur / part
+        if cur.is_symlink():
+            raise SongSidecarError(f"{where}: symbolic link not allowed in path: {str(cur)!r}")
+    text = rel_path.as_posix()
     if "\\" in text or _DRIVE.match(text):
         raise SongSidecarError(f"{where}: path is not portable: {text!r}")
     return text

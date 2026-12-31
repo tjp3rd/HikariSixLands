@@ -110,3 +110,29 @@ def test_cc4_prepare_is_gated_by_registry_in_production_mode(tmp_path: Path):
     with pytest.raises(cc4_rlpy.CC4Error, match="registry:"):
         backend.prepare(req)
     assert not req.work_dir.exists()
+
+
+def test_stem_check_store_path_rejects_dotdot_and_symlinked_subdirs(tmp_path: Path):
+    base = tmp_path / "project"
+    base.mkdir()
+    outside = tmp_path / "outside.wav"
+    outside.write_bytes(b"RIFF")
+
+    with pytest.raises(SongSidecarError, match="parent traversal"):
+        store_path(outside, base, "master_audio.path")
+
+    if os.name == "posix":
+        real_dir = tmp_path / "real_audio"
+        real_dir.mkdir()
+        real_file = real_dir / "track.wav"
+        real_file.write_bytes(b"RIFF")
+        link_dir = base / "audio_link"
+        link_dir.symlink_to(real_dir)
+        with pytest.raises(SongSidecarError, match="symbolic link"):
+            store_path(link_dir / "track.wav", base, "master_audio.path")
+
+        real_sub = base / "audio"
+        real_sub.mkdir()
+        ok_file = real_sub / "master.wav"
+        ok_file.write_bytes(b"RIFF")
+        assert store_path(ok_file, base, "master_audio.path") == "audio/master.wav"

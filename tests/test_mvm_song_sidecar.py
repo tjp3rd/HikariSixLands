@@ -231,11 +231,11 @@ def test_full_sidecar_stores_file_hashes_and_relative_paths(song, monkeypatch):
     other = song["root"] / "other"
     other.mkdir()
     monkeypatch.chdir(other)
-    saved = other / "sidecar.json"
-    doc2 = full(song, base_dir=other)
-    assert doc2["master_audio"]["path"] == "../audio/master.wav"
-    saved.write_text(serialize_song_sidecar(doc2), encoding="utf-8")
-    assert load_song_sidecar(saved) == doc2
+    with pytest.raises(SongSidecarError, match="parent traversal"):
+        full(song, base_dir=other)
+    saved = song["root"] / "sidecar.json"
+    saved.write_text(serialize_song_sidecar(doc), encoding="utf-8")
+    assert load_song_sidecar(saved) == doc
 
 
 def test_output_is_deterministic_and_sorted(song):
