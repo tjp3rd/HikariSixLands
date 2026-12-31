@@ -223,9 +223,14 @@ def _apply_rung(contract: dict, rung: int) -> dict:
 
     if rung in (RUNG_BLUEPRINT, RUNG_GAP_BRIDGE):
         c["route"] = "BlueprintRoute"
-        from animepipe.skinning.ingest import resolve_provider
+        from animepipe.skinning.ingest import resolve_provider, validate_provider_control_mode
 
         provider = resolve_provider(c)
+        mode = bp.get("control_mode") or c.get("control_mode")
+        if mode is not None:
+            mode_error = validate_provider_control_mode(provider, str(mode))
+            if mode_error is not None:
+                raise ValueError(mode_error)
         bp["provider"] = provider
         bp.setdefault("execution_mode", "manual_handoff")
         bp.setdefault("control_mode", PROVIDER_CONTROL_DEFAULTS.get(provider, "pinned_keyframes"))

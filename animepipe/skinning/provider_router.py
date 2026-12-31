@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from animepipe.provider_defaults import KLING_PROVIDER
+from animepipe.provider_defaults import KLING_MIN_DURATION_S, KLING_PROVIDER
 from animepipe.skinning.ingest import default_provider_for_omitted
 from animepipe.skinning.registry import (
     SHOT_CONTRACT_MAX_DURATION_S,
@@ -222,6 +222,8 @@ def _ineligible_reason(provider_id: str, request: RoutingRequest) -> str | None:
             return f"{provider_id} does not serve route_kind {request.route_kind!r}"
         if request.needs_control_pass and not _supports_control_pass(provider_id):
             return f"{provider_id} does not provide a control pass"
+        if request.control_mode is not None:
+            return f"{provider_id} does not support control_mode {request.control_mode!r}"
         return None
     caps = get_provider_capabilities(provider_id)
     if not caps.default_free_tier:
@@ -233,6 +235,13 @@ def _ineligible_reason(provider_id: str, request: RoutingRequest) -> str | None:
         )
     if request.needs_control_pass and not _supports_control_pass(provider_id):
         return f"{provider_id} does not support a control pass"
+    if (
+        request.control_mode is not None
+        and request.control_mode not in caps.supported_control_modes
+    ):
+        return (
+            f"{provider_id} does not support control_mode {request.control_mode!r}"
+        )
     if (
         provider_id == KLING_PROVIDER
         and request.preferred_provider is None
@@ -289,6 +298,17 @@ def select_skin_provider(
             reasons.append(f"skipped {reason}")
     if not eligible:
         detail = "; ".join(reasons) if reasons else "no candidate providers are available"
+        if request.control_mode is not None:
+            owners = [
+                name
+                for name in list_skin_providers()
+                if request.control_mode in get_provider_capabilities(name).supported_control_modes
+            ]
+            if owners == [KLING_PROVIDER] and request.duration_s < KLING_MIN_DURATION_S:
+                raise ValueError(
+                    f"control_mode {request.control_mode!r} requires Kling, "
+                    f"and Kling's minimum is {KLING_MIN_DURATION_S:g} s"
+                )
         raise ValueError(f"no $0-safe provider can serve this request: {detail}")
 
     chosen = eligible[0]

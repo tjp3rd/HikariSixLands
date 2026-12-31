@@ -36,6 +36,22 @@ def test_short_blueprint_without_provider_is_not_routed_to_kling():
     assert decision.provider_id == "grok_imagine"
 
 
+@pytest.mark.parametrize(
+    "control_mode",
+    ["ref_image", "start_end_frame", "video_to_video", "motion_control"],
+)
+def test_short_kling_only_control_mode_raises(control_mode):
+    with pytest.raises(ValueError, match=r"requires Kling, and Kling's minimum is 3 s"):
+        select_skin_provider(_req(duration_s=1.0, control_mode=control_mode))
+
+
+@pytest.mark.parametrize("control_mode", ["image_to_video", "pinned_keyframes"])
+def test_short_grok_control_mode_routes_to_grok_imagine(control_mode):
+    decision = select_skin_provider(_req(duration_s=1.0, control_mode=control_mode))
+    assert decision.provider_id == "grok_imagine"
+    assert decision.mode == "manual_handoff"
+
+
 def test_default_blueprint_routes_to_kling_manual_handoff():
     decision = select_skin_provider(_req("blueprint"))
     assert decision.provider_id == "kling"

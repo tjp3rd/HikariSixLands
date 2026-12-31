@@ -174,6 +174,17 @@ def test_fallback_and_triage_use_shared_omitted_provider_rule():
     assert audit["provider"] == "kling"
 
 
+def test_fallback_rejects_short_kling_mode_with_omitted_provider():
+    contract = {
+        "shot_id": "short_kling_mode",
+        "route": "BlueprintRoute",
+        "duration_s": 1.0,
+        "blueprint": {"control_mode": "start_end_frame"},
+    }
+    with pytest.raises(ValueError, match="start_end_frame"):
+        select_fallback_rung(contract)
+
+
 def test_scaffold_blueprint_defaults_to_kling_manual_handoff():
     contract = build_shot_contract("shot_new", "BlueprintRoute")
     assert contract["blueprint"]["provider"] == "kling"
