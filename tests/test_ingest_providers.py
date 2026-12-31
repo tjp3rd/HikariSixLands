@@ -86,7 +86,8 @@ def _assert_portable(result, run: Path, tmp_path: Path) -> None:
 # Registry and provider resolution
 # --------------------------------------------------------------------------- #
 def test_registry_matches_provider_definitions():
-    assert ingest.DEFAULT_PROVIDER == "grok_imagine"
+    assert ingest.DEFAULT_PROVIDER == "kling"
+    assert ingest.GROK_PROVIDER == "grok_imagine"
     assert ingest.PROVIDER_CONTROL_MODES["grok_imagine"] == ("image_to_video", "pinned_keyframes")
     assert ingest.PROVIDER_CONTROL_MODES["kling"] == KLING_MODES
     assert KLING_MODES == ("ref_image", "start_end_frame", "video_to_video", "motion_control")
@@ -99,8 +100,11 @@ def test_registry_matches_provider_definitions():
 @pytest.mark.parametrize(
     ("contract", "expected"),
     [
-        ({}, "grok_imagine"),
+        ({}, "kling"),
         ({"blueprint": {"control_mode": "image_to_video"}}, "grok_imagine"),
+        ({"blueprint": {"control_mode": "pinned_keyframes"}}, "grok_imagine"),
+        ({"blueprint": {"control_mode": "start_end_frame"}}, "kling"),
+        ({"control_mode": "ref_image"}, "kling"),
         ({"blueprint": {"provider": "kling"}}, "kling"),
         ({"skinning": {"provider": "kling"}}, "kling"),
         ({"provider": "kling"}, "kling"),
@@ -164,11 +168,11 @@ def test_grok_rejects_kling_modes(tmp_path, mode):
 
 
 @needs_ffmpeg
-def test_no_provider_keeps_v0_behaviour_for_kling_mode(tmp_path):
+def test_no_provider_with_kling_mode_resolves_to_kling(tmp_path):
     clip = _make_clip(tmp_path / "c.mp4")
-    r = ingest.ingest_clip({"control_mode": "ref_image"}, clip, tmp_path / "run")
-    assert r.passed is False
-    assert any("unsupported or missing control_mode" in e for e in r.errors)
+    r = ingest.ingest_clip({"shot_id": "S01", "control_mode": "ref_image"}, clip, tmp_path / "run")
+    assert r.passed is True, r.errors
+    assert r.control_mode == "ref_image"
 
 
 # --------------------------------------------------------------------------- #
