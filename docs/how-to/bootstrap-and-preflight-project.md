@@ -76,7 +76,7 @@ print(effective, validate_project_config(effective))
 | `fps` | `24` | Frames per second. |
 | `width` / `height` | `1920` / `1080` | Frame size in pixels. |
 | `default_route` | `PuppetRoute` | `PuppetRoute` or `BlueprintRoute`. |
-| `skin_provider` | `grok_imagine` | Default `SkinProvider` for `Skinning`. |
+| `skin_provider` | `kling` | Default `SkinProvider` for `Skinning`. |
 | `allow_paid` | `False` | Must stay `False`. |
 | `max_workers` | `1` | Parallel workers. |
 | `budget_usd_cap` | `0.0` | Must stay `0.0`. |

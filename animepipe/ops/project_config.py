@@ -39,6 +39,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from animepipe.provider_defaults import KLING_PROVIDER
+
 CONFIG_FORMAT = "animepipe-project-config"
 LEGACY_BOOTSTRAP_FORMAT = "animepipe-project"
 CONFIG_VERSION = 1
@@ -78,7 +80,7 @@ class ProjectConfig:
     width: int = 1920
     height: int = 1080
     default_route: str = "PuppetRoute"
-    skin_provider: str = "grok_imagine"
+    skin_provider: str = KLING_PROVIDER
     allow_paid: bool = False
     max_workers: int = 1
     budget_usd_cap: float = 0.0

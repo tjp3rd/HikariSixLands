@@ -223,7 +223,14 @@ def _apply_rung(contract: dict, rung: int) -> dict:
 
     if rung in (RUNG_BLUEPRINT, RUNG_GAP_BRIDGE):
         c["route"] = "BlueprintRoute"
-        provider = str(bp.get("provider") or "grok_imagine")
+        from animepipe.skinning.ingest import resolve_provider, validate_provider_control_mode
+
+        provider = resolve_provider(c)
+        mode = bp.get("control_mode") or c.get("control_mode")
+        if mode is not None:
+            mode_error = validate_provider_control_mode(provider, str(mode))
+            if mode_error is not None:
+                raise ValueError(mode_error)
         bp["provider"] = provider
         bp.setdefault("execution_mode", "manual_handoff")
         bp.setdefault("control_mode", PROVIDER_CONTROL_DEFAULTS.get(provider, "pinned_keyframes"))
@@ -356,8 +363,9 @@ def triage_or_fallback(
     if resolved not in VALID_FAILURE_CATEGORIES:
         raise ValueError(f"unsupported failure category {resolved!r}")
     trigger = _normalize_trigger(trigger_hash)
-    bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
-    cur_provider = str(bp.get("provider") or "grok_imagine")
+    from animepipe.skinning.ingest import resolve_provider
+
+    cur_provider = resolve_provider(contract)
 
     if resolved == FAILURE_CATEGORY_PROMPT_TRIAGE:
         return copy.deepcopy(contract), {

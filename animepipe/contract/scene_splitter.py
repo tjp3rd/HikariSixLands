@@ -378,6 +378,15 @@ def _split_contract(
         part_frames = sizes[k]
         part_dur = _seconds(part_frames, fps)
         c["duration_s"] = part_dur
+        bp = c.get("blueprint") if isinstance(c.get("blueprint"), dict) else None
+        if (
+            isinstance(bp, dict)
+            and bp.get("provider") == "kling"
+            and part_dur < 3.0
+        ):
+            warnings.append(
+                f"kling_duration: {new_id} duration_s {part_dur} is under the Kling minimum 3 s"
+            )
         start_s = starts[k] / fps
         post = c["post"]
         for key in ("hit_stop", "impact_flash"):
@@ -454,7 +463,9 @@ def _apply_carry(
             )
     previous = bp.get("image") if isinstance(bp.get("image"), str) else None
     bp["image"] = carried
-    if bp.get("provider", "grok_imagine") == "grok_imagine" and bp.get("control_mode") == "image_to_video":
+    from animepipe.skinning.ingest import resolve_provider
+
+    if resolve_provider(nxt) == "grok_imagine" and bp.get("control_mode") == "image_to_video":
         for key in ("last_frame", "keyframes", "reference_images"):
             value = bp.get(key)
             if value not in (None, [], ""):
@@ -463,7 +474,7 @@ def _apply_carry(
                 )
             if key in bp:
                 bp[key] = None if key == "last_frame" else []
-    if bp.get("provider") == "kling" and "hero_frame" in bp:
+    if resolve_provider(nxt) == "kling" and "hero_frame" in bp:
         bp["hero_frame"] = carried
     return HeroFrameCarry(prev["shot_id"], nxt["shot_id"], carried, previous, True)
 
@@ -569,8 +580,18 @@ def split_scene_to_shots(
     for contract in result.shot_contracts:
         res = gate.validate_shot_contract(contract, check_files=False)
         if not res.passed:
+            detail = "; ".join(res.errors)
+            bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
+            duration = contract.get("duration_s")
+            if (
+                bp.get("provider") == "kling"
+                and isinstance(duration, (int, float))
+                and not isinstance(duration, bool)
+                and float(duration) < 3.0
+            ):
+                detail += "; Kling minimum 3 s"
             raise SceneSplitError(
-                f"emitted ShotContract {contract.get('shot_id')!r} is invalid: " + "; ".join(res.errors)
+                f"emitted ShotContract {contract.get('shot_id')!r} is invalid: " + detail
             )
     beat_check = gate.validate_beat_sheet(
         {

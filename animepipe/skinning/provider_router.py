@@ -6,8 +6,12 @@ duration, frame size) and a fixed provider table:
 
 * `puppet` shots use the built-in deterministic 2D puppet renderer
   (`puppet_2d`, mode `local_deterministic`).
-* `blueprint` and `hero_frame` shots default to the primary registered
-  SkinProvider `grok_imagine` in `manual_handoff` mode (the $0 default).
+* `blueprint` shots default to the primary video SkinProvider `kling`, then
+  `grok_imagine`, in `manual_handoff` mode (the $0 default). When no provider
+  is named, Kling is skipped if the shared omitted-provider rule selects
+  `grok_imagine` (Grok-only `control_mode`, or duration under 3 s).
+* `hero_frame` shots keep `grok_imagine` first, then `kling`, in
+  `manual_handoff` mode.
 * `local_stub` (mode `local_stub`) is the final deterministic fallback.
 
 Hard $0 ceiling (matching `registry.get_skin_provider`): the router never
@@ -25,6 +29,8 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
+from animepipe.provider_defaults import KLING_MIN_DURATION_S, KLING_PROVIDER
+from animepipe.skinning.ingest import default_provider_for_omitted
 from animepipe.skinning.registry import (
     SHOT_CONTRACT_MAX_DURATION_S,
     get_provider_capabilities,
@@ -58,9 +64,9 @@ _LOCAL_MODES = {PUPPET_PROVIDER: "local_deterministic", STUB_PROVIDER: "local_st
 
 # Fixed preference order per route kind; the local stub is always last.
 _PREFERENCE: dict[str, tuple[str, ...]] = {
-    "puppet": (PUPPET_PROVIDER, "grok_imagine", "kling", "seedance", "runway", STUB_PROVIDER),
-    "blueprint": ("grok_imagine", "kling", "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
-    "hero_frame": ("grok_imagine", "kling", "runway", "seedance", PUPPET_PROVIDER, STUB_PROVIDER),
+    "puppet": (PUPPET_PROVIDER, "grok_imagine", KLING_PROVIDER, "seedance", "runway", STUB_PROVIDER),
+    "blueprint": (KLING_PROVIDER, "grok_imagine", "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
+    "hero_frame": ("grok_imagine", KLING_PROVIDER, "runway", "seedance", PUPPET_PROVIDER, STUB_PROVIDER),
 }
 # Route kinds each built-in local executor can serve natively.
 _LOCAL_ROUTE_KINDS = {PUPPET_PROVIDER: ("puppet",), STUB_PROVIDER: ROUTE_KINDS}
@@ -113,6 +119,7 @@ class RoutingRequest:
     allow_paid: bool = False
     preferred_provider: str | None = None
     require_local: bool = True
+    control_mode: str | None = None
 
     def __post_init__(self) -> None:
         if self.route_kind not in ROUTE_KINDS:
@@ -130,6 +137,10 @@ class RoutingRequest:
         _require_bool(self.require_local, "require_local")
         if self.preferred_provider is not None:
             _validate_provider_name(self.preferred_provider, "preferred_provider")
+        if self.control_mode is not None and (
+            not isinstance(self.control_mode, str) or not self.control_mode.strip()
+        ):
+            raise ValueError(f"control_mode must be a non-empty string, got {self.control_mode!r}")
 
 
 @dataclass(frozen=True)
@@ -211,6 +222,8 @@ def _ineligible_reason(provider_id: str, request: RoutingRequest) -> str | None:
             return f"{provider_id} does not serve route_kind {request.route_kind!r}"
         if request.needs_control_pass and not _supports_control_pass(provider_id):
             return f"{provider_id} does not provide a control pass"
+        if request.control_mode is not None:
+            return f"{provider_id} does not support control_mode {request.control_mode!r}"
         return None
     caps = get_provider_capabilities(provider_id)
     if not caps.default_free_tier:
@@ -222,6 +235,28 @@ def _ineligible_reason(provider_id: str, request: RoutingRequest) -> str | None:
         )
     if request.needs_control_pass and not _supports_control_pass(provider_id):
         return f"{provider_id} does not support a control pass"
+    if (
+        request.control_mode is not None
+        and request.control_mode not in caps.supported_control_modes
+    ):
+        return (
+            f"{provider_id} does not support control_mode {request.control_mode!r}"
+        )
+    if (
+        provider_id == KLING_PROVIDER
+        and request.preferred_provider is None
+        and request.route_kind == "blueprint"
+    ):
+        omitted = default_provider_for_omitted(
+            {"control_mode": request.control_mode} if request.control_mode else {},
+            request.control_mode,
+            request.duration_s,
+        )
+        if omitted != KLING_PROVIDER:
+            return (
+                f"{provider_id} is skipped by the omitted-provider rule "
+                f"for duration {request.duration_s} s"
+            )
     # manual_handoff compiles the handoff spec locally and never calls a network,
     # so it satisfies require_local; only live/paid execution would not, and that
     # is never selectable here.
@@ -263,6 +298,17 @@ def select_skin_provider(
             reasons.append(f"skipped {reason}")
     if not eligible:
         detail = "; ".join(reasons) if reasons else "no candidate providers are available"
+        if request.control_mode is not None:
+            owners = [
+                name
+                for name in list_skin_providers()
+                if request.control_mode in get_provider_capabilities(name).supported_control_modes
+            ]
+            if owners == [KLING_PROVIDER] and request.duration_s < KLING_MIN_DURATION_S:
+                raise ValueError(
+                    f"control_mode {request.control_mode!r} requires Kling, "
+                    f"and Kling's minimum is {KLING_MIN_DURATION_S:g} s"
+                )
         raise ValueError(f"no $0-safe provider can serve this request: {detail}")
 
     chosen = eligible[0]

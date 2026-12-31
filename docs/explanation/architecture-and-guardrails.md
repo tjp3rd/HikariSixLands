@@ -16,7 +16,7 @@ Stochastic work is labeled `stochastic: true` and is reused only under an explic
 | `animepipe/contract/` | `ShotContract`, `BeatSheet`, `AssetPack`, and `StageReceipt` schemas, the `ValidationGate`, and the `AssetPack` loader |
 | `animepipe/cache/` | stdlib sha256 DAG cache and `StageReceipt` helpers |
 | `animepipe/puppet_2d/` | `PuppetRoute` deterministic 2D renderer |
-| `animepipe/skinning/` | `SkinProvider` protocol, `GrokImagineProvider`, and the Fallback Ladder |
+| `animepipe/skinning/` | `SkinProvider` protocol, default video provider `KlingProvider`, testing provider `GrokImagineProvider`, and the Fallback Ladder |
 | `animepipe/post/` | shared `PostRecipe` finishing and dailies assembly |
 | `animepipe/ops/` | `doctor`, `gc`, and `mark-keeper` |
 

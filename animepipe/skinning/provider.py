@@ -1,7 +1,7 @@
 """SkinProvider adapter layer (animepipe v0).
 
 ``SkinProvider`` is the pluggable protocol every Skinning backend implements.
-``GrokImagineProvider`` is the v0 primary provider for ``BlueprintRoute``:
+``GrokImagineProvider`` is the low-cost testing provider for ``BlueprintRoute``:
 
 * ``manual_handoff`` (DEFAULT, $0): compile a deterministic ``handoff_spec.json``
   (exact prompt, ordered ``<IMAGE_n>`` list, pinned frames, control mode, target

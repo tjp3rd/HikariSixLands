@@ -30,9 +30,37 @@ def _req(route_kind: str = "blueprint", **kw) -> RoutingRequest:
 # --- default routing -------------------------------------------------------
 
 
-@pytest.mark.parametrize("route_kind", ["blueprint", "hero_frame"])
-def test_default_blueprint_and_hero_frame_route_to_primary_manual_handoff(route_kind):
-    decision = select_skin_provider(_req(route_kind))
+def test_short_blueprint_without_provider_is_not_routed_to_kling():
+    decision = select_skin_provider(_req(duration_s=1.5))
+    assert decision.provider_id != "kling"
+    assert decision.provider_id == "grok_imagine"
+
+
+@pytest.mark.parametrize(
+    "control_mode",
+    ["ref_image", "start_end_frame", "video_to_video", "motion_control"],
+)
+def test_short_kling_only_control_mode_raises(control_mode):
+    with pytest.raises(ValueError, match=r"requires Kling, and Kling's minimum is 3 s"):
+        select_skin_provider(_req(duration_s=1.0, control_mode=control_mode))
+
+
+@pytest.mark.parametrize("control_mode", ["image_to_video", "pinned_keyframes"])
+def test_short_grok_control_mode_routes_to_grok_imagine(control_mode):
+    decision = select_skin_provider(_req(duration_s=1.0, control_mode=control_mode))
+    assert decision.provider_id == "grok_imagine"
+    assert decision.mode == "manual_handoff"
+
+
+def test_default_blueprint_routes_to_kling_manual_handoff():
+    decision = select_skin_provider(_req("blueprint"))
+    assert decision.provider_id == "kling"
+    assert decision.mode == "manual_handoff"
+    assert decision.estimated_cost_usd == 0.0
+
+
+def test_default_hero_frame_routes_to_grok_imagine_manual_handoff():
+    decision = select_skin_provider(_req("hero_frame"))
     assert decision.provider_id == "grok_imagine"
     assert decision.mode == "manual_handoff"
     assert decision.estimated_cost_usd == 0.0
@@ -157,7 +185,7 @@ def test_preferred_eligible_provider_is_selected():
 
 def test_preferred_ineligible_provider_falls_back_with_reason():
     decision = select_skin_provider(_req(duration_s=12.0, preferred_provider="seedance"))
-    assert decision.provider_id == "grok_imagine"
+    assert decision.provider_id == "kling"
     assert any("preferred_provider 'seedance' is not eligible" in r for r in decision.reasons)
 
 
@@ -200,7 +228,7 @@ def test_fallback_chain_is_deterministic_unique_and_excludes_choice(route_kind):
 
 def test_fallback_chain_follows_fixed_preference_order():
     assert select_skin_provider(_req("blueprint")).fallback_chain == (
-        "kling", "seedance", "runway", "local_stub",
+        "grok_imagine", "seedance", "runway", "local_stub",
     )
     assert select_skin_provider(_req("hero_frame")).fallback_chain == (
         "kling", "runway", "seedance", "local_stub",

@@ -915,7 +915,12 @@ def compile_structured_prompt(
 
     pack = dict(asset_pack) if isinstance(asset_pack, Mapping) else {}
     bp = shot_contract.get("blueprint") if isinstance(shot_contract.get("blueprint"), Mapping) else {}
-    name = resolve_provider(shot_contract, provider or bp.get("provider") or "kling")
+    if provider is None:
+        from animepipe.skinning.ingest import resolve_provider as resolve_skin_provider
+
+        name = resolve_skin_provider(dict(shot_contract))
+    else:
+        name = resolve_provider(shot_contract, provider)
     eff_model = str(model or bp.get("model") or brief.get("model") or ("kling-4.0" if name == "kling" else "generic"))
 
     continuity = normalize_continuity_mode(

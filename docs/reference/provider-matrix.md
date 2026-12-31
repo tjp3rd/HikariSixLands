@@ -8,13 +8,18 @@
 
 | Target | Adapter | Role | Default execution | Handoff output |
 | --- | --- | --- | --- | --- |
-| `grok_imagine` | `GrokImagineProvider` | Primary provider | `manual_handoff` (`$0`) | `handoff_spec.json` |
-| `kling` | `KlingProvider` | Secondary comparator | `manual_handoff` (`$0`) | `kling_handoff_spec.json` |
+| `grok_imagine` | `GrokImagineProvider` | Low-cost image and video testing | `manual_handoff` (`$0`) | `handoff_spec.json` |
+| `kling` | `KlingProvider` | Default video provider | `manual_handoff` (`$0`) | `kling_handoff_spec.json` |
 | `seedance` | `SeedanceProvider` | Clean-room comparator | `manual_handoff` (`$0`) | `prompt.txt` and `handoff_manifest.json` |
 | `runway` | `RunwayProvider` | Clean-room comparator | `manual_handoff` (`$0`) | `prompt.txt` and `handoff_manifest.json` |
 
 The `ShotContract` schema accepts `blueprint.provider` values `grok_imagine`, `kling`,
 `seedance`, and `runway`, and restricts each provider to its own control modes.
+
+A `BlueprintRoute` shot that names no provider uses `kling`, except that a shot
+whose `control_mode` only Grok Imagine accepts (`image_to_video` or `pinned_keyframes`),
+or whose `duration_s` is under the Kling minimum of 3 s, stays
+`grok_imagine`, so older contracts keep working. A shot that names a provider keeps it.
 
 ## Control modes
 

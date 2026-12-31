@@ -523,8 +523,10 @@ def test_scaffold_layout_and_contents(tmp_path: Path, route: str) -> None:
         assert contract["puppet"] == {"mode": "harmony_hold"}
         assert "blueprint" not in contract
     else:
-        assert contract["blueprint"]["control_mode"] == "image_to_video"
+        assert contract["blueprint"]["control_mode"] == "start_end_frame"
+        assert contract["blueprint"]["provider"] == "kling"
         assert contract["blueprint"]["execution_mode"] == "manual_handoff"
+        assert contract["duration_s"] == 3.0
         assert "puppet" not in contract
     assert _load(paths["beat_sheet"]) == build_beat_sheet("shot_01")
     assert _load(paths["asset_pack"]) == build_asset_pack_sheet("shot_01")

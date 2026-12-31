@@ -394,10 +394,10 @@ def test_ingest_unsupported_control_mode_and_no_shot_id(tmp_path):
     clip = _make_clip(tmp_path / "c.mp4", 320, 180)
     run = tmp_path / "run"
     r = ingest.ingest_clip({"control_mode": "ref_image"}, clip, run)
-    assert r.passed is False
+    assert r.passed is True, r.errors
     assert r.shot_id is None
     assert r.target_resolution is None
-    assert any("unsupported or missing control_mode" in e for e in r.errors)
+    assert r.control_mode == "ref_image"
     assert r.ingested_clip_path == "ingest/shot_ingested.mp4"
     again = ingest.ingest_clip({"control_mode": "ref_image"}, run / r.ingested_clip_path, run)
     assert again.ingested_clip_path == "ingest/shot_ingested.mp4"
