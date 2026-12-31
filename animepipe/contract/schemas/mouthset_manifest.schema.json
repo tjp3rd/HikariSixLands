@@ -1,0 +1,284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://animepipe.local/schemas/mouthset_manifest.schema.json",
+  "title": "MouthSetManifest",
+  "description": "Manifest of one mouth set for one character and angle: per-file name, shape, sha256, size and alpha, plus source route, backend, template hash, license_ref, anchors and approval status. Both backends write the same format. Provisional name, pending terminology consensus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "character_id",
+    "angle",
+    "backend",
+    "files"
+  ],
+  "properties": {
+    "manifest_id": {
+      "$ref": "#/$defs/id"
+    },
+    "character_id": {
+      "$ref": "#/$defs/id",
+      "description": "Placeholder character id, e.g. placeholder_singer_a."
+    },
+    "angle": {
+      "$ref": "#/$defs/angle"
+    },
+    "camera_id": {
+      "$ref": "#/$defs/id",
+      "description": "Saved camera name, e.g. cam_front."
+    },
+    "mic_variant": {
+      "type": "boolean"
+    },
+    "source_route": {
+      "type": "string",
+      "enum": [
+        "mouth_set_renderer",
+        "midjourney_edit"
+      ],
+      "description": "mouth_set_renderer for either automated backend; midjourney_edit only for the manual look fallback."
+    },
+    "backend": {
+      "$ref": "#/$defs/backend",
+      "description": "The single backend that rendered every file in this set."
+    },
+    "backend_requested": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "blender_headless",
+        "cc4_rlpy"
+      ]
+    },
+    "fallback_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "template_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "sha256 of the prepared template (.blend or CC4 project) used for the render."
+    },
+    "character_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "mapping_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "license_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Rights review record id."
+    },
+    "anchors": {
+      "$ref": "#/$defs/anchors"
+    },
+    "approval": {
+      "$ref": "#/$defs/approval"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "shape": {
+      "type": "string",
+      "enum": [
+        "closed",
+        "half",
+        "open",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "X"
+      ]
+    },
+    "angle": {
+      "type": "string",
+      "enum": [
+        "front",
+        "three_quarter",
+        "profile"
+      ]
+    },
+    "backend": {
+      "type": "string",
+      "enum": [
+        "blender_headless",
+        "cc4_rlpy"
+      ]
+    },
+    "rel_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$)).+$",
+      "description": "Relative path inside the pack; no absolute paths, drive letters, backslashes or .. segments."
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "shape",
+        "sha256",
+        "size",
+        "alpha"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/rel_path"
+        },
+        "shape": {
+          "$ref": "#/$defs/shape"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "alpha": {
+          "type": "boolean",
+          "description": "True when the PNG has an alpha channel that is transparent outside the mouth patch."
+        },
+        "mic_variant": {
+          "type": "boolean"
+        }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mouth_center",
+        "mouth_box"
+      ],
+      "description": "Registration anchors shared by every patch of the set. Each patch is centred on the mouth centre.",
+      "properties": {
+        "mouth_center": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          }
+        },
+        "mouth_box": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "coordinate_space": {
+          "type": "string",
+          "enum": [
+            "patch_px",
+            "base_still_px",
+            "base_still_normalized"
+          ]
+        },
+        "base_still": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "sha256"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/rel_path"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

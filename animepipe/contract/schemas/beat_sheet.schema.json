@@ -40,6 +40,11 @@
             "type": "string",
             "minLength": 1,
             "description": "Optional performance recipe id from animepipe.performance (see list_recipes())."
+          },
+          "section_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "description": "Optional hint naming the song sidecar section this beat belongs to. Carries no timing."
           }
         }
       }
