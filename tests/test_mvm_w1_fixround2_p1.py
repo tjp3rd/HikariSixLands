@@ -46,7 +46,7 @@ def _make_fake_blender(tmp_path: Path, version_str: str = "5.3.1") -> Path:
         f"    sys.exit(0)\n"
         f"job_path = sys.argv[-1]\n"
         f"job = json.loads(open(job_path, encoding='utf-8').read())\n"
-        f"res = {{'ok': True, 'shape_keys': ['jaw_open', 'mouth_open'], 'objects': ['cam_front']}}\n"
+        f"res = {{'ok': True, 'shape_keys': ['Jaw_Open', 'V_Open'], 'objects': ['cam_front']}}\n"
         f"open(job['result_path'], 'w', encoding='utf-8').write(json.dumps(res))\n"
         f"sys.exit(0)\n",
         encoding="utf-8",
@@ -136,3 +136,17 @@ def test_stem_check_store_path_rejects_dotdot_and_symlinked_subdirs(tmp_path: Pa
         ok_file = real_sub / "master.wav"
         ok_file.write_bytes(b"RIFF")
         assert store_path(ok_file, base, "master_audio.path") == "audio/master.wav"
+
+
+def test_blender_capabilities_handles_empty_blender_headless_block_without_keyerror(tmp_path: Path):
+    doc = json.loads(json.dumps(DEFAULT_MAPPING))
+    doc["shapes"]["closed"]["blender_headless"] = {}
+    map_path = tmp_path / "mapping.json"
+    map_path.write_text(json.dumps(doc), encoding="utf-8")
+
+    req = _make_req(tmp_path, ".blend", mapping_file=map_path)
+    fake_bl = _make_fake_blender(tmp_path, "5.3.1")
+    backend = bh.BlenderHeadlessBackend(blender_bin=fake_bl, run_mode="test")
+    caps = backend.capabilities(req)
+    assert caps.checks["mapping"] is True
+    assert caps.checks["shape_keys"] is True

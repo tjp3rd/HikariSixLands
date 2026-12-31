@@ -436,7 +436,7 @@ class BlenderHeadlessBackend:
             if unmapped:
                 reasons.append("mapping has no entry for shapes: " + ", ".join(unmapped))
             elif checks["software"] and license_ok and template_ok and blender is not None and template is not None:
-                required = sorted({k for s in shapes for k in mapping["shapes"][s]["blender_headless"]["shape_keys"]})
+                required = sorted({k for s in shapes for k in (mapping["shapes"][s]["blender_headless"].get("shape_keys") or {})})
                 try:
                     listing = self._run_job(
                         blender,
