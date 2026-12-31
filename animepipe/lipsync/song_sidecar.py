@@ -18,7 +18,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from animepipe.contract.validation_gate import Draft202012Validator
 
 from animepipe.lipsync import _json_io as j
 from animepipe.lipsync import stem_check as sc

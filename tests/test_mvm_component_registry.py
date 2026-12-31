@@ -668,6 +668,12 @@ def test_new_modules_use_only_offline_standard_library_features():
         "importlib",
         "os",
         "stat",
+        # Wave 1 W1-C song sidecar: offline WAV reading, hashing and the
+        # regular-file open helper. Schema validation reuses the
+        # Draft202012Validator re-exported by animepipe.contract.validation_gate.
+        "contextlib",
+        "hashlib",
+        "wave",
     }
     package = Path(registry_module.__file__).parent
     for path in sorted(package.glob("*.py")):
