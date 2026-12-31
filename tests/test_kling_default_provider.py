@@ -274,8 +274,20 @@ def test_legacy_one_second_bridge_without_provider_validates_and_compiles():
 
 
 def test_three_second_kling_bridge_validates_and_compiles():
-    contract = _blueprint_contract(provider="kling", control_mode="start_end_frame")
+    contract = _blueprint_contract(
+        provider="kling",
+        control_mode="start_end_frame",
+        gap_bridge_s=1.0,
+        image="frames/start.png",
+        last_frame="frames/end.png",
+        prompt="Hero A strides across stone bridge carrying crimson spear",
+        model="kling-4.0",
+    )
     contract["duration_s"] = 3.0
+    contract["camera_continuity_mode"] = "continuous_single_take"
+    contract["allow_fog"] = False
+    contract["audio_mode"] = "diegetic_foley_only"
+    contract["native_audio_post_policy"] = "strip_after_sync"
     gate = ValidationGate()
     result = gate.validate_shot_contract(contract)
     assert result.passed, result.errors
@@ -284,6 +296,33 @@ def test_three_second_kling_bridge_validates_and_compiles():
     spec = provider.compile_handoff_spec(contract)
     assert spec["provider"] == "kling"
     assert spec["cost_usd"] == 0.0
+    assert spec["gap_bridge_s"] == 1.0
+    assert spec["duration_s"] == 1.0
+    payload, _lint = provider.build_kling_request_payload(
+        contract,
+        asset_pack={
+            "pack_id": "hero_a",
+            "medium": "2d_anime",
+            "angles": {"front": "angles/front.png"},
+            "expressions": {"neutral": "expr/neutral.png"},
+            "props": {"spear": "props/spear.png"},
+            "deltas": {},
+            "kinetic_signature": {
+                "weight_class": "heavy",
+                "stance_geometry": "low grounded spear guard",
+                "attack_profile": "deliberate forward thrust",
+                "forbidden_motion_primitives": ["acrobatic flips"],
+            },
+            "acoustic_signature": {
+                "pitch_register": "low metallic",
+                "signature_foley": ["iron boots on wet stone"],
+                "breath_effort_profile": "measured exhale",
+            },
+            "signature_props": ["crimson spear"],
+            "anti_mutation_guards": ["single straight spear shaft only"],
+        },
+    )
+    assert payload["duration"] == 3.0
 
 
 def test_brief_intake_short_blueprint_defaults_and_explicit_kling_floor():
@@ -316,6 +355,121 @@ def test_prompt_compiler_omitted_provider_uses_shared_rule():
     short["duration_s"] = 1.5
     compiled_short = compile_structured_prompt(short, strict=False)
     assert compiled_short.provider == "grok_imagine"
+
+
+def test_readme_and_pipeline_document_kling_code_default():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    pipeline = (ROOT / "PIPELINE.md").read_text(encoding="utf-8")
+    sentence = (
+        "In code, the default SkinProvider is `kling`: a shot that omits its provider uses Kling, "
+        "except a shot shorter than Kling's 3 s minimum or whose `control_mode` is Grok-only "
+        "(`image_to_video` or `pinned_keyframes`), which stays on `grok_imagine`. Execution still "
+        "defaults to `$0` `manual_handoff`, and live paid calls stay blocked unless paid spend is "
+        "explicitly allowed."
+    )
+    node = (
+        'SP["SkinProvider: Kling (primary and code default), Grok Imagine (secondary, testing), '
+        'Seedance, Runway"]'
+    )
+    assert sentence in readme
+    assert sentence in pipeline
+    assert node in readme
+    assert node in pipeline
+    assert "Grok Imagine native 1080p single-image vs 720p multi-ref/keyframes guard" in readme
+    assert (
+        "For Grok Imagine, native 1080p path for single-image `image_to_video` vs required upscale "
+        "for multi-ref / pinned-keyframe paths"
+    ) in pipeline
+    assert "Kling is the studio's primary video provider" in readme
+    assert "secondary, used mostly for testing" in readme
+    assert "Kling is the studio's primary video provider" in pipeline
+    assert "secondary, used mostly for testing" in pipeline
+
+
+def test_validation_gate_infers_grok_mode_from_shared_helper():
+    from animepipe.skinning.provider import infer_grok_control_mode
+
+    pinned = _blueprint_contract(image="hero.png", last_frame="end.png")
+    pinned["blueprint"].pop("provider", None)
+    pinned["blueprint"].pop("control_mode", None)
+    pinned["duration_s"] = 1.5
+    pinned["post"]["upscale"] = "ffmpeg_lanczos"
+    assert infer_grok_control_mode(pinned) == "pinned_keyframes"
+    assert resolve_provider(pinned) == "grok_imagine"
+    pinned_result = ValidationGate().validate_shot_contract(pinned)
+    assert pinned_result.passed, pinned_result.errors
+    spec = GrokImagineProvider().compile_handoff_spec(pinned)
+    assert spec["control_mode"] == "pinned_keyframes"
+
+    top_level = _blueprint_contract(image="hero.png", last_frame="end.png")
+    top_level["blueprint"].pop("provider", None)
+    top_level["blueprint"].pop("control_mode", None)
+    top_level["control_mode"] = "pinned_keyframes"
+    top_level["duration_s"] = 1.5
+    top_level["post"]["upscale"] = "ffmpeg_lanczos"
+    assert infer_grok_control_mode(top_level) == "pinned_keyframes"
+    from animepipe.contract.validation_gate import _with_resolved_omitted_provider
+
+    filled = _with_resolved_omitted_provider(top_level)
+    assert filled["blueprint"]["provider"] == "grok_imagine"
+    assert filled["blueprint"]["control_mode"] == "pinned_keyframes"
+
+
+def test_brief_intake_seedance_and_runway_get_supported_control_modes():
+    from animepipe.skinning.registry import get_skin_provider
+
+    for provider_name in ("seedance", "runway"):
+        contract = compile_brief_to_shot_contract(
+            {
+                "route": "BlueprintRoute",
+                "duration_s": 4.0,
+                "provider": provider_name,
+                "prompt": "synthetic brief",
+            }
+        )
+        assert contract["blueprint"]["provider"] == provider_name
+        mode = contract["blueprint"]["control_mode"]
+        assert mode != "start_end_frame"
+        skin = get_skin_provider(provider_name)
+        assert mode in skin.supported_control_modes
+        assert ValidationGate().validate_shot_contract(contract).passed
+        compiled = skin.compile_handoff_manifest(contract)
+        assert compiled["control_mode"] == mode
+
+
+def test_huge_integer_duration_is_rejected_cleanly():
+    with pytest.raises(ValueError, match="duration_s is invalid"):
+        default_provider_for_omitted({}, duration_s=10**10000)
+
+
+def test_prompt_compiler_omitted_blueprint_provider_uses_shared_resolver():
+    from animepipe.skinning.prompt_compiler import compile_provider_prompt, resolve_provider as prompt_resolve
+
+    omitted = _blueprint_contract(control_mode="start_end_frame", prompt="synthetic placeholder subject")
+    omitted["blueprint"].pop("provider", None)
+    omitted["duration_s"] = 4.0
+    assert prompt_resolve(omitted) == "kling"
+    compiled = compile_provider_prompt(omitted, validate=False)
+    assert compiled.provider == "kling"
+
+    grok_legacy = _blueprint_contract(control_mode="image_to_video", prompt="legacy grok")
+    grok_legacy["blueprint"].pop("provider", None)
+    assert prompt_resolve(grok_legacy) == "grok_imagine"
+
+
+def test_prompt_ab_default_provider_uses_shared_kling_constant():
+    from animepipe.provider_defaults import KLING_PROVIDER
+    from animepipe.skinning.prompt_ab import build_roll_telemetry
+
+    record = build_roll_telemetry(
+        shot_id="syn_default",
+        variant_id="baseline",
+        model_target="kling-4.0",
+        duration_s=3.0,
+        outcome="pass",
+        compiled_prompt="synthetic placeholder",
+    )
+    assert record.provider == KLING_PROVIDER
 
 
 def test_paid_gates_stay_closed_for_default_kling():

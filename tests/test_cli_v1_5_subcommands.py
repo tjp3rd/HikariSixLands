@@ -508,6 +508,31 @@ def test_cli_provider_router_list_and_route() -> None:
     assert rc3 == 1
     rc4, unknown = _run_cli("provider-router", "--preferred-provider", "no_such_provider")
     assert rc4 == 1
+    rc5, short_mode = _run_cli(
+        "provider-router",
+        "--route-kind",
+        "blueprint",
+        "--duration-s",
+        "1",
+        "--control-mode",
+        "start_end_frame",
+        "--preferred-provider",
+        "grok_imagine",
+    )
+    assert rc5 == 1
+    assert short_mode["passed"] is False
+    assert any("Kling's minimum is 3 s" in e for e in short_mode["errors"])
+    rc6, grok_mode = _run_cli(
+        "provider-router",
+        "--route-kind",
+        "blueprint",
+        "--duration-s",
+        "1",
+        "--control-mode",
+        "image_to_video",
+    )
+    assert rc6 == 0, grok_mode
+    assert grok_mode["decision"]["provider_id"] == "grok_imagine"
 
 
 # --------------------------------------------------------------------------- #

@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from animepipe.provider_defaults import KLING_MIN_DURATION_S, KLING_PROVIDER
+from animepipe.provider_defaults import GROK_PROVIDER, KLING_MIN_DURATION_S, KLING_PROVIDER
 from animepipe.skinning.ingest import default_provider_for_omitted
 from animepipe.skinning.registry import (
     SHOT_CONTRACT_MAX_DURATION_S,
@@ -64,9 +64,9 @@ _LOCAL_MODES = {PUPPET_PROVIDER: "local_deterministic", STUB_PROVIDER: "local_st
 
 # Fixed preference order per route kind; the local stub is always last.
 _PREFERENCE: dict[str, tuple[str, ...]] = {
-    "puppet": (PUPPET_PROVIDER, "grok_imagine", KLING_PROVIDER, "seedance", "runway", STUB_PROVIDER),
-    "blueprint": (KLING_PROVIDER, "grok_imagine", "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
-    "hero_frame": ("grok_imagine", KLING_PROVIDER, "runway", "seedance", PUPPET_PROVIDER, STUB_PROVIDER),
+    "puppet": (PUPPET_PROVIDER, GROK_PROVIDER, KLING_PROVIDER, "seedance", "runway", STUB_PROVIDER),
+    "blueprint": (KLING_PROVIDER, GROK_PROVIDER, "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
+    "hero_frame": (GROK_PROVIDER, KLING_PROVIDER, "runway", "seedance", PUPPET_PROVIDER, STUB_PROVIDER),
 }
 # Route kinds each built-in local executor can serve natively.
 _LOCAL_ROUTE_KINDS = {PUPPET_PROVIDER: ("puppet",), STUB_PROVIDER: ROUTE_KINDS}
@@ -244,6 +244,15 @@ def _ineligible_reason(provider_id: str, request: RoutingRequest) -> str | None:
         )
     if (
         provider_id == KLING_PROVIDER
+        and request.duration_s < KLING_MIN_DURATION_S
+        and request.preferred_provider != KLING_PROVIDER
+    ):
+        return (
+            f"{provider_id} minimum duration is {KLING_MIN_DURATION_S:g} s, "
+            f"request needs {request.duration_s} s"
+        )
+    if (
+        provider_id == KLING_PROVIDER
         and request.preferred_provider is None
         and request.route_kind == "blueprint"
     ):
@@ -306,8 +315,10 @@ def select_skin_provider(
             ]
             if owners == [KLING_PROVIDER] and request.duration_s < KLING_MIN_DURATION_S:
                 raise ValueError(
-                    f"control_mode {request.control_mode!r} requires Kling, "
-                    f"and Kling's minimum is {KLING_MIN_DURATION_S:g} s"
+                    f"no provider supports control_mode {request.control_mode!r} at duration "
+                    f"{request.duration_s} s: control_mode {request.control_mode!r} requires Kling, "
+                    f"and Kling's minimum is {KLING_MIN_DURATION_S:g} s; "
+                    f"Grok Imagine does not support the mode"
                 )
         raise ValueError(f"no $0-safe provider can serve this request: {detail}")
 

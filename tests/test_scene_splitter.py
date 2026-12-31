@@ -343,6 +343,25 @@ def test_derived_id_collision_raises(work: Path) -> None:
         split_scene_to_shots(bs, seq, base_dir=work)
 
 
+def test_kling_split_under_three_seconds_names_minimum(work: Path) -> None:
+    doc = _load("shot_02_bridge.json")
+    doc["duration_s"] = 6.0
+    doc["blueprint"]["provider"] = "kling"
+    doc["blueprint"]["control_mode"] = "start_end_frame"
+    doc["blueprint"].pop("gap_bridge_s", None)
+    doc["blueprint"].pop("reference_images", None)
+    doc["post"]["upscale"] = "none"
+    (work / "shot_02_bridge.json").write_text(json.dumps(doc), encoding="utf-8")
+    bs = _load("beat_sheet.json")
+    bs["beats"][1:2] = [
+        {"beat_id": "beat_02a", "shot_id": S2},
+        {"beat_id": "beat_02b", "shot_id": S2},
+        {"beat_id": "beat_02c", "shot_id": S2},
+    ]
+    with pytest.raises(SceneSplitError, match="Kling minimum 3 s"):
+        split_scene_to_shots(bs, _sequence(), base_dir=work)
+
+
 def test_module_has_no_network_imports_or_banned_literals() -> None:
     import animepipe.contract.scene_splitter as mod
 

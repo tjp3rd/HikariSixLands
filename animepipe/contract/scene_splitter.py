@@ -371,6 +371,9 @@ def _split_contract(
         cursor += size
         ends.append(cursor)
 
+    from animepipe.provider_defaults import KLING_MIN_DURATION_S, KLING_PROVIDER
+    from animepipe.skinning.ingest import resolve_provider
+
     out: list[tuple[dict[str, Any], SplitShot]] = []
     for k, (new_id, beat_id) in enumerate(parts):
         c = copy.deepcopy(source)
@@ -381,8 +384,8 @@ def _split_contract(
         bp = c.get("blueprint") if isinstance(c.get("blueprint"), dict) else None
         if (
             isinstance(bp, dict)
-            and bp.get("provider") == "kling"
-            and part_dur < 3.0
+            and resolve_provider(c) == KLING_PROVIDER
+            and part_dur < KLING_MIN_DURATION_S
         ):
             warnings.append(
                 f"kling_duration: {new_id} duration_s {part_dur} is under the Kling minimum 3 s"
@@ -577,6 +580,9 @@ def split_scene_to_shots(
                 result.carries.append(carry)
 
     gate = ValidationGate()
+    from animepipe.provider_defaults import KLING_MIN_DURATION_S, KLING_PROVIDER
+    from animepipe.skinning.ingest import resolve_provider
+
     for contract in result.shot_contracts:
         res = gate.validate_shot_contract(contract, check_files=False)
         if not res.passed:
@@ -584,10 +590,11 @@ def split_scene_to_shots(
             bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
             duration = contract.get("duration_s")
             if (
-                bp.get("provider") == "kling"
+                isinstance(bp, dict)
+                and resolve_provider(contract) == KLING_PROVIDER
                 and isinstance(duration, (int, float))
                 and not isinstance(duration, bool)
-                and float(duration) < 3.0
+                and float(duration) < KLING_MIN_DURATION_S
             ):
                 detail += "; Kling minimum 3 s"
             raise SceneSplitError(

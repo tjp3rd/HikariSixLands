@@ -273,7 +273,10 @@ def _declared_provider(value: Any) -> str | None:
 def _as_duration(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    duration = float(value)
+    try:
+        duration = float(value)
+    except OverflowError as exc:
+        raise ValueError("duration_s is invalid") from exc
     return duration if duration == duration and duration not in (float("inf"), float("-inf")) else None
 
 

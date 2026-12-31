@@ -40,6 +40,7 @@ from animepipe.contract.scaffold import SUPPORTED_ROUTES, build_shot_contract
 from animepipe.contract.sequence import validate_sequence_contract
 from animepipe.provider_defaults import (
     DEFAULT_GROK_CONTROL_MODE,
+    DEFAULT_KLING_CONTROL_MODE,
     GROK_PROVIDER,
     KLING_MIN_DURATION_S,
     KLING_PROVIDER,
@@ -489,8 +490,30 @@ def _shot_contract(shot: BriefShot, fps: int, resolution: tuple[int, int]) -> di
             shot.duration_s,
         )
         contract["blueprint"]["provider"] = provider
+        from animepipe.skinning.fallback_ladder import PROVIDER_CONTROL_DEFAULTS
+        from animepipe.skinning.ingest import validate_provider_control_mode
+
+        current_mode = contract["blueprint"].get("control_mode")
         if provider == GROK_PROVIDER:
             contract["blueprint"]["control_mode"] = DEFAULT_GROK_CONTROL_MODE
+        elif provider == KLING_PROVIDER:
+            contract["blueprint"]["control_mode"] = DEFAULT_KLING_CONTROL_MODE
+        elif validate_provider_control_mode(provider, current_mode) is not None:
+            inferred = dict(contract)
+            inferred_bp = dict(contract["blueprint"])
+            inferred_bp.pop("control_mode", None)
+            inferred["blueprint"] = inferred_bp
+            try:
+                from animepipe.skinning.registry import get_skin_provider
+
+                contract["blueprint"]["control_mode"] = get_skin_provider(provider).resolve_control_mode(
+                    inferred
+                )
+            except ValueError:
+                default_mode = PROVIDER_CONTROL_DEFAULTS.get(provider)
+                if default_mode is None:
+                    raise ValueError(f"no default control_mode for provider {provider!r}")
+                contract["blueprint"]["control_mode"] = default_mode
     return contract
 
 
