@@ -1,0 +1,954 @@
+{
+  "baseline_commit": "9bd7c54571aa2c69401f6a848b35947ba4e93310",
+  "baseline_tools": {
+    "ffmpeg": "7.1.6-0+deb13u1"
+  },
+  "normalization": {
+    "dailies_receipt": "Canonical JSON after removing timestamp_utc and replacing workspace paths. Every output hash is first verified against the original file; the hash of assembled/sequence.json is then replaced by that file's normalized hash because sequence.json embeds absolute workspace paths.",
+    "json_portable_workspace": "Canonical JSON with the absolute temporary workspace path replaced by <ws>.",
+    "raw": "SHA-256 of the exact file bytes. Media files were byte-identical across two baseline runs.",
+    "receipt_without_timestamp": "Canonical JSON after removing timestamp_utc, which records wall-clock execution time.",
+    "text_portable_workspace": "UTF-8 text with the absolute temporary workspace path replaced by <ws>."
+  },
+  "outputs": {
+    "groups": {
+      "dailies_reel": {
+        "assembled/dailies.receipt.json": {
+          "mode": "dailies_receipt",
+          "sha256": "283c5f1d9720555a894e87c585552371023762a095f69326fcfac986e0e82772"
+        },
+        "assembled/dailies_normalized/clip_0000.mp4": {
+          "mode": "raw",
+          "sha256": "57f5548b5a0049cefd8bb1db6062ca7170515374842468f5f55fd37a43ac1ec3"
+        },
+        "assembled/dailies_normalized/clip_0001.mp4": {
+          "mode": "raw",
+          "sha256": "37d30b57f1514a2f13f693c65434af54fafbd4712debf11bd1c5e3c17ef890fd"
+        },
+        "assembled/dailies_normalized/clip_0002.mp4": {
+          "mode": "raw",
+          "sha256": "387153cc8042354117a7f1fd252d267093ffe7ff7a04ab08d9d649b22b541b51"
+        },
+        "assembled/dailies_normalized/concat_list.txt": {
+          "mode": "text_portable_workspace",
+          "sha256": "4cd52d851fed1b9af4c60cba6111aa4c5e70e1394bc4b0ff214921c1b2823895"
+        },
+        "assembled/dailies_reel.mp4": {
+          "mode": "raw",
+          "sha256": "a3c73eb2ed2ca631a8cbf8478e38bf7a41bb98b184a7b0c7b92b236cf83ecce8"
+        },
+        "assembled/sequence.json": {
+          "mode": "json_portable_workspace",
+          "sha256": "4cca6c9ac706640a044a275ddb0fd7b8c5b7ad8b585a6fdc859c6d7fb0ef341a"
+        }
+      },
+      "dialogue_seeded_prng": {
+        "runs/receipts/syn_shot_01_silent/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "e77717bf709809cbc86704e10f4fe9ebae6bbe9bf68bbd98f9a4545c30c5c304"
+        },
+        "runs/receipts/syn_shot_01_silent/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "37d75f7cbd02607e797dca4f2ba78d06b16a8b8061207c1428517d9e972cb1ef"
+        },
+        "runs/syn_shot_01_silent/post/syn_shot_01_silent_post.mp4": {
+          "mode": "raw",
+          "sha256": "0d50bbfdb3a53bdb55db1c561bf2e6f701a2ed8d354005fea82f067601fc308b"
+        },
+        "runs/syn_shot_01_silent/post/syn_shot_01_silent_post_audit.json": {
+          "mode": "raw",
+          "sha256": "c02a9bdf859a73c296ed747b2636b66021f4aa3862c324b3a6bb4321afc2c34f"
+        },
+        "runs/syn_shot_01_silent/puppet_2d/syn_shot_01_silent_puppet.mp4": {
+          "mode": "raw",
+          "sha256": "59c81717afd48005fb03c9a2a1e22a2a2cb4d4d365a87fc2192b77aa4480c583"
+        },
+        "runs/syn_shot_01_silent/run_status.json": {
+          "mode": "raw",
+          "sha256": "908903b52b653527f3b8c0ab23d436938bdf6ee4007d12a1f36d0b013c283261"
+        }
+      },
+      "dialogue_wav_envelope": {
+        "runs/receipts/syn_shot_01_dialogue/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "d256b62a55b22acb69bade418646210512690daf6ff8d2b9778ecec98d6c9b1f"
+        },
+        "runs/receipts/syn_shot_01_dialogue/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "bd3387818db8fa9cc76203dbec4f98414765017015d49844db283be9c85e0ad2"
+        },
+        "runs/syn_shot_01_dialogue/post/syn_shot_01_dialogue_post.mp4": {
+          "mode": "raw",
+          "sha256": "a24f9d9d91a3294b9b84a2cd9501b28b9a98f677a83d94d4ade079988f4ae6f0"
+        },
+        "runs/syn_shot_01_dialogue/post/syn_shot_01_dialogue_post_audit.json": {
+          "mode": "raw",
+          "sha256": "ea9c529c32f9b1820b1bb04907bf1796b270451716f44165ca83d808b70c9762"
+        },
+        "runs/syn_shot_01_dialogue/puppet_2d/syn_shot_01_dialogue_puppet.mp4": {
+          "mode": "raw",
+          "sha256": "4cfcc8a089b0692469759f959f5f2febd543b086d117dabccfbf158151c5e361"
+        },
+        "runs/syn_shot_01_dialogue/run_status.json": {
+          "mode": "raw",
+          "sha256": "648373464b8333c52f7ec3c4d0d634c3f821b469a6619dbf8ce6386f016db341"
+        }
+      },
+      "episode_assembly": {
+        "episode/cost_ledger.json": {
+          "mode": "raw",
+          "sha256": "b8cf69316c83792e89c049ce9e9d60f943180b08418ef9cb9ae748c15cd491ad"
+        },
+        "episode/cost_ledger.md": {
+          "mode": "raw",
+          "sha256": "e39a22ee89330002ae4e22b35ce0567160da757f0293006897f73ef55ddca402"
+        },
+        "episode/dailies/dailies.html": {
+          "mode": "raw",
+          "sha256": "8b973ff50437f85d33eb2fdb398ab10e90b95fb0823ef439e0fddd6cd2d77bfa"
+        },
+        "episode/dailies/dailies.md": {
+          "mode": "raw",
+          "sha256": "9613040f94fc237b220abd64b083a6fd2b6382127ef5abae35aa98c9bc6906bd"
+        },
+        "episode/hygiene.json": {
+          "mode": "raw",
+          "sha256": "f32b08d30fa98d508484b807e3c5078b1c90a2115bf07f2731ecd281272cc0b5"
+        },
+        "episode/qa/syn_shot_01_dialogue.qa.json": {
+          "mode": "raw",
+          "sha256": "5d1d22d7d66c1fe1b151a8ce0e27e021226f97abf7ce441f8b405d7284ce0730"
+        },
+        "episode/qa/syn_shot_02_bridge__b01.qa.json": {
+          "mode": "raw",
+          "sha256": "688b8f0b3d274e775bce96a31ad0289153d37ad2fde0b1bf7b1d7a20b15c8621"
+        },
+        "episode/qa/syn_shot_02_bridge__b02.qa.json": {
+          "mode": "raw",
+          "sha256": "a8374e1e72c1d13dcf463394c2fc97c7b4da425feef4d2d2e584d4c6b3c6f19a"
+        },
+        "episode/qa/syn_shot_03_hold.qa.json": {
+          "mode": "raw",
+          "sha256": "d56bee931a38b189a4ca4c2bbaefdd3230380786346407745c1639341a19d2f7"
+        },
+        "episode/rigs/syn_shot_01_dialogue.rig.json": {
+          "mode": "raw",
+          "sha256": "8a7f9c0d142febcc8d81176b47ba900cfc896df50fea666cbd64b7204283e00c"
+        },
+        "episode/rigs/syn_shot_02_bridge__b01.rig.json": {
+          "mode": "raw",
+          "sha256": "2873327055f0941a1ba21f3dd0dba7659d178eea7a9dbff1686c35a650c8664f"
+        },
+        "episode/rigs/syn_shot_02_bridge__b02.rig.json": {
+          "mode": "raw",
+          "sha256": "154ca113b8f63b53565d92125d4f5a4006503856c9b0b9276c17eb96fe5b96d2"
+        },
+        "episode/rigs/syn_shot_03_hold.rig.json": {
+          "mode": "raw",
+          "sha256": "4e7ddf6ac653f757def632c1521c907e17edfcf5159104ab4a8ec8a0633d884b"
+        },
+        "episode/runs/receipts/syn_shot_01_dialogue/mastering.receipt.json": {
+          "mode": "raw",
+          "sha256": "a576d728fc300486c74bfb0f44fe2a3c6fb89a786dc3844816f155de6a694a2f"
+        },
+        "episode/runs/receipts/syn_shot_01_dialogue/parallax.receipt.json": {
+          "mode": "raw",
+          "sha256": "3eb03aa3eac3487e79f2128c1dfd2b95a88d521937aaeeb2dac66740de6f28da"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b01/mastering.receipt.json": {
+          "mode": "raw",
+          "sha256": "997ee2b2a539693e3a61fdb018c08cc0253a2dd20c1c9f1465bfc7535b530679"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b01/parallax.receipt.json": {
+          "mode": "raw",
+          "sha256": "77ea40f014c30ce6036f7f69588302983e548a4364025ae99dbc2a236fc12975"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b02/mastering.receipt.json": {
+          "mode": "raw",
+          "sha256": "eec4f4486a014e16a61574a018b98326489a186bc5a594b9ef935536acfccce5"
+        },
+        "episode/runs/receipts/syn_shot_02_bridge__b02/parallax.receipt.json": {
+          "mode": "raw",
+          "sha256": "97ac47b9ad2255a572e92dac0159dd0a4807f8f8489d3bed12f1c18410e0e317"
+        },
+        "episode/runs/receipts/syn_shot_03_hold/mastering.receipt.json": {
+          "mode": "raw",
+          "sha256": "f2acb7a013b21c3dd061fdd6c9680edde4ef06bdaaffc1554245b82bc880f4ec"
+        },
+        "episode/runs/receipts/syn_shot_03_hold/parallax.receipt.json": {
+          "mode": "raw",
+          "sha256": "ec78e5d286a861028ce039af6028d7fd05563ef4992edc39497b99894f46503e"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0000.png": {
+          "mode": "raw",
+          "sha256": "1d2083506e7d8dc8380a9209bc3efd0f318336a1896a4e8d5ed50048592b1dec"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0001.png": {
+          "mode": "raw",
+          "sha256": "019435b415b1c554d3a06fe5536b6b062ab6647bcc393eca07f94a5287a787c2"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0002.png": {
+          "mode": "raw",
+          "sha256": "9e2999cdb79615a766d27f157bc7621170f411189a73e20ff67567b0edaae17b"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0003.png": {
+          "mode": "raw",
+          "sha256": "a99c89b348673c4c0d58d0f4ad5b9a34e5a6d96471279b57d7b54985bb2cf952"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0004.png": {
+          "mode": "raw",
+          "sha256": "f8382327bc5ffa9471c14af02d13440a279e3ff19ec6409dd7809149783e34cb"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0005.png": {
+          "mode": "raw",
+          "sha256": "e7543499e822dd055e3993e0c6286c9b5d212db2451a10eb55abfdabeb2e9179"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0006.png": {
+          "mode": "raw",
+          "sha256": "7bdc41a0ddc1c80dbda298bf732be6170d108fda3b04090bcc757a94ee8864c7"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0007.png": {
+          "mode": "raw",
+          "sha256": "1f256e643e9ed8ac57938a28cacf234a088c34bafdc44d3a7d108b33006d7256"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0008.png": {
+          "mode": "raw",
+          "sha256": "aa0e98b3ab4a5a20caa92c4558eda69a266a1c59d190214e247cba4aae38c5ef"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0009.png": {
+          "mode": "raw",
+          "sha256": "31fb1955b9c9f5a3ce21c39dd9caf7b029bfbe6d3572e214c6181d9eade5af7f"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0010.png": {
+          "mode": "raw",
+          "sha256": "1f42cc45b8c9997355cda663cbf9592ce0fefb31db8b62b491823c026c951f26"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0011.png": {
+          "mode": "raw",
+          "sha256": "441b63c02f5279c70e89b9b54efbd15ab11d41783bde4f6c977dbda7eecc5867"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0012.png": {
+          "mode": "raw",
+          "sha256": "c2a8ecca09fd4eb69898ee87fc34810b7225fb06688953f6b87b7b1f9859e712"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0013.png": {
+          "mode": "raw",
+          "sha256": "1ccb293335d995ed4d8a49d6a478a47b1ed19a520a8dd99a98113ce5d224dfc7"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0014.png": {
+          "mode": "raw",
+          "sha256": "e79e958fb8db202e0dea6f6087fd9d12fb6b935dba4371c4ba0a3364d6595c56"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0015.png": {
+          "mode": "raw",
+          "sha256": "75c06617c1c1ed699fca36f1fd7f231e8e83a21ac03b4090339b557dede00b99"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0016.png": {
+          "mode": "raw",
+          "sha256": "06e660369b13ceaa039ae2ea81a865f5bbae5bc729bf9653486c7a1ca2dc8992"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0017.png": {
+          "mode": "raw",
+          "sha256": "8fc12204a1cccc097fb8b3cefeabc25e37d4f8033ab741106b79eb6a242f7f79"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0018.png": {
+          "mode": "raw",
+          "sha256": "a6d12896b69228fd6608e8a7b4678f54a05cb3bddf85731954d971faa5da5b6f"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0019.png": {
+          "mode": "raw",
+          "sha256": "9e4029803bf14e79e3808a1426443f600e789916156f66498037b639e8712b31"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0020.png": {
+          "mode": "raw",
+          "sha256": "05b205388133b4e6f8fdb59d8aa35ca6792bf6c7bd2de72040ad8feae2f7112e"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0021.png": {
+          "mode": "raw",
+          "sha256": "d128b42e71aa7b360d5d6ce9c0c5853de62b3877dc4765884aa248ffcacd6915"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0022.png": {
+          "mode": "raw",
+          "sha256": "702429e37c6ec88ffc0e317621e81c1257ecf355d658f793d351a71018645e79"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0023.png": {
+          "mode": "raw",
+          "sha256": "5852d31f812188c150d175d91a4918231b9a7627e03ef9611d4810a53768ae7b"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0024.png": {
+          "mode": "raw",
+          "sha256": "94e86c535f3470cd3f700bc9411320c4a4365e35b22ea520cc7a8e0358cc08af"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0025.png": {
+          "mode": "raw",
+          "sha256": "fe69dc8e06461fa3e23be30744cbc08b3d6ab57e74ea7a5d4f4869a51e29a241"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0026.png": {
+          "mode": "raw",
+          "sha256": "c91b34c8e3f283db509f9d0b5a8bce2b6b02da5f5a679d6fcafdbca745be2af4"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0027.png": {
+          "mode": "raw",
+          "sha256": "394b8e08de2ac8d3eef988320be2523296af62c4ef5b1ecdee7eb8eb69dddd99"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0028.png": {
+          "mode": "raw",
+          "sha256": "d7040589efe7e08a705aee2f7b6909cead0281061017ef1a9d911aeb2f846d50"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0029.png": {
+          "mode": "raw",
+          "sha256": "88a8bad1b4bc5ff29f43d79f2f24293c1cbcd3d9663732680dfa2b119d85afbc"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0030.png": {
+          "mode": "raw",
+          "sha256": "65fc12cac92b8b29577936b06b801e9ece0879eb534cb380dcbd20846967c01e"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0031.png": {
+          "mode": "raw",
+          "sha256": "a1a9540f7f535340d376f5acbb99a8048a395e240e45068efca1c24a10d37817"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0032.png": {
+          "mode": "raw",
+          "sha256": "2e1d6f45a52f98b36bfe4e8bd71f49eaa36b654df2c3b545f5c8ada55a369679"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0033.png": {
+          "mode": "raw",
+          "sha256": "7afc31acfd20f063c2bd29236017c1da00e93ca5f67e4ce118600d22d7b75907"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0034.png": {
+          "mode": "raw",
+          "sha256": "4e69aecb012b73069f3d2e5101edc91945a4d48b95bfd0a1d51f03aec22a04f1"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0035.png": {
+          "mode": "raw",
+          "sha256": "8acff288cf73d85ed5b98da535e5cd4a7bc47321b3091f645e4b306d57f0889d"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0036.png": {
+          "mode": "raw",
+          "sha256": "95a66ac1d44e259451fb4dd412ac4dcf5b602d1a65d85d098375a68a775f2212"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0037.png": {
+          "mode": "raw",
+          "sha256": "db20b283a167c730102b6dff7469e1ce87d94715a9531b7ee94ac8e32df33a28"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0038.png": {
+          "mode": "raw",
+          "sha256": "bd03d9890cf915787efd1641e85b6c75d3ba190d1e2439311cbb50f4b9c9bba5"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0039.png": {
+          "mode": "raw",
+          "sha256": "24aef0f513e3e9f3aca4270e09355f9f29f73329e7ffc554e094c53be7172ae4"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0040.png": {
+          "mode": "raw",
+          "sha256": "81f7ea4bc12d546562a2a6ea80d6b6d72e03b12b15351148bd034b6cb9659c9a"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0041.png": {
+          "mode": "raw",
+          "sha256": "d2b2aace5e7b18de1c8b71cf9e639b5d3479203e603dca1611a59bbaf8a61e51"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0042.png": {
+          "mode": "raw",
+          "sha256": "399e3e6bc9c6fb16cdf46ac87b9718a102ae081227db66c184b294b750e7d53d"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0043.png": {
+          "mode": "raw",
+          "sha256": "447bfffb682697d174863071f6b9689343bb743e8a35e8a4b92e6fe48eb7070f"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0044.png": {
+          "mode": "raw",
+          "sha256": "b2c058b6ea893ec69644ea6517e8bd56322e37425efc688cee6b076306b93d82"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0045.png": {
+          "mode": "raw",
+          "sha256": "aad211dba793560d12437dec3669bdc52c33dafac2bb2acc7726070ea922c653"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0046.png": {
+          "mode": "raw",
+          "sha256": "5f0d9210b1404e725180f15530499ec743094ceb1e8a3474b2cec9b24e182a6c"
+        },
+        "episode/runs/syn_shot_01_dialogue/parallax/plane_0047.png": {
+          "mode": "raw",
+          "sha256": "294a0404606ac86593b15ac2555a43ea42777e8a3d4637c6fce4169c8ad2b2ce"
+        },
+        "episode/runs/syn_shot_01_dialogue/syn_shot_01_dialogue_master_720p.mp4": {
+          "mode": "raw",
+          "sha256": "f19c5a004e143416a318ac33839f160432eb00aa7c8c9c7fc87f4acb3a60b4f1"
+        },
+        "episode/runs/syn_shot_01_dialogue/syn_shot_01_dialogue_parallax.mp4": {
+          "mode": "raw",
+          "sha256": "5132ea45559bf3159a6ea21f53cc32dc19d073a40ba392fd5b64b3eb0ef9e5e4"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0000.png": {
+          "mode": "raw",
+          "sha256": "1d2083506e7d8dc8380a9209bc3efd0f318336a1896a4e8d5ed50048592b1dec"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0001.png": {
+          "mode": "raw",
+          "sha256": "a99c89b348673c4c0d58d0f4ad5b9a34e5a6d96471279b57d7b54985bb2cf952"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0002.png": {
+          "mode": "raw",
+          "sha256": "e7543499e822dd055e3993e0c6286c9b5d212db2451a10eb55abfdabeb2e9179"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0003.png": {
+          "mode": "raw",
+          "sha256": "aa0e98b3ab4a5a20caa92c4558eda69a266a1c59d190214e247cba4aae38c5ef"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0004.png": {
+          "mode": "raw",
+          "sha256": "441b63c02f5279c70e89b9b54efbd15ab11d41783bde4f6c977dbda7eecc5867"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0005.png": {
+          "mode": "raw",
+          "sha256": "e79e958fb8db202e0dea6f6087fd9d12fb6b935dba4371c4ba0a3364d6595c56"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0006.png": {
+          "mode": "raw",
+          "sha256": "8fc12204a1cccc097fb8b3cefeabc25e37d4f8033ab741106b79eb6a242f7f79"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0007.png": {
+          "mode": "raw",
+          "sha256": "1437aa583015e1059aa6b76943481a37f7c89ae2d01a81778f85d470bc8ad044"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0008.png": {
+          "mode": "raw",
+          "sha256": "702429e37c6ec88ffc0e317621e81c1257ecf355d658f793d351a71018645e79"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0009.png": {
+          "mode": "raw",
+          "sha256": "fe69dc8e06461fa3e23be30744cbc08b3d6ab57e74ea7a5d4f4869a51e29a241"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0010.png": {
+          "mode": "raw",
+          "sha256": "acfec30845367d36ae82413fb546695e97fc67f9acee8fd53bb8503fc9ca4ec5"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0011.png": {
+          "mode": "raw",
+          "sha256": "65fc12cac92b8b29577936b06b801e9ece0879eb534cb380dcbd20846967c01e"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0012.png": {
+          "mode": "raw",
+          "sha256": "7afc31acfd20f063c2bd29236017c1da00e93ca5f67e4ce118600d22d7b75907"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0013.png": {
+          "mode": "raw",
+          "sha256": "95a66ac1d44e259451fb4dd412ac4dcf5b602d1a65d85d098375a68a775f2212"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0014.png": {
+          "mode": "raw",
+          "sha256": "24aef0f513e3e9f3aca4270e09355f9f29f73329e7ffc554e094c53be7172ae4"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0015.png": {
+          "mode": "raw",
+          "sha256": "399e3e6bc9c6fb16cdf46ac87b9718a102ae081227db66c184b294b750e7d53d"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0016.png": {
+          "mode": "raw",
+          "sha256": "b2c058b6ea893ec69644ea6517e8bd56322e37425efc688cee6b076306b93d82"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/parallax/plane_0017.png": {
+          "mode": "raw",
+          "sha256": "294a0404606ac86593b15ac2555a43ea42777e8a3d4637c6fce4169c8ad2b2ce"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/syn_shot_02_bridge__b01_master_720p.mp4": {
+          "mode": "raw",
+          "sha256": "817ec7c5b268ae3358ad986ac899076a428b405d623347c6e22c4cb28bc9dbc9"
+        },
+        "episode/runs/syn_shot_02_bridge__b01/syn_shot_02_bridge__b01_parallax.mp4": {
+          "mode": "raw",
+          "sha256": "8387ab7a60583f8d87b8a8df83162e26d309edcf17af96b025c2a85abca81f2d"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0000.png": {
+          "mode": "raw",
+          "sha256": "1d2083506e7d8dc8380a9209bc3efd0f318336a1896a4e8d5ed50048592b1dec"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0001.png": {
+          "mode": "raw",
+          "sha256": "a99c89b348673c4c0d58d0f4ad5b9a34e5a6d96471279b57d7b54985bb2cf952"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0002.png": {
+          "mode": "raw",
+          "sha256": "e7543499e822dd055e3993e0c6286c9b5d212db2451a10eb55abfdabeb2e9179"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0003.png": {
+          "mode": "raw",
+          "sha256": "aa0e98b3ab4a5a20caa92c4558eda69a266a1c59d190214e247cba4aae38c5ef"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0004.png": {
+          "mode": "raw",
+          "sha256": "441b63c02f5279c70e89b9b54efbd15ab11d41783bde4f6c977dbda7eecc5867"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0005.png": {
+          "mode": "raw",
+          "sha256": "e79e958fb8db202e0dea6f6087fd9d12fb6b935dba4371c4ba0a3364d6595c56"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0006.png": {
+          "mode": "raw",
+          "sha256": "8fc12204a1cccc097fb8b3cefeabc25e37d4f8033ab741106b79eb6a242f7f79"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0007.png": {
+          "mode": "raw",
+          "sha256": "1437aa583015e1059aa6b76943481a37f7c89ae2d01a81778f85d470bc8ad044"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0008.png": {
+          "mode": "raw",
+          "sha256": "702429e37c6ec88ffc0e317621e81c1257ecf355d658f793d351a71018645e79"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0009.png": {
+          "mode": "raw",
+          "sha256": "fe69dc8e06461fa3e23be30744cbc08b3d6ab57e74ea7a5d4f4869a51e29a241"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0010.png": {
+          "mode": "raw",
+          "sha256": "acfec30845367d36ae82413fb546695e97fc67f9acee8fd53bb8503fc9ca4ec5"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0011.png": {
+          "mode": "raw",
+          "sha256": "65fc12cac92b8b29577936b06b801e9ece0879eb534cb380dcbd20846967c01e"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0012.png": {
+          "mode": "raw",
+          "sha256": "7afc31acfd20f063c2bd29236017c1da00e93ca5f67e4ce118600d22d7b75907"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0013.png": {
+          "mode": "raw",
+          "sha256": "95a66ac1d44e259451fb4dd412ac4dcf5b602d1a65d85d098375a68a775f2212"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0014.png": {
+          "mode": "raw",
+          "sha256": "24aef0f513e3e9f3aca4270e09355f9f29f73329e7ffc554e094c53be7172ae4"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0015.png": {
+          "mode": "raw",
+          "sha256": "399e3e6bc9c6fb16cdf46ac87b9718a102ae081227db66c184b294b750e7d53d"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0016.png": {
+          "mode": "raw",
+          "sha256": "b2c058b6ea893ec69644ea6517e8bd56322e37425efc688cee6b076306b93d82"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/parallax/plane_0017.png": {
+          "mode": "raw",
+          "sha256": "294a0404606ac86593b15ac2555a43ea42777e8a3d4637c6fce4169c8ad2b2ce"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/syn_shot_02_bridge__b02_master_720p.mp4": {
+          "mode": "raw",
+          "sha256": "817ec7c5b268ae3358ad986ac899076a428b405d623347c6e22c4cb28bc9dbc9"
+        },
+        "episode/runs/syn_shot_02_bridge__b02/syn_shot_02_bridge__b02_parallax.mp4": {
+          "mode": "raw",
+          "sha256": "8387ab7a60583f8d87b8a8df83162e26d309edcf17af96b025c2a85abca81f2d"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0000.png": {
+          "mode": "raw",
+          "sha256": "1d2083506e7d8dc8380a9209bc3efd0f318336a1896a4e8d5ed50048592b1dec"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0001.png": {
+          "mode": "raw",
+          "sha256": "019435b415b1c554d3a06fe5536b6b062ab6647bcc393eca07f94a5287a787c2"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0002.png": {
+          "mode": "raw",
+          "sha256": "9e2999cdb79615a766d27f157bc7621170f411189a73e20ff67567b0edaae17b"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0003.png": {
+          "mode": "raw",
+          "sha256": "a99c89b348673c4c0d58d0f4ad5b9a34e5a6d96471279b57d7b54985bb2cf952"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0004.png": {
+          "mode": "raw",
+          "sha256": "f8382327bc5ffa9471c14af02d13440a279e3ff19ec6409dd7809149783e34cb"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0005.png": {
+          "mode": "raw",
+          "sha256": "e7543499e822dd055e3993e0c6286c9b5d212db2451a10eb55abfdabeb2e9179"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0006.png": {
+          "mode": "raw",
+          "sha256": "7bdc41a0ddc1c80dbda298bf732be6170d108fda3b04090bcc757a94ee8864c7"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0007.png": {
+          "mode": "raw",
+          "sha256": "1f256e643e9ed8ac57938a28cacf234a088c34bafdc44d3a7d108b33006d7256"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0008.png": {
+          "mode": "raw",
+          "sha256": "aa0e98b3ab4a5a20caa92c4558eda69a266a1c59d190214e247cba4aae38c5ef"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0009.png": {
+          "mode": "raw",
+          "sha256": "31fb1955b9c9f5a3ce21c39dd9caf7b029bfbe6d3572e214c6181d9eade5af7f"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0010.png": {
+          "mode": "raw",
+          "sha256": "1f42cc45b8c9997355cda663cbf9592ce0fefb31db8b62b491823c026c951f26"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0011.png": {
+          "mode": "raw",
+          "sha256": "441b63c02f5279c70e89b9b54efbd15ab11d41783bde4f6c977dbda7eecc5867"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0012.png": {
+          "mode": "raw",
+          "sha256": "c2a8ecca09fd4eb69898ee87fc34810b7225fb06688953f6b87b7b1f9859e712"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0013.png": {
+          "mode": "raw",
+          "sha256": "1ccb293335d995ed4d8a49d6a478a47b1ed19a520a8dd99a98113ce5d224dfc7"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0014.png": {
+          "mode": "raw",
+          "sha256": "e79e958fb8db202e0dea6f6087fd9d12fb6b935dba4371c4ba0a3364d6595c56"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0015.png": {
+          "mode": "raw",
+          "sha256": "75c06617c1c1ed699fca36f1fd7f231e8e83a21ac03b4090339b557dede00b99"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0016.png": {
+          "mode": "raw",
+          "sha256": "06e660369b13ceaa039ae2ea81a865f5bbae5bc729bf9653486c7a1ca2dc8992"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0017.png": {
+          "mode": "raw",
+          "sha256": "8fc12204a1cccc097fb8b3cefeabc25e37d4f8033ab741106b79eb6a242f7f79"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0018.png": {
+          "mode": "raw",
+          "sha256": "a6d12896b69228fd6608e8a7b4678f54a05cb3bddf85731954d971faa5da5b6f"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0019.png": {
+          "mode": "raw",
+          "sha256": "9e4029803bf14e79e3808a1426443f600e789916156f66498037b639e8712b31"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0020.png": {
+          "mode": "raw",
+          "sha256": "05b205388133b4e6f8fdb59d8aa35ca6792bf6c7bd2de72040ad8feae2f7112e"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0021.png": {
+          "mode": "raw",
+          "sha256": "d128b42e71aa7b360d5d6ce9c0c5853de62b3877dc4765884aa248ffcacd6915"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0022.png": {
+          "mode": "raw",
+          "sha256": "702429e37c6ec88ffc0e317621e81c1257ecf355d658f793d351a71018645e79"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0023.png": {
+          "mode": "raw",
+          "sha256": "5852d31f812188c150d175d91a4918231b9a7627e03ef9611d4810a53768ae7b"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0024.png": {
+          "mode": "raw",
+          "sha256": "94e86c535f3470cd3f700bc9411320c4a4365e35b22ea520cc7a8e0358cc08af"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0025.png": {
+          "mode": "raw",
+          "sha256": "fe69dc8e06461fa3e23be30744cbc08b3d6ab57e74ea7a5d4f4869a51e29a241"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0026.png": {
+          "mode": "raw",
+          "sha256": "c91b34c8e3f283db509f9d0b5a8bce2b6b02da5f5a679d6fcafdbca745be2af4"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0027.png": {
+          "mode": "raw",
+          "sha256": "394b8e08de2ac8d3eef988320be2523296af62c4ef5b1ecdee7eb8eb69dddd99"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0028.png": {
+          "mode": "raw",
+          "sha256": "d7040589efe7e08a705aee2f7b6909cead0281061017ef1a9d911aeb2f846d50"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0029.png": {
+          "mode": "raw",
+          "sha256": "88a8bad1b4bc5ff29f43d79f2f24293c1cbcd3d9663732680dfa2b119d85afbc"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0030.png": {
+          "mode": "raw",
+          "sha256": "65fc12cac92b8b29577936b06b801e9ece0879eb534cb380dcbd20846967c01e"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0031.png": {
+          "mode": "raw",
+          "sha256": "a1a9540f7f535340d376f5acbb99a8048a395e240e45068efca1c24a10d37817"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0032.png": {
+          "mode": "raw",
+          "sha256": "2e1d6f45a52f98b36bfe4e8bd71f49eaa36b654df2c3b545f5c8ada55a369679"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0033.png": {
+          "mode": "raw",
+          "sha256": "7afc31acfd20f063c2bd29236017c1da00e93ca5f67e4ce118600d22d7b75907"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0034.png": {
+          "mode": "raw",
+          "sha256": "4e69aecb012b73069f3d2e5101edc91945a4d48b95bfd0a1d51f03aec22a04f1"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0035.png": {
+          "mode": "raw",
+          "sha256": "8acff288cf73d85ed5b98da535e5cd4a7bc47321b3091f645e4b306d57f0889d"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0036.png": {
+          "mode": "raw",
+          "sha256": "95a66ac1d44e259451fb4dd412ac4dcf5b602d1a65d85d098375a68a775f2212"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0037.png": {
+          "mode": "raw",
+          "sha256": "db20b283a167c730102b6dff7469e1ce87d94715a9531b7ee94ac8e32df33a28"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0038.png": {
+          "mode": "raw",
+          "sha256": "bd03d9890cf915787efd1641e85b6c75d3ba190d1e2439311cbb50f4b9c9bba5"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0039.png": {
+          "mode": "raw",
+          "sha256": "24aef0f513e3e9f3aca4270e09355f9f29f73329e7ffc554e094c53be7172ae4"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0040.png": {
+          "mode": "raw",
+          "sha256": "81f7ea4bc12d546562a2a6ea80d6b6d72e03b12b15351148bd034b6cb9659c9a"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0041.png": {
+          "mode": "raw",
+          "sha256": "d2b2aace5e7b18de1c8b71cf9e639b5d3479203e603dca1611a59bbaf8a61e51"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0042.png": {
+          "mode": "raw",
+          "sha256": "399e3e6bc9c6fb16cdf46ac87b9718a102ae081227db66c184b294b750e7d53d"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0043.png": {
+          "mode": "raw",
+          "sha256": "447bfffb682697d174863071f6b9689343bb743e8a35e8a4b92e6fe48eb7070f"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0044.png": {
+          "mode": "raw",
+          "sha256": "b2c058b6ea893ec69644ea6517e8bd56322e37425efc688cee6b076306b93d82"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0045.png": {
+          "mode": "raw",
+          "sha256": "aad211dba793560d12437dec3669bdc52c33dafac2bb2acc7726070ea922c653"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0046.png": {
+          "mode": "raw",
+          "sha256": "5f0d9210b1404e725180f15530499ec743094ceb1e8a3474b2cec9b24e182a6c"
+        },
+        "episode/runs/syn_shot_03_hold/parallax/plane_0047.png": {
+          "mode": "raw",
+          "sha256": "294a0404606ac86593b15ac2555a43ea42777e8a3d4637c6fce4169c8ad2b2ce"
+        },
+        "episode/runs/syn_shot_03_hold/syn_shot_03_hold_master_720p.mp4": {
+          "mode": "raw",
+          "sha256": "f19c5a004e143416a318ac33839f160432eb00aa7c8c9c7fc87f4acb3a60b4f1"
+        },
+        "episode/runs/syn_shot_03_hold/syn_shot_03_hold_parallax.mp4": {
+          "mode": "raw",
+          "sha256": "5132ea45559bf3159a6ea21f53cc32dc19d073a40ba392fd5b64b3eb0ef9e5e4"
+        },
+        "episode/sequence_canonical.json": {
+          "mode": "raw",
+          "sha256": "6adaff30038bf9dfe253dde77f0c465f3118c7572b825572a6ca487a422ea9d7"
+        },
+        "episode/split/syn_shot_01_dialogue.json": {
+          "mode": "raw",
+          "sha256": "5dd032b88e56e7cd11e9ae4ebff8117487aa6e6776f6bde18504901d086df141"
+        },
+        "episode/split/syn_shot_02_bridge__b01.json": {
+          "mode": "raw",
+          "sha256": "c8e947aee284680e1bcaa352b882681ebc9466a931c0d9b7b02f413d314c51b5"
+        },
+        "episode/split/syn_shot_02_bridge__b02.json": {
+          "mode": "raw",
+          "sha256": "fc4f219ac550fa54bee517db59c86280a06225e8b621ceb57dd4a726080d6a32"
+        },
+        "episode/split/syn_shot_03_hold.json": {
+          "mode": "raw",
+          "sha256": "bb85da6d47563857a65ff517bcc412fbe05480804bf06d34bad7e484bcaf2fef"
+        },
+        "episode_stages.json": {
+          "mode": "json_portable_workspace",
+          "sha256": "a86c48fa2e8b765799ff88daa4379914477492a2d7c3b3cb344c3f5b2c65d771"
+        }
+      },
+      "inputs": {
+        "synthetic_3shot/asset_pack/bg_dark_ruins.png": {
+          "mode": "raw",
+          "sha256": "1e274b2a0fc4cc90e0237d1f45a2ab7d23d20766dcc2446e19eb82d9930b8e85"
+        },
+        "synthetic_3shot/asset_pack/char_angle_front.png": {
+          "mode": "raw",
+          "sha256": "168fc3800ad1822d9d84c312e2ae63d9da84cd35ce8f0cf1f8ec9eb90c41079e"
+        },
+        "synthetic_3shot/asset_pack/char_expr_neutral.png": {
+          "mode": "raw",
+          "sha256": "5671fc7e102b67cdfbd660cabad15aa9b069eb547d21dbd151c450a9be37d843"
+        },
+        "synthetic_3shot/asset_pack/char_prop_blade.png": {
+          "mode": "raw",
+          "sha256": "f6850a040e815e8e8c67a3ab3290d1538d828dff10555b4da4926f14a69edc35"
+        },
+        "synthetic_3shot/asset_pack/hero_slash_end.png": {
+          "mode": "raw",
+          "sha256": "11ee9448edd0458ace0ae390a183c1f636e86191b409100794849e1f85a16ca7"
+        },
+        "synthetic_3shot/asset_pack/hero_slash_start.png": {
+          "mode": "raw",
+          "sha256": "b593d3ff458e3fe078c4a55ed8d34d569c83cdf8f7fcc577ebd0cd6efb05174f"
+        },
+        "synthetic_3shot/asset_pack/sheet.json": {
+          "mode": "raw",
+          "sha256": "7c3598080a7c19c5ee143dc2e1a9227259d787cd1b122c09157b442d951bab73"
+        },
+        "synthetic_3shot/audio/shot1_dialogue.wav": {
+          "mode": "raw",
+          "sha256": "79d9397182893829e36669dc4aa286bf348bca2e0bb93877da4ace5cddb788e2"
+        },
+        "synthetic_3shot/beat_sheet.json": {
+          "mode": "raw",
+          "sha256": "3ce2ece1abb58b078be6f345c8d566c2639ba1cd7815f8376a514d7546c61496"
+        },
+        "synthetic_3shot/manual_handoff/shot2_bridge_raw.mp4": {
+          "mode": "raw",
+          "sha256": "d4f01268ea7f32fe4ae82e43606c59eb6e97938be75f103bee567dad93ba08ff"
+        },
+        "synthetic_3shot/shot_01_dialogue.json": {
+          "mode": "raw",
+          "sha256": "e4eb96067b49442e34733b5d1c387f629f8b2cf2c654934d1c252f46d22a117b"
+        },
+        "synthetic_3shot/shot_02_bridge.json": {
+          "mode": "raw",
+          "sha256": "949fe0d0e3a427ad1a25ddd8758349a7b21428aedb444d27960954bd62574130"
+        },
+        "synthetic_3shot/shot_03_hold.json": {
+          "mode": "raw",
+          "sha256": "b43d787a39c7bfb04ecbeda9f0ba850e59b271c5ff2dc34b5171584ebbfe7cae"
+        }
+      },
+      "other_shots": {
+        "runs/receipts/syn_shot_02_bridge/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "903d64f65fc75b7c1126982ea50d00c05394b008c0ba9a5fdd8fa9805fd336b0"
+        },
+        "runs/receipts/syn_shot_02_bridge/skinning.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "237234c4e76668b2dcbe1b364dc934f8ce1118a2d1017579307cb33132b71f60"
+        },
+        "runs/receipts/syn_shot_03_hold/post.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "92b2a160b859ece8ce66619298f24a12928b4e8457e7b9761fc331da06459464"
+        },
+        "runs/receipts/syn_shot_03_hold/puppet_2d.receipt.json": {
+          "mode": "receipt_without_timestamp",
+          "sha256": "496b380b71cc78f595c76e49a868d2ae2a10720c09240fd1eb9906b7f412e923"
+        },
+        "runs/syn_shot_02_bridge/post/syn_shot_02_bridge_post.mp4": {
+          "mode": "raw",
+          "sha256": "ada4ed506bd43fa83d0b84a2e916a0e86a6cb1b12b45489c2063aadec91b0348"
+        },
+        "runs/syn_shot_02_bridge/post/syn_shot_02_bridge_post_audit.json": {
+          "mode": "raw",
+          "sha256": "2b26b423d52e726156fcb8ed36eb4b90b8b017ae5ff82901b25ea6171aa9bd6e"
+        },
+        "runs/syn_shot_02_bridge/run_status.json": {
+          "mode": "raw",
+          "sha256": "a44328eb9ab47a2f3c70d7edacd1b513d6cedacf5c24fed100b19022b1880875"
+        },
+        "runs/syn_shot_02_bridge/skinning/handoff_spec.json": {
+          "mode": "raw",
+          "sha256": "2cd295578af7813fa43836a1ac575578fbb29019868a47ea9c0bdefaa9de563d"
+        },
+        "runs/syn_shot_02_bridge/skinning/syn_shot_02_bridge_skinned.mp4": {
+          "mode": "raw",
+          "sha256": "d4f01268ea7f32fe4ae82e43606c59eb6e97938be75f103bee567dad93ba08ff"
+        },
+        "runs/syn_shot_03_hold/post/syn_shot_03_hold_post.mp4": {
+          "mode": "raw",
+          "sha256": "37bae721f79af9368ee0a28f33057cbf5a2f51b3d898f34ef3ab3c6ee1e62120"
+        },
+        "runs/syn_shot_03_hold/post/syn_shot_03_hold_post_audit.json": {
+          "mode": "raw",
+          "sha256": "c1bc9b2ab1945a26d2bb24616f2110e7aad8938dc3238ed59665900cd19b7097"
+        },
+        "runs/syn_shot_03_hold/puppet_2d/syn_shot_03_hold_puppet.mp4": {
+          "mode": "raw",
+          "sha256": "59085f66d23f3430c8dae99cb144332f823152d5c4eb1327327084c98605ffae"
+        },
+        "runs/syn_shot_03_hold/run_status.json": {
+          "mode": "raw",
+          "sha256": "5e2cea3fa2ee97bd35edef95ff1245ef392a04f99fc376283b49a2c6aa6b8c71"
+        }
+      },
+      "renderer_direct": {
+        "direct/seeded_prng.json": {
+          "mode": "raw",
+          "sha256": "11049ef26ca07467e7ac0e655538c904d0c69005cfe0acce00c94ffc44b9d274"
+        },
+        "direct/wav_envelope.json": {
+          "mode": "raw",
+          "sha256": "9f6488e1a9ecc25318973b7196d0b6c1277238cd31cbe7e61524226b319febd0"
+        }
+      },
+      "sequence_plan": {
+        "sequence/checkpoints/syn_episode.sequence_checkpoint.json": {
+          "mode": "raw",
+          "sha256": "8b3ca32dd789b4795873f42a10902e574844af48388ef799b8d1e28141005fbb"
+        },
+        "sequence_plan.json": {
+          "mode": "raw",
+          "sha256": "7668dc1fc3887aa62dda7b8a28dafb0d25c65a0a34a9be3e6e3669fa8e5927c8"
+        }
+      },
+      "timeline_exports": {
+        "assembled/cuts.json": {
+          "mode": "raw",
+          "sha256": "83a55b328dde73a3881e3d7fa0cd6efda6ba8d24dd49f1917e3f931d83596bdf"
+        },
+        "assembled/timeline.edl": {
+          "mode": "raw",
+          "sha256": "5405e793268a4881c43184779a309a741fde595f7391020c534a707017765eda"
+        },
+        "assembled/timeline.otio": {
+          "mode": "raw",
+          "sha256": "e9747ce2e6b7f671ac2ce6d01155aedef94ef97df65541d6ed5d400ad573ec73"
+        }
+      }
+    },
+    "mouth_drivers": {
+      "seeded_prng": "seeded_prng",
+      "wav_envelope": "wav_envelope"
+    },
+    "runs": {
+      "syn_shot_01_dialogue": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      },
+      "syn_shot_01_silent": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      },
+      "syn_shot_02_bridge": {
+        "cost_usd": 0.0,
+        "effective_route": "BlueprintRoute",
+        "passed": true,
+        "receipt_stages": [
+          "skinning",
+          "post"
+        ]
+      },
+      "syn_shot_03_hold": {
+        "cost_usd": 0.0,
+        "effective_route": "PuppetRoute",
+        "passed": true,
+        "receipt_stages": [
+          "puppet_2d",
+          "post"
+        ]
+      }
+    }
+  },
+  "schema_version": 1
+}
