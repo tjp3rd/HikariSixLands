@@ -260,8 +260,74 @@ def test_timing_sheet_full_syllable_validation():
         timing_sheet.parse_timing_sheet(outside_cue)
 
 
-def test_shared_wav_helper_rejects_truncated_wav(tmp_path: Path):
-    assert rhubarb_file.read_audio is timing_sheet.read_audio is read_audio
+def test_shared_wav_helper_rejects_truncated_wav(tmp_path: Path, monkeypatch):
+    import ast
+    import hashlib
+
+    from animepipe.lipsync.adapters import _wav
+    from animepipe.lipsync.adapters.base import TimingRequest
+
+    shared = _make_wav(tmp_path / "shared.wav", frames=4800)
+    truncated = tmp_path / "shared-truncated.wav"
+    truncated.write_bytes(shared.read_bytes()[:-100])
+    tsv = tmp_path / "cues.tsv"
+    tsv.write_text("0.00\tX\n", encoding="utf-8")
+    sheet = tmp_path / "sheet.json"
+    sheet.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "sample_rate_hz": 48000,
+            "interval": "half_open",
+            "total_samples": 4800,
+            "speaker_id": "lead_a",
+            "syllables": [],
+            "mouth_cues": [{"start_sample": 0, "end_sample": 4800, "rhubarb_shape": "X"}],
+        }),
+        encoding="utf-8",
+    )
+
+    calls: list[Path] = []
+
+    def tracked(path):
+        calls.append(Path(path))
+        return read_audio(path)
+
+    monkeypatch.setattr(_wav, "read_audio", tracked)
+    for module, adapter, source in (
+        (rhubarb_file, rhubarb_file.RhubarbFileAdapter(), tsv),
+        (timing_sheet, timing_sheet.TimingSheetAdapter(), sheet),
+    ):
+        # Identify shared helpers by object identity, not by the import's local name.
+        bound = [v for v in vars(module).values() if v is _wav.audio_length_48k]
+        assert len(bound) == 1, module.__name__
+        tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+        imported_wave = [
+            n
+            for n in ast.walk(tree)
+            if (isinstance(n, ast.Import) and any(a.name == "wave" for a in n.names))
+            or (isinstance(n, ast.ImportFrom) and n.module == "wave")
+        ]
+        assert imported_wave == [], f"{module.__name__} must use the shared WAV reader"
+
+        for audio in (shared, truncated):
+            request = TimingRequest(
+                audio_path=audio,
+                audio_sha256=hashlib.sha256(audio.read_bytes()).hexdigest(),
+                speaker_id="lead_a",
+                mode="sing",
+                text="la",
+                work_dir=tmp_path,
+                source_path=source,
+            )
+            calls.clear()
+            if audio == truncated:
+                with pytest.raises(LipSyncTrackError, match="truncated"):
+                    adapter.align(request)
+            else:
+                result = adapter.align(request)
+                assert result.receipt["audio_sample_count"] == 4800
+            assert calls == [audio], module.__name__
+    monkeypatch.setattr(_wav, "read_audio", read_audio)
     wav = _make_wav(tmp_path / "good.wav", frames=4800)
     raw = wav.read_bytes()
     trunc = tmp_path / "truncated.wav"

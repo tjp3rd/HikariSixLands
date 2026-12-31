@@ -260,22 +260,19 @@ def run_bounded_subprocess(
     drain_timeout_s: float = DEFAULT_DRAIN_TIMEOUT_S,
 ) -> BoundedSubprocessResult:
     """Run a child process with bounded stdout/stderr capture and tree kill on timeout."""
-    popen_kwargs: dict[str, object] = {
-        "shell": False,
-        "cwd": None if cwd is None else str(cwd),
-        "env": dict(env),
-        "stdin": subprocess.DEVNULL,
-        "stdout": subprocess.PIPE,
-        "stderr": subprocess.PIPE,
-    }
-    if os.name == "posix":
-        popen_kwargs["start_new_session"] = True
-    elif os.name == "nt":
-        popen_kwargs["creationflags"] = getattr(
-            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
-        )
-
-    proc = subprocess.Popen(list(command), **popen_kwargs)  # type: ignore[arg-type]
+    proc: subprocess.Popen[bytes] = subprocess.Popen(
+        list(command),
+        shell=False,
+        cwd=None if cwd is None else str(cwd),
+        env=dict(env),
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        start_new_session=os.name == "posix",
+        creationflags=(
+            getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if os.name == "nt" else 0
+        ),
+    )
     out_buf = _BoundedTailBuffer(max_output_bytes)
     err_buf = _BoundedTailBuffer(max_output_bytes)
     t_out = threading.Thread(
