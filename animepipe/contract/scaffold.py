@@ -40,6 +40,7 @@ SLOT_CATEGORIES: tuple[str, ...] = ("angles", "expressions", "props", "deltas")
 _SHOT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 _DEFAULT_DURATION_S = 2.0
+_DEFAULT_KLING_DURATION_S = 3.0
 _DEFAULT_FPS = 24
 _DEFAULT_SEED = 0
 
@@ -77,10 +78,12 @@ def build_shot_contract(shot_id: str, route: str) -> dict[str, Any]:
     if route == "PuppetRoute":
         contract["puppet"] = {"mode": "harmony_hold"}
     else:
+        # Kling 4.0 (the default model when blueprint.model is omitted) needs duration_s >= 3.
+        contract["duration_s"] = _DEFAULT_KLING_DURATION_S
         contract["blueprint"] = {
-            "control_mode": "image_to_video",
+            "control_mode": "start_end_frame",
             "execution_mode": "manual_handoff",
-            "provider": "grok_imagine",
+            "provider": "kling",
             "prompt": "",
         }
     return contract

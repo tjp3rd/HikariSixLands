@@ -189,7 +189,7 @@ _register_builtin(
         max_duration_sec=MAX_CLIP_SECONDS,
         supports_api_live=True,
         default_free_tier=True,
-        notes="Primary SkinProvider; default manual_handoff ($0); api_live is opt-in and budget-gated.",
+        notes="Low-cost image and video testing SkinProvider; default manual_handoff ($0); api_live is opt-in and budget-gated.",
     ),
 )
 _register_builtin(
@@ -202,7 +202,7 @@ _register_builtin(
         supports_api_live=True,
         default_free_tier=True,
         notes=(
-            "Secondary comparator SkinProvider; default manual_handoff ($0); api_live is opt-in and "
+            "Default video SkinProvider; default manual_handoff ($0); api_live is opt-in and "
             "budget-gated; Kling 4.0 Native Omni (3-30s) and Kling 4.5 Preview (3-45s)."
         ),
         supported_models=("kling-4.0", "kling-4.5-preview", "kling-3.0", "kling-2.6"),

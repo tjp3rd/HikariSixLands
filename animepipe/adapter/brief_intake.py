@@ -305,7 +305,8 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
         raw_shots = [
             {k: data[k] for k in ("shot_id", "duration_s", "seed") if k in data}
         ]
-        raw_shots[0].setdefault("duration_s", DEFAULT_SHOT_DURATION_S)
+        default_duration = 3.0 if data.get("route") == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        raw_shots[0].setdefault("duration_s", default_duration)
 
     if len(raw_shots) > MAX_SHOTS:
         errors.append(f"shot_cap: brief has {len(raw_shots)} shots, maximum is {MAX_SHOTS}")
@@ -323,10 +324,12 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
             errors.append(f"{label} unknown keys: {', '.join(bad)}")
         _check_paid(raw, label, errors)
 
-        duration = raw.get("duration_s", DEFAULT_SHOT_DURATION_S)
+        shot_route = _enum(raw.get("route"), SUPPORTED_ROUTES, f"{label}.route", errors, route)
+        default_duration = 3.0 if shot_route == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        duration = raw.get("duration_s", default_duration)
         if not _is_number(duration) or float(duration) <= 0:
             errors.append(f"{label}.duration_s must be a number > 0, got {duration!r}")
-            duration = DEFAULT_SHOT_DURATION_S
+            duration = default_duration
         elif float(duration) > MAX_SHOT_DURATION_S:
             errors.append(
                 f"duration_cap: {label}.duration_s {float(duration)} exceeds maximum {MAX_SHOT_DURATION_S}"
@@ -345,7 +348,6 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
             errors.append(f"duplicate_shot_id: {label}.shot_id {sid!r} is already used")
         used.add(sid)
 
-        shot_route = _enum(raw.get("route"), SUPPORTED_ROUTES, f"{label}.route", errors, route)
         prompt = _text(raw.get("prompt"), f"{label}.prompt", errors) if "prompt" in raw else brief_prompt
 
         scene_id: str | None = None

@@ -322,8 +322,10 @@ def _build(loaded: list[tuple[Path, dict, dict]], staging: Path) -> dict[str, An
                          STATUS_NOT_APPLICABLE])
             continue
 
+        from animepipe.skinning.ingest import resolve_provider
+
         bp = resolved.get("blueprint") or {}
-        provider_name = str(bp.get("provider") or "grok_imagine")
+        provider_name = resolve_provider(resolved)
         contract_dir = cpath.resolve().parent
         spec = _compile_spec(resolved, provider_name, contract_dir)
 

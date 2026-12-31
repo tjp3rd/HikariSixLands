@@ -1,8 +1,7 @@
-"""Kling AI secondary `SkinProvider` comparator (animepipe v0).
+"""Kling AI default video `SkinProvider` (animepipe v0).
 
-Kling AI sits behind the same `SkinProvider` protocol as the primary provider and
-is only wired into runs when a Kling surface is explicitly approved. It declares
-the Kling-oriented `ControlMode`s (`ref_image`, `start_end_frame`,
+Kling AI sits behind the same `SkinProvider` protocol as the other adapters.
+It declares the Kling-oriented `ControlMode`s (`ref_image`, `start_end_frame`,
 `video_to_video`, `motion_control`) and fails fast with `ValueError` on any
 other mode.
 
@@ -229,7 +228,7 @@ def to_stage_receipt(receipt: dict, fallback_audit: dict | None = None) -> dict[
 
 
 class KlingProvider:
-    """Kling AI `SkinProvider` (secondary comparator behind the shared protocol)."""
+    """Kling AI `SkinProvider` (default video provider behind the shared protocol)."""
 
     name = PROVIDER_NAME
     supported_control_modes: tuple[str, ...] = SUPPORTED_CONTROL_MODES

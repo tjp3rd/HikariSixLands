@@ -110,9 +110,12 @@ class ValidationGate:
 
         # (a) Provider / control_mode compatibility and Grok native 1080p vs 720p guard
         if route == "BlueprintRoute" and isinstance(blueprint, dict):
-            from animepipe.skinning.ingest import validate_provider_control_mode
+            from animepipe.skinning.ingest import (
+                resolve_provider,
+                validate_provider_control_mode,
+            )
 
-            provider_name = str(blueprint.get("provider") or "grok_imagine")
+            provider_name = resolve_provider(contract)
             mode = blueprint.get("control_mode")
             mode_err = validate_provider_control_mode(provider_name, mode)
             if mode_err is not None:
@@ -151,7 +154,11 @@ class ValidationGate:
                     )
 
         # (a2) Kling 4.0 / 4.5 duration and screen_direction_lock guards
-        if route == "BlueprintRoute" and isinstance(blueprint, dict) and blueprint.get("provider") == "kling":
+        if (
+            route == "BlueprintRoute"
+            and isinstance(blueprint, dict)
+            and resolve_provider(contract) == "kling"
+        ):
             # Omitted blueprint.model defaults to kling-4.0 (the default production model).
             kmodel = str(blueprint.get("model") or "kling-4.0").strip().lower()
             gap_bridge = blueprint.get("gap_bridge_s")

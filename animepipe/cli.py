@@ -124,7 +124,7 @@ from animepipe.skinning.dropbox_matcher import (
     match_dropbox_clips,
     write_ingest_plan,
 )
-from animepipe.skinning.ingest import ingest_clip
+from animepipe.skinning.ingest import ingest_clip, resolve_provider
 from animepipe.skinning.prompt_compiler import (
     OVERFLOW_POLICIES as PROMPT_OVERFLOW_POLICIES,
     compile_provider_prompt,
@@ -227,7 +227,7 @@ MAX_LADDER_STEPS = 4
 
 def _build_skin_provider(contract: dict) -> Any:
     bp = contract.get("blueprint") or {}
-    name = str(bp.get("provider") or "grok_imagine")
+    name = resolve_provider(contract)
     execution_mode = str(bp.get("execution_mode") or "manual_handoff")
     budget = contract.get("budget") or {}
     allow_paid = bool(budget.get("allow_paid", False))
@@ -1245,8 +1245,12 @@ def cmd_prompt_compile(args: argparse.Namespace) -> tuple[dict, int]:
         if not isinstance(raw_pack, dict):
             raise CliError("AssetPack must be a JSON object")
         asset_doc = raw_pack
-    bp_prov = (contract_doc.get("blueprint") or {}).get("provider") if isinstance(contract_doc.get("blueprint"), dict) else None
-    eff_prov = args.provider or bp_prov
+    if args.provider:
+        eff_prov = args.provider
+    elif isinstance(contract_doc.get("blueprint"), dict):
+        eff_prov = resolve_provider(contract_doc)
+    else:
+        eff_prov = None
     use_structured = bool(
         getattr(args, "structured", False)
         or getattr(args, "asset_pack", None)

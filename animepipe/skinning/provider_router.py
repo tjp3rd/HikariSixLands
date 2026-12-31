@@ -6,8 +6,10 @@ duration, frame size) and a fixed provider table:
 
 * `puppet` shots use the built-in deterministic 2D puppet renderer
   (`puppet_2d`, mode `local_deterministic`).
-* `blueprint` and `hero_frame` shots default to the primary registered
-  SkinProvider `grok_imagine` in `manual_handoff` mode (the $0 default).
+* `blueprint` shots default to the primary video SkinProvider `kling`, then
+  `grok_imagine`, in `manual_handoff` mode (the $0 default).
+* `hero_frame` shots keep `grok_imagine` first, then `kling`, in
+  `manual_handoff` mode.
 * `local_stub` (mode `local_stub`) is the final deterministic fallback.
 
 Hard $0 ceiling (matching `registry.get_skin_provider`): the router never
@@ -59,7 +61,7 @@ _LOCAL_MODES = {PUPPET_PROVIDER: "local_deterministic", STUB_PROVIDER: "local_st
 # Fixed preference order per route kind; the local stub is always last.
 _PREFERENCE: dict[str, tuple[str, ...]] = {
     "puppet": (PUPPET_PROVIDER, "grok_imagine", "kling", "seedance", "runway", STUB_PROVIDER),
-    "blueprint": ("grok_imagine", "kling", "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
+    "blueprint": ("kling", "grok_imagine", "seedance", "runway", PUPPET_PROVIDER, STUB_PROVIDER),
     "hero_frame": ("grok_imagine", "kling", "runway", "seedance", PUPPET_PROVIDER, STUB_PROVIDER),
 }
 # Route kinds each built-in local executor can serve natively.

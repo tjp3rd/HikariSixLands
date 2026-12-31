@@ -78,7 +78,7 @@ class ProjectConfig:
     width: int = 1920
     height: int = 1080
     default_route: str = "PuppetRoute"
-    skin_provider: str = "grok_imagine"
+    skin_provider: str = "kling"
     allow_paid: bool = False
     max_workers: int = 1
     budget_usd_cap: float = 0.0
