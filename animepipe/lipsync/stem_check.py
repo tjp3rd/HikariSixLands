@@ -12,6 +12,7 @@ import hashlib
 import os
 import re
 import stat
+import struct
 import wave
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -23,6 +24,8 @@ from animepipe.lipsync import _json_io as j
 
 SAMPLE_RATE_HZ = 48000
 _CHUNK = 1024 * 1024
+_VALID_SAMPLE_WIDTHS = (1, 2, 3, 4)
+MAX_WAV_BYTES = 512 * 1024 * 1024
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 _DRIVE = re.compile(r"^[A-Za-z]:")
 STEM_KINDS = ("vocal", "music", "dialogue", "sfx", "other")
@@ -101,8 +104,21 @@ def resolve_path(
     text = os.fspath(value)
     if "\\" in text or _DRIVE.match(text) or "://" in text:
         raise error(f"{where}: expected a local portable path, got {text!r}")
-    base_path = as_path(base, "base_dir", error)
-    return absolute(path if path.is_absolute() else absolute(base_path) / path)
+    if path.is_absolute() or text.startswith("/"):
+        raise error(f"{where}: absolute paths are not allowed in saved sidecars: {text!r}")
+    if ".." in path.parts:
+        raise error(f"{where}: parent traversal ('..') is not allowed in saved sidecars: {text!r}")
+    base_path = absolute(as_path(base, "base_dir", error))
+    if base_path.is_symlink():
+        raise error(f"{where}: base directory is a symbolic link: {str(base_path)!r}")
+    cur = base_path
+    for part in path.parts:
+        if part in ("", "."):
+            continue
+        cur = cur / part
+        if cur.is_symlink():
+            raise error(f"{where}: symbolic link not allowed in path: {str(cur)!r}")
+    return absolute(cur)
 
 
 @contextmanager
@@ -200,6 +216,11 @@ def inspect_wav(
     if source.suffix.lower() != ".wav":
         raise error(f"{where}: expected a .wav file, got {str(source)!r}")
     with open_regular(source, where, error) as stream:
+        file_size = os.fstat(stream.fileno()).st_size
+        if file_size > MAX_WAV_BYTES:
+            raise error(
+                f"{where}: WAV file exceeds the {MAX_WAV_BYTES}-byte limit ({file_size} bytes)"
+            )
         try:
             with wave.open(stream, "rb") as wav:
                 rate = wav.getframerate()
@@ -220,8 +241,10 @@ def inspect_wav(
                     )
                 if count < 1:
                     raise error(f"{where}: audio contains no samples")
-                if width < 1:
-                    raise error(f"{where}: invalid sample width {width}")
+                if width not in _VALID_SAMPLE_WIDTHS:
+                    raise error(
+                        f"{where}: unsupported sample width {width}; expected one of {_VALID_SAMPLE_WIDTHS}"
+                    )
                 frame_size = channels * width
                 block = max(1, _CHUNK // frame_size)
                 read = 0
@@ -234,6 +257,26 @@ def inspect_wav(
                             f"audio ends after {read + len(frames) // frame_size} complete samples"
                         )
                     read += wanted
+            # Inspect the RIFF data chunk size directly so a partial trailing
+            # sample frame (data_size % frame_size != 0) is never silently ignored.
+            stream.seek(0)
+            riff_header = stream.read(12)
+            if len(riff_header) == 12 and riff_header[:4] == b"RIFF" and riff_header[8:12] == b"WAVE":
+                data_chunk_size: int | None = None
+                while True:
+                    hdr = stream.read(8)
+                    if len(hdr) < 8:
+                        break
+                    chunk_id, chunk_size = struct.unpack("<4sI", hdr)
+                    if chunk_id == b"data":
+                        data_chunk_size = chunk_size
+                        break
+                    stream.seek(chunk_size + (chunk_size & 1), os.SEEK_CUR)
+                if data_chunk_size is not None and data_chunk_size % frame_size != 0:
+                    raise error(
+                        f"{where}: WAV data chunk has a partial trailing sample frame "
+                        f"({data_chunk_size} bytes is not a multiple of frame size {frame_size})"
+                    )
         except SongSidecarError:
             raise
         except (wave.Error, EOFError, RuntimeError) as exc:

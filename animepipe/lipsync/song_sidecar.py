@@ -300,16 +300,17 @@ def map_beats(
 
 def _range(
     item: Mapping[str, Any],
-    total: int,
+    total: int | None,
     where: str,
     error: type[SongSidecarError],
     *,
     end_optional: bool = False,
 ) -> None:
     start = item["start_sample"]
-    if not 0 <= start < total:
+    if start < 0 or (total is not None and start >= total):
+        bound = f"[0, {total})" if total is not None else ">= 0"
         raise error(
-            f"{where}: start_sample {start} is outside master samples [0, {total})"
+            f"{where}: start_sample {start} is outside master samples {bound}"
         )
     if end_optional and "end_sample" not in item:
         return
@@ -318,9 +319,8 @@ def _range(
         raise error(
             f"{where}: end_sample {end} must be greater than start_sample {start}"
         )
-    if end > total:
+    if total is not None and end > total:
         raise error(f"{where}: end_sample {end} is beyond master length {total}")
-
 
 def _unique(
     items: Sequence[Mapping[str, Any]],
@@ -342,6 +342,7 @@ def validate_song_sidecar(
     sidecar: Any,
     *,
     sample_count: int | None = None,
+    require_sample_count: bool = True,
     error: type[SongSidecarError] = SongSidecarError,
 ) -> dict[str, Any]:
     """Validate a sidecar against the frozen schema and its internal timing rules."""
@@ -350,7 +351,7 @@ def validate_song_sidecar(
     if not master["license_ref"].strip():
         raise error("master_audio.license_ref: expected a non-empty license reference")
     total = sample_count if sample_count is not None else master.get("sample_count")
-    if total is None:
+    if total is None and require_sample_count:
         raise error(
             "master_audio.sample_count: missing; the actual master length is required"
         )
@@ -369,14 +370,46 @@ def validate_song_sidecar(
         previous = -1
         for i, item in enumerate(doc.get(kind, [])):
             start = item["start_sample"]
-            if not 0 <= start < total:
+            if start < 0 or (total is not None and start >= total):
+                bound = f"[0, {total})" if total is not None else ">= 0"
                 raise error(
-                    f"{kind}[{i}]: start_sample {start} is outside master samples [0, {total})"
+                    f"{kind}[{i}]: start_sample {start} is outside master samples {bound}"
                 )
             if start <= previous:
                 raise error(f"{kind}[{i}]: {kind} must be strictly increasing in time")
             previous = start
     _unique(doc.get("bars", []), "bar_index", "bars", error)
+
+    # Repeat builder beat/bar consistency checks so loaded sidecars cannot carry
+    # contradictory beat metadata.
+    derived_bars: list[tuple[int, int]] = []
+    for i, beat in enumerate(doc.get("beats", [])):
+        where = f"beats[{i}]"
+        if "beat_in_bar" in beat and "downbeat" in beat:
+            if beat["downbeat"] != (beat["beat_in_bar"] == 1):
+                raise error(
+                    f"{where}: downbeat and beat_in_bar contradict each other"
+                )
+        is_downbeat = beat.get("downbeat", beat.get("beat_in_bar") == 1)
+        if is_downbeat:
+            if "bar_index" not in beat:
+                raise error(f"{where}: downbeat requires bar_index")
+            derived_bars.append((beat["bar_index"], beat["start_sample"]))
+    for prev_bar, cur_bar in zip(derived_bars, derived_bars[1:]):
+        if cur_bar[0] <= prev_bar[0]:
+            raise error(
+                f"beats: downbeat bar_index must increase; {cur_bar[0]} follows {prev_bar[0]}"
+            )
+    bars_list = doc.get("bars", [])
+    for prev_b, cur_b in zip(bars_list, bars_list[1:]):
+        if cur_b["bar_index"] <= prev_b["bar_index"]:
+            raise error(
+                f"bars: bar_index must increase; {cur_b['bar_index']} follows {prev_b['bar_index']}"
+            )
+    if derived_bars and bars_list:
+        listed = [(b["bar_index"], b["start_sample"]) for b in bars_list]
+        if listed != derived_bars:
+            raise error("bars: bars list contradicts downbeats in beats")
 
     for kind, key in (
         ("lines", "line_id"),
@@ -402,6 +435,12 @@ def validate_song_sidecar(
                         f"section {section['section_id']!r} "
                         f"[{section['start_sample']}, {section['end_sample']})"
                     )
+                if kind == "lines" and section.get("speaker_ids"):
+                    if item["speaker_id"] not in section["speaker_ids"]:
+                        raise error(
+                            f"{where}: speaker {item['speaker_id']!r} is not listed in "
+                            f"section {section['section_id']!r} speaker_ids {section['speaker_ids']!r}"
+                        )
 
     tracks = doc.get("lipsync_tracks", [])
     _unique(tracks, "speaker_id", "lipsync_tracks", error)
@@ -412,7 +451,7 @@ def validate_song_sidecar(
         where = f"stem {stem['stem_id']!r}"
         if "license_ref" in stem and not stem["license_ref"].strip():
             raise error(f"{where}.license_ref: expected a non-empty license reference")
-        if "sample_count" in stem:
+        if total is not None and "sample_count" in stem:
             sc.check_stem_bounds(
                 total,
                 stem["sample_count"],
@@ -422,7 +461,6 @@ def validate_song_sidecar(
             )
     _unique(doc.get("story_clips", []), "clip_id", "story_clips", error)
     return doc
-
 
 def validate_track(
     track: Any,
@@ -461,8 +499,14 @@ def validate_track(
 def _section_for(
     sections: Sequence[Mapping[str, Any]], start: int, end: int
 ) -> str | None:
-    for section in sections:
-        if section["start_sample"] <= start and end <= section["end_sample"]:
+    for i, section in enumerate(sections):
+        s_start = sc.signed_integer(
+            section.get("start_sample"), f"sections[{i}].start_sample"
+        )
+        s_end = sc.signed_integer(
+            section.get("end_sample"), f"sections[{i}].end_sample"
+        )
+        if s_start <= start and end <= s_end:
             return section["section_id"]
     return None
 
@@ -836,12 +880,11 @@ def check_beat_sheet_sections(
 
 
 def load_song_sidecar(path: str | Path) -> dict[str, Any]:
-    """Read a sidecar file. Timing beyond the optional sample count is checked by slice checks."""
+    """Read and semantically validate a sidecar file even without sample_count."""
     source = sc.as_path(path, "song_sidecar")
     data = sc.parse_json_bytes(sc.read_bytes(source, "song_sidecar"), "song_sidecar")
-    doc = validate_schema("song_sidecar", data, "song_sidecar")
-    if "sample_count" in doc["master_audio"]:
-        return canonical(validate_song_sidecar(doc))
+    has_count = isinstance(data, Mapping) and isinstance(data.get("master_audio"), Mapping) and "sample_count" in data["master_audio"]
+    doc = validate_song_sidecar(data, require_sample_count=has_count)
     return canonical(doc)
 
 
