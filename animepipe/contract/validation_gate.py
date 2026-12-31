@@ -7,6 +7,7 @@ ValidationGate, Keeper.
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
@@ -67,6 +68,28 @@ def _schema_errors(schema_name: str, doc: Any) -> list[str]:
     return out
 
 
+def _with_resolved_omitted_provider(contract: dict) -> dict:
+    """Fill an omitted Blueprint provider from the shared resolver, without mutating input."""
+    if not isinstance(contract, dict) or contract.get("route") != "BlueprintRoute":
+        return contract
+    blueprint = contract.get("blueprint")
+    if not isinstance(blueprint, dict):
+        return contract
+    declared = blueprint.get("provider")
+    if isinstance(declared, str) and declared.strip():
+        return contract
+    from animepipe.provider_defaults import DEFAULT_GROK_CONTROL_MODE, GROK_PROVIDER
+    from animepipe.skinning.ingest import resolve_provider
+
+    filled = copy.deepcopy(contract)
+    filled_bp = dict(filled.get("blueprint") or {})
+    filled_bp["provider"] = resolve_provider(contract)
+    if filled_bp["provider"] == GROK_PROVIDER and not filled_bp.get("control_mode"):
+        filled_bp["control_mode"] = DEFAULT_GROK_CONTROL_MODE
+    filled["blueprint"] = filled_bp
+    return filled
+
+
 def _nonempty(value: Any) -> bool:
     if value is None:
         return False
@@ -80,6 +103,7 @@ class ValidationGate:
 
     # -------------------------------------------------------------- ShotContract
     def validate_shot_contract(self, contract: dict, check_files: bool = False) -> ValidationResult:
+        contract = _with_resolved_omitted_provider(contract)
         errors = _schema_errors("shot_contract", contract)
         if errors:
             # Semantic rules assume a structurally valid document.

@@ -378,6 +378,15 @@ def _split_contract(
         part_frames = sizes[k]
         part_dur = _seconds(part_frames, fps)
         c["duration_s"] = part_dur
+        bp = c.get("blueprint") if isinstance(c.get("blueprint"), dict) else None
+        if (
+            isinstance(bp, dict)
+            and bp.get("provider") == "kling"
+            and part_dur < 3.0
+        ):
+            warnings.append(
+                f"kling_duration: {new_id} duration_s {part_dur} is under the Kling minimum 3 s"
+            )
         start_s = starts[k] / fps
         post = c["post"]
         for key in ("hit_stop", "impact_flash"):
@@ -571,8 +580,18 @@ def split_scene_to_shots(
     for contract in result.shot_contracts:
         res = gate.validate_shot_contract(contract, check_files=False)
         if not res.passed:
+            detail = "; ".join(res.errors)
+            bp = contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else {}
+            duration = contract.get("duration_s")
+            if (
+                bp.get("provider") == "kling"
+                and isinstance(duration, (int, float))
+                and not isinstance(duration, bool)
+                and float(duration) < 3.0
+            ):
+                detail += "; Kling minimum 3 s"
             raise SceneSplitError(
-                f"emitted ShotContract {contract.get('shot_id')!r} is invalid: " + "; ".join(res.errors)
+                f"emitted ShotContract {contract.get('shot_id')!r} is invalid: " + detail
             )
     beat_check = gate.validate_beat_sheet(
         {

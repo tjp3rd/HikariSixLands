@@ -13,7 +13,8 @@ Control-mode validation is provider-aware: the Skinning provider is read from
 ``skinning.provider``, then ``blueprint.provider``, then a top-level ``provider``
 (default ``kling`` when none is declared, except that a shot whose
 ``control_mode`` only Grok Imagine accepts, such as ``image_to_video`` or
-``pinned_keyframes``, stays ``grok_imagine`` so older contracts keep working).
+``pinned_keyframes``, or whose ``duration_s`` is under the Kling 3 s minimum,
+stays ``grok_imagine`` so older contracts keep working).
 Each provider's accepted ``control_mode`` values live in
 ``PROVIDER_CONTROL_MODES``; further providers (for example ``seedance``) can be
 added with :func:`register_provider_control_modes` or through the SkinProvider
@@ -34,6 +35,11 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from animepipe.provider_defaults import (
+    GROK_PROVIDER,
+    KLING_MIN_DURATION_S,
+    KLING_PROVIDER,
+)
 from animepipe.skinning.kling_provider import SUPPORTED_CONTROL_MODES as KLING_CONTROL_MODES
 from animepipe.skinning.provider import GrokImagineProvider
 from animepipe.skinning.runway_provider import SUPPORTED_CONTROL_MODES as RUNWAY_CONTROL_MODES
@@ -50,9 +56,8 @@ CONTROL_MODE_UPSCALE = {"image_to_video": "none", "pinned_keyframes": "ffmpeg_la
 RESOLUTION_MIN_SIDES = {"720p": (720, 1280), "1080p": (1080, 1920)}
 FINAL_OUTPUT_RESOLUTION = "1080p"
 
-DEFAULT_PROVIDER = "kling"
+DEFAULT_PROVIDER = KLING_PROVIDER
 # Grok Imagine keeps its own resolution/upscale rules and v0 ingest error wording.
-GROK_PROVIDER = GrokImagineProvider.name
 # Grok Imagine control modes that Kling does not accept (legacy omitted-provider rule).
 LEGACY_GROK_CONTROL_MODES: tuple[str, ...] = tuple(
     m for m in GrokImagineProvider.supported_control_modes if m not in KLING_CONTROL_MODES
@@ -265,20 +270,40 @@ def _declared_provider(value: Any) -> str | None:
     return text or None
 
 
-def default_provider_for_omitted(blueprint: Any = None, control_mode: Any = None) -> str:
+def _as_duration(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    duration = float(value)
+    return duration if duration == duration and duration not in (float("inf"), float("-inf")) else None
+
+
+def default_provider_for_omitted(
+    blueprint: Any = None,
+    control_mode: Any = None,
+    duration_s: Any = None,
+) -> str:
     """Return the provider for a shot that names none (shared omitted-provider rule).
 
     ``kling`` (the default video provider), except that a shot whose
     ``control_mode`` only Grok Imagine accepts (``image_to_video`` or
-    ``pinned_keyframes``) stays ``grok_imagine`` so older contracts keep working.
+    ``pinned_keyframes``), or whose duration is under the Kling 3 s minimum,
+    stays ``grok_imagine`` so older contracts keep working.
     ``blueprint`` is the contract's ``blueprint`` block, or a full contract.
-    ``control_mode`` overrides the mode read from it when given.
+    ``control_mode`` and ``duration_s`` override the values read from it when given.
     """
-    if control_mode is None and isinstance(blueprint, dict):
-        control_mode = blueprint.get("control_mode")
+    if isinstance(blueprint, dict):
         nested = blueprint.get("blueprint")
         if control_mode is None and isinstance(nested, dict):
             control_mode = nested.get("control_mode")
+        if control_mode is None:
+            control_mode = blueprint.get("control_mode")
+        if duration_s is None:
+            duration_s = blueprint.get("duration_s")
+            if duration_s is None and isinstance(nested, dict):
+                duration_s = nested.get("duration_s")
+    duration = _as_duration(duration_s)
+    if duration is not None and duration < KLING_MIN_DURATION_S:
+        return GROK_PROVIDER
     if control_mode is not None and str(control_mode) in LEGACY_GROK_CONTROL_MODES:
         return GROK_PROVIDER
     return DEFAULT_PROVIDER
@@ -299,7 +324,11 @@ def resolve_provider(contract: dict[str, Any]) -> str:
     declared = _declared_provider(contract.get("provider"))
     if declared is not None:
         return declared
-    return default_provider_for_omitted(contract.get("blueprint"), _resolve_control_mode(contract))
+    return default_provider_for_omitted(
+        contract.get("blueprint") if isinstance(contract.get("blueprint"), dict) else contract,
+        _resolve_control_mode(contract),
+        contract.get("duration_s"),
+    )
 
 
 def _known_provider_modes() -> dict[str, tuple[str, ...]]:

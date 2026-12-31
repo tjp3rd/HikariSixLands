@@ -42,7 +42,8 @@ For `BlueprintRoute`:
   low-cost image and video testing. Each provider accepts only its own
   `control_mode` values (see the table above). A shot that names a provider keeps it.
   A shot that omits the provider uses `kling`, except that a Grok-only
-  `control_mode` (`image_to_video` or `pinned_keyframes`) stays `grok_imagine`.
+  `control_mode` (`image_to_video` or `pinned_keyframes`), or a duration under
+  the Kling minimum of 3 s, stays `grok_imagine`.
   Kling contracts may also carry the optional
   inputs `hero_frame`, `hero_frames`, `source_video`, `reference_video`, `motion_video`,
   and `control_video`. The `$0` budget gate applies to both providers.

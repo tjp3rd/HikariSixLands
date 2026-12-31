@@ -17,7 +17,8 @@ The `ShotContract` schema accepts `blueprint.provider` values `grok_imagine`, `k
 `seedance`, and `runway`, and restricts each provider to its own control modes.
 
 A `BlueprintRoute` shot that names no provider uses `kling`, except that a shot
-whose `control_mode` only Grok Imagine accepts (`image_to_video` or `pinned_keyframes`) stays
+whose `control_mode` only Grok Imagine accepts (`image_to_video` or `pinned_keyframes`),
+or whose `duration_s` is under the Kling minimum of 3 s, stays
 `grok_imagine`, so older contracts keep working. A shot that names a provider keeps it.
 
 ## Control modes

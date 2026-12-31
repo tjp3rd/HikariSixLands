@@ -38,6 +38,12 @@ from typing import Any
 
 from animepipe.contract.scaffold import SUPPORTED_ROUTES, build_shot_contract
 from animepipe.contract.sequence import validate_sequence_contract
+from animepipe.provider_defaults import (
+    DEFAULT_GROK_CONTROL_MODE,
+    GROK_PROVIDER,
+    KLING_MIN_DURATION_S,
+    KLING_PROVIDER,
+)
 from animepipe.contract.validation_gate import ValidationGate
 
 __all__ = [
@@ -83,6 +89,7 @@ _BRIEF_KEYS = frozenset(
         "seed",
         "allow_paid",
         "budget",
+        "provider",
     }
 )
 _SHOT_KEYS = frozenset(
@@ -99,8 +106,10 @@ _SHOT_KEYS = frozenset(
         "asset_pack",
         "allow_paid",
         "budget",
+        "provider",
     }
 )
+_BRIEF_PROVIDERS = frozenset({GROK_PROVIDER, KLING_PROVIDER, "seedance", "runway"})
 
 
 @dataclass(frozen=True)
@@ -117,6 +126,7 @@ class BriefShot:
     transition: str
     seed: int
     asset_pack: str
+    provider: str | None = None
 
 
 @dataclass(frozen=True)
@@ -145,6 +155,7 @@ class BriefRequest:
                     "transition": s.transition,
                     "seed": s.seed,
                     "asset_pack": s.asset_pack,
+                    "provider": s.provider,
                 }
                 for s in self.shots
             ],
@@ -305,7 +316,9 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
         raw_shots = [
             {k: data[k] for k in ("shot_id", "duration_s", "seed") if k in data}
         ]
-        default_duration = 3.0 if data.get("route") == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        default_duration = (
+            KLING_MIN_DURATION_S if data.get("route") == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        )
         raw_shots[0].setdefault("duration_s", default_duration)
 
     if len(raw_shots) > MAX_SHOTS:
@@ -325,7 +338,9 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
         _check_paid(raw, label, errors)
 
         shot_route = _enum(raw.get("route"), SUPPORTED_ROUTES, f"{label}.route", errors, route)
-        default_duration = 3.0 if shot_route == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        default_duration = (
+            KLING_MIN_DURATION_S if shot_route == "BlueprintRoute" else DEFAULT_SHOT_DURATION_S
+        )
         duration = raw.get("duration_s", default_duration)
         if not _is_number(duration) or float(duration) <= 0:
             errors.append(f"{label}.duration_s must be a number > 0, got {duration!r}")
@@ -368,6 +383,21 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
         if "asset_pack" in raw:
             shot_pack = _safe_relative_path(raw["asset_pack"], f"{label}.asset_pack", errors)
 
+        shot_provider = raw.get("provider", data.get("provider"))
+        if shot_provider is not None:
+            if not isinstance(shot_provider, str) or shot_provider not in _BRIEF_PROVIDERS:
+                errors.append(
+                    f"{label}.provider must be one of {', '.join(sorted(_BRIEF_PROVIDERS))}, "
+                    f"got {shot_provider!r}"
+                )
+                shot_provider = None
+            elif (
+                shot_route == "BlueprintRoute"
+                and shot_provider == KLING_PROVIDER
+                and float(duration) < KLING_MIN_DURATION_S
+            ):
+                errors.append(f"{label}: Kling minimum 3 s, got duration_s {float(duration)}")
+
         shots.append(
             BriefShot(
                 shot_id=sid,
@@ -388,6 +418,7 @@ def validate_brief_request(data: Any) -> BriefIntakeResult:
                 ),
                 seed=seed,
                 asset_pack=shot_pack,
+                provider=shot_provider if isinstance(shot_provider, str) else None,
             )
         )
 
@@ -447,8 +478,19 @@ def _shot_contract(shot: BriefShot, fps: int, resolution: tuple[int, int]) -> di
     contract["asset_pack"] = shot.asset_pack
     contract["seed"] = shot.seed
     contract["budget"] = copy.deepcopy(_ZERO_BUDGET)
-    if shot.route == "BlueprintRoute" and shot.prompt:
-        contract["blueprint"]["prompt"] = shot.prompt
+    if shot.route == "BlueprintRoute":
+        if shot.prompt:
+            contract["blueprint"]["prompt"] = shot.prompt
+        from animepipe.skinning.ingest import default_provider_for_omitted
+
+        provider = shot.provider or default_provider_for_omitted(
+            contract.get("blueprint"),
+            contract["blueprint"].get("control_mode"),
+            shot.duration_s,
+        )
+        contract["blueprint"]["provider"] = provider
+        if provider == GROK_PROVIDER:
+            contract["blueprint"]["control_mode"] = DEFAULT_GROK_CONTROL_MODE
     return contract
 
 

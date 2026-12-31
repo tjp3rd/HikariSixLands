@@ -1274,7 +1274,7 @@ def cmd_prompt_compile(args: argparse.Namespace) -> tuple[dict, int]:
             asset_pack=asset_doc,
             beat_sheet=beat_doc,
             prompt_brief_path=getattr(args, "prompt_brief", None),
-            provider=args.provider,
+            provider=args.provider or eff_prov,
             model=getattr(args, "model", None),
             strict=False,
         )
@@ -1285,7 +1285,7 @@ def cmd_prompt_compile(args: argparse.Namespace) -> tuple[dict, int]:
         contract_doc,
         beat_sheet=beat_doc,
         performance_recipe=args.performance_recipe,
-        provider=args.provider,
+        provider=args.provider or eff_prov,
         max_chars=args.max_chars,
         on_overflow=args.on_overflow,
     )
