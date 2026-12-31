@@ -1,9 +1,10 @@
 # How to run a `$0` manual handoff to Grok Imagine
 
-`BlueprintRoute` `Skinning` goes through the `GrokImagineProvider`, a `SkinProvider`.
-Its default `execution_mode` is `manual_handoff`: the pipeline compiles a spec, a person
-or agent runs it by hand in the Grok Imagine UI, and the downloaded clip is ingested.
-No network call is made and `cost_usd` is `0.0`.
+Grok Imagine is the low-cost testing `SkinProvider` for `BlueprintRoute` images and
+video. Kling is the default video provider. A shot that names `grok_imagine` keeps
+that provider. `GrokImagineProvider` defaults to `execution_mode` `manual_handoff`:
+the pipeline compiles a spec, a person or agent runs it by hand in the Grok Imagine
+UI, and the downloaded clip is ingested. No network call is made and `cost_usd` is `0.0`.
 
 ## 1. Compile the handoff spec
 
