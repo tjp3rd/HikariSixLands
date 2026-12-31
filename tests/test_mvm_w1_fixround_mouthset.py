@@ -12,7 +12,7 @@ import pytest
 from PIL import Image
 
 from animepipe.mouthset import pack_writer, post, receipt as receipt_mod
-from animepipe.mouthset.backend_base import BackendCapabilities, MouthSetRequest, MouthSetResult
+from animepipe.mouthset.backend_base import BackendCapabilities, MouthSetRequest
 from animepipe.mouthset.backends import blender_headless as bh
 from animepipe.mouthset.backends import cc4_rlpy
 from animepipe.mouthset.renderer import MouthSetError, RenderOptions, render_mouth_set

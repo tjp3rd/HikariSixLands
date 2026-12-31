@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import json
 import os
-import struct
 import wave
 from pathlib import Path
 
 import pytest
 
-from animepipe.lipsync.adapters import hubertfa, mfa, rhubarb_file, timing_sheet
+from animepipe.lipsync.adapters import hubertfa, rhubarb_file, timing_sheet
 from animepipe.lipsync.adapters._wav import read_audio
 from animepipe.lipsync.adapters.base import AdapterStatus, TimingResult
 from animepipe.lipsync.component_registry import parse_component_registry

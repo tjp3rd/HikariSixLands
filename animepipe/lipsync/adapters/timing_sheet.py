@@ -23,7 +23,6 @@ from animepipe.lipsync.adapters.base import (
 from animepipe.lipsync.adapters._wav import (
     audio_length_48k,
     check_request,
-    read_audio,
     read_source_json,
 )
 from animepipe.lipsync.track import (
