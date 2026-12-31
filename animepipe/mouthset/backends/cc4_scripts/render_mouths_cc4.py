@@ -92,8 +92,13 @@ def default_mapping():
 
 def _shared_to_cc4(mapping):
     """Translate the shared per-shape mapping into the CC4 control form."""
-    if set(mapping) != {"schema_version", "shapes"}:
-        raise CC4Error("mapping: shared format requires only schema_version and shapes")
+    if not {"schema_version", "shapes"} <= set(mapping) or set(mapping) - {
+        "schema_version", "shapes", "cameras", "mic_object"
+    }:
+        raise CC4Error(
+            "mapping: shared format requires schema_version and shapes "
+            "(optional cameras, mic_object)"
+        )
     shapes = mapping["shapes"]
     if not isinstance(shapes, dict):
         raise CC4Error("mapping.shapes: expected an object")

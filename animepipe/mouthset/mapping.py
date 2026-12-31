@@ -20,6 +20,10 @@ A mapping file is a JSON object::
       }
     }
 
+Optional top-level ``cameras`` (angle -> camera object name) and
+``mic_object`` (microphone object name) are Blender scene hints used by the
+blender_headless backend; other backends ignore them.
+
 Every one of the 12 shapes must be present. Backend value objects may hold only
 the keys listed in BACKEND_VALUE_KEYS; slider and shape-key weights are finite
 numbers from 0 to 1. The file is read with the strict, bounded JSON reader used
@@ -53,6 +57,8 @@ RHUBARB_SHAPES: tuple[str, ...] = ("A", "B", "C", "D", "E", "F", "G", "H", "X")
 SHAPES: tuple[str, ...] = BASIC_SHAPES + RHUBARB_SHAPES
 
 MAPPING_BACKENDS: tuple[str, ...] = ("cc4_rlpy", "blender_headless")
+MAPPING_ANGLES: tuple[str, ...] = ("front", "three_quarter", "profile")
+MAPPING_OPTIONAL: tuple[str, ...] = ("cameras", "mic_object")
 BACKEND_VALUE_KEYS: dict[str, tuple[str, ...]] = {
     "cc4_rlpy": ("viseme", "sliders"),
     "blender_headless": ("shape_keys",),
@@ -89,6 +95,8 @@ class ShapeMapping:
     shapes: Mapping[str, Mapping[str, Any]]
     source: str
     sha256: str | None = None
+    cameras: Mapping[str, str] = MappingProxyType({})
+    mic_object: str | None = None
 
     def backend_values(self, shape: str, backend: str) -> dict[str, Any]:
         """Return a plain-dict copy of the backend values for one shape."""
@@ -104,7 +112,12 @@ class ShapeMapping:
         return str(self.shapes[shape]["basic_shape"])
 
     def to_dict(self) -> dict[str, Any]:
-        return {"schema_version": 1, "shapes": _thaw(self.shapes)}
+        out: dict[str, Any] = {"schema_version": 1, "shapes": _thaw(self.shapes)}
+        if self.cameras:
+            out["cameras"] = dict(self.cameras)
+        if self.mic_object is not None:
+            out["mic_object"] = self.mic_object
+        return out
 
 
 def _weights(value: Any, where: str) -> dict[str, float]:
@@ -139,7 +152,7 @@ def _backend_values(value: Any, backend: str, where: str) -> dict[str, Any]:
 def parse_mapping(value: Any, *, source: str = "<mapping>", sha256: str | None = None) -> ShapeMapping:
     """Validate a decoded mapping document."""
     try:
-        data = document(value, source, ("shapes",))
+        data = document(value, source, ("shapes",), MAPPING_OPTIONAL)
         shapes_raw = obj(data["shapes"], f"{source}.shapes", SHAPES)
         shapes: dict[str, Any] = {}
         for shape in SHAPES:
@@ -150,9 +163,28 @@ def parse_mapping(value: Any, *, source: str = "<mapping>", sha256: str | None =
                 "basic_shape": basic,
                 **{b: _backend_values(entry[b], b, f"{where}.{b}") for b in MAPPING_BACKENDS},
             }
+        cameras: dict[str, str] = {}
+        if "cameras" in data:
+            raw = obj(data["cameras"], f"{source}.cameras", (), MAPPING_ANGLES)
+            for angle, cam in raw.items():
+                if angle not in MAPPING_ANGLES:
+                    raise LipsyncDataError(
+                        f"{source}.cameras: unknown angle {angle!r}; expected one of "
+                        + ", ".join(MAPPING_ANGLES)
+                    )
+                cameras[angle] = string(cam, f"{source}.cameras.{angle}")
+        mic = None
+        if "mic_object" in data:
+            mic = string(data["mic_object"], f"{source}.mic_object")
     except LipsyncDataError as exc:
         raise MappingError(str(exc)) from exc
-    return ShapeMapping(shapes=_freeze(shapes), source=source, sha256=sha256)
+    return ShapeMapping(
+        shapes=_freeze(shapes),
+        source=source,
+        sha256=sha256,
+        cameras=MappingProxyType(dict(sorted(cameras.items()))),
+        mic_object=mic,
+    )
 
 
 def file_sha256(path: str | Path) -> str:

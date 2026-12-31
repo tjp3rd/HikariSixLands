@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from animepipe.mouthset import mapping as mapping_mod
 from animepipe.mouthset.backend_base import MouthSetBackend, MouthSetRequest
 from animepipe.mouthset.backends import blender_headless as bh
 from animepipe.mouthset.backends.blender_headless import (
@@ -28,22 +29,35 @@ from animepipe.mouthset.backends.blender_headless import (
 
 PLACEHOLDER_SCRIPT = bh.PLACEHOLDER_SCRIPT
 SHAPES = ("closed", "half", "open", "A", "D")
-MAPPING = {
-    "schema_version": 1,
-    "shapes": {
-        "closed": {},
-        "half": {"mouth_half": 1.0},
-        "open": {"mouth_open": 1.0},
-        "A": {"mouth_A": 1.0},
-        "D": {"mouth_open": 1.0, "mouth_half": 0.2},
-    },
-    "cameras": {
+_BLENDER_KEYS = {
+    "closed": {},
+    "half": {"mouth_half": 1.0},
+    "open": {"mouth_open": 1.0},
+    "A": {"mouth_A": 1.0},
+    "D": {"mouth_open": 1.0, "mouth_half": 0.2},
+}
+
+
+def shared_mapping(blender_keys: dict, **extra: object) -> dict:
+    """Build a shared-format mapping (animepipe/mouthset/mapping.py) for the placeholder."""
+    base = mapping_mod.load_mapping().to_dict()
+    for shape in mapping_mod.SHAPES:
+        base["shapes"][shape]["blender_headless"] = {
+            "shape_keys": dict(blender_keys.get(shape, {f"mouth_{shape}": 1.0} if shape in "BCEFGHX" else {}))
+        }
+    base.update(extra)
+    return base
+
+
+MAPPING = shared_mapping(
+    _BLENDER_KEYS,
+    cameras={
         "front": "cam_front",
         "three_quarter": "cam_three_quarter",
         "profile": "cam_profile",
     },
-    "mic_object": "mic_placeholder",
-}
+    mic_object="mic_placeholder",
+)
 OK_LICENSE = {"cc4_edition": "standard", "items": [{"item_id": "item_a", "tier": "Standard"}]}
 
 

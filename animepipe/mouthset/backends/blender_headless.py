@@ -13,15 +13,23 @@ Blender is located by the explicit ``blender_bin`` argument, then the
 ``ANIMEPIPE_BLENDER`` environment variable, then ``blender`` on PATH. It must
 report version 4.5 or later (the CC/iC Blender Tools minimum).
 
-Mapping file (JSON, ``request.mapping_file``)::
+Mapping file (JSON, ``request.mapping_file``): the shared mouth-set mapping
+format owned by ``animepipe/mouthset/mapping.py``::
 
     {
       "schema_version": 1,
-      "shapes": {"closed": {}, "half": {"mouth_half": 1.0}, "open": {"Jaw_Open": 0.8}},
+      "shapes": {
+        "half": {"basic_shape": "half", "cc4_rlpy": {...},
+                 "blender_headless": {"shape_keys": {"mouth_half": 1.0}}},
+        ...every one of the 12 shapes...
+      },
       "cameras": {"front": "cam_front"},          # optional, angle -> camera object
       "mic_object": "mic_placeholder"             # optional, shown for mic_variant
     }
 
+The file is validated by ``mapping.load_mapping`` and then reduced to the
+Blender job form ``{"schema_version": 1, "shapes": {shape: {shape_key: value}},
+"cameras"?: ..., "mic_object"?: ...}`` that ``render_mouths.py`` applies.
 A shape maps to the shape-key values set for it; every mapped key not listed
 for that shape is reset to 0. Keys outside the mapping are never touched.
 """
@@ -30,7 +38,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import re
 import shutil
@@ -38,6 +45,12 @@ import stat
 import subprocess
 from pathlib import Path
 
+from animepipe.mouthset.mapping import (
+    MappingError,
+    ShapeMapping,
+    load_mapping,
+    parse_mapping,
+)
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
     MouthSetRequest,
@@ -126,31 +139,29 @@ def check_license(license_record: object) -> tuple[bool, str]:
     return True, "all items Standard, Enterprise or own_made" if items else "no store items listed"
 
 
+def blender_job_mapping(parsed: ShapeMapping) -> dict:
+    """Reduce a validated shared mapping to the Blender job form."""
+    job: dict = {
+        "schema_version": 1,
+        "shapes": {
+            shape: dict(parsed.backend_values(shape, "blender_headless").get("shape_keys", {}))
+            for shape in parsed.shapes
+        },
+    }
+    if parsed.cameras:
+        job["cameras"] = dict(parsed.cameras)
+    if parsed.mic_object is not None:
+        job["mic_object"] = parsed.mic_object
+    return job
+
+
 def validate_mapping(mapping: object) -> dict:
-    if not isinstance(mapping, dict):
-        raise BlenderBackendError("mapping must be a JSON object")
-    shapes = mapping.get("shapes")
-    if not isinstance(shapes, dict) or not shapes:
-        raise BlenderBackendError("mapping.shapes must be a non-empty object")
-    for shape, values in shapes.items():
-        if shape not in SHAPES:
-            raise BlenderBackendError(f"mapping.shapes has unknown shape {shape!r}")
-        if not isinstance(values, dict):
-            raise BlenderBackendError(f"mapping.shapes[{shape!r}] must be an object")
-        for key, value in values.items():
-            if not isinstance(key, str) or not key:
-                raise BlenderBackendError(f"mapping.shapes[{shape!r}] has an empty shape-key name")
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-                raise BlenderBackendError(f"mapping.shapes[{shape!r}][{key!r}] must be a finite number")
-    cameras = mapping.get("cameras", {})
-    if not isinstance(cameras, dict) or any(
-        a not in ANGLES or not isinstance(c, str) or not c for a, c in cameras.items()
-    ):
-        raise BlenderBackendError("mapping.cameras must map angles to camera object names")
-    mic = mapping.get("mic_object")
-    if mic is not None and (not isinstance(mic, str) or not mic):
-        raise BlenderBackendError("mapping.mic_object must be a non-empty string")
-    return mapping
+    """Validate a decoded shared mapping and return its Blender job form."""
+    try:
+        parsed = parse_mapping(mapping)
+    except MappingError as exc:
+        raise BlenderBackendError(str(exc)) from exc
+    return blender_job_mapping(parsed)
 
 
 class BlenderHeadlessBackend:
@@ -280,10 +291,10 @@ class BlenderHeadlessBackend:
             return None, None, "mapping_file not provided"
         path = Path(request.mapping_file)
         try:
-            mapping = validate_mapping(_read_json_file(path))
-        except (BlenderBackendError, ValueError, OSError) as exc:
+            parsed = load_mapping(path)
+        except (MappingError, ValueError, OSError) as exc:
             return None, None, f"mapping_file invalid: {exc}"
-        return mapping, _sha256_file(path), "mapping loaded"
+        return blender_job_mapping(parsed), parsed.sha256, "mapping loaded"
 
     def capabilities(self, request: MouthSetRequest) -> BackendCapabilities:
         reasons: list[str] = []
