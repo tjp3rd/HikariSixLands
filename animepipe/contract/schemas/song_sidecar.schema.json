@@ -2,14 +2,20 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://animepipe.local/schemas/song_sidecar.schema.json",
   "title": "SongSidecar",
-  "description": "Optional song-level document: sections, bars, musical beats, cues, speaker lines, master audio reference and hash, stems, links to LipSyncTracks and the BeatSheet, and the loudness target. BeatSheet stays the minimal ordered shot list. Times are absolute integer samples of the 48 kHz master audio. Provisional name, pending terminology consensus.",
+  "description": "Optional song-level document: sections, bars, musical beats, cues, speaker lines, master audio reference and hash, stems, links to LipSyncTracks and the BeatSheet, and the loudness target. BeatSheet stays the minimal ordered shot list. Times are absolute integer samples of the 48 kHz master audio. Relative paths resolve against the directory containing this document.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "sidecar_id",
     "master_audio"
   ],
   "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of this document format. Must be the integer 1."
+    },
     "sidecar_id": {
       "$ref": "#/$defs/id"
     },
@@ -91,34 +97,39 @@
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
     },
     "sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
     },
     "master_audio": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "path",
-        "sha256"
+        "sha256",
+        "sample_rate_hz",
+        "license_ref"
       ],
       "properties": {
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
         },
         "sample_rate_hz": {
           "type": "integer",
-          "const": 48000
+          "const": 48000,
+          "description": "Master audio sample rate. Must be 48000 Hz; inputs at other rates are resampled to 48000 Hz on intake."
         },
         "sample_count": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "Number of samples per channel counted at 48000 Hz, the same clock as the master audio. Inputs at other rates are resampled to 48000 Hz on intake before writing."
         },
         "channels": {
           "type": "integer",
@@ -127,7 +138,8 @@
         },
         "license_ref": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Required license or rights review record id for the master audio."
         }
       }
     },
@@ -293,7 +305,8 @@
         },
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256",
@@ -336,22 +349,25 @@
         },
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
         },
         "sample_rate_hz": {
           "type": "integer",
-          "minimum": 1
+          "const": 48000,
+          "description": "Stem audio sample rate, the same as the master. Must be 48000 Hz; inputs at other rates are resampled to 48000 Hz on intake. If omitted, the stem is still on the 48000 Hz clock."
         },
         "sample_count": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "description": "Number of samples per channel counted at 48000 Hz, the same clock as the master audio. Inputs at other rates are resampled to 48000 Hz on intake before writing."
         },
         "offset_samples": {
           "type": "integer",
-          "description": "Signed offset of the stem's first sample on the master sample clock; 0 when aligned."
+          "description": "Signed shift in samples at 48000 Hz. Positive: the stem starts that many samples after the master audio start (sample 0). Negative: the stem starts that many samples before the master audio start (sample 0). Omitted or 0: no shift."
         },
         "license_ref": {
           "type": "string",
@@ -368,7 +384,8 @@
       "properties": {
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
@@ -435,7 +452,8 @@
         },
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"

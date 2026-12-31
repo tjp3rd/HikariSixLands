@@ -2,10 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://animepipe.local/schemas/mouth_job.schema.json",
   "title": "MouthJob",
-  "description": "MouthSetRequest for one character and angle: which mouth shapes to render, on which backend, with locked camera, lighting and pose settings. Placeholder character ids only. Provisional name, pending terminology consensus.",
+  "description": "MouthSetRequest for one character and angle: which mouth shapes to render, on which backend, with locked camera, lighting and pose settings. Placeholder character ids only. Relative paths resolve against the directory containing this document.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "job_id",
     "character_id",
     "angle",
@@ -15,6 +16,11 @@
     "output_dir"
   ],
   "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of this document format. Must be the integer 1."
+    },
     "job_id": {
       "$ref": "#/$defs/id"
     },
@@ -80,17 +86,18 @@
     },
     "output_dir": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Relative paths resolve against the directory containing this document."
     }
   },
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
     },
     "sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
     },
     "shape": {
       "type": "string",
@@ -142,7 +149,8 @@
       "properties": {
         "path": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"
@@ -160,7 +168,7 @@
         "path": {
           "type": "string",
           "minLength": 1,
-          "description": "CC4 project/character file (cc4_rlpy) or exported FBX / template .blend (blender_headless)."
+          "description": "CC4 project/character file (cc4_rlpy) or exported FBX / template .blend (blender_headless). Relative paths resolve against the directory containing this document."
         },
         "sha256": {
           "$ref": "#/$defs/sha256"

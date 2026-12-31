@@ -2,10 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://animepipe.local/schemas/lipsync_track.schema.json",
   "title": "LipSyncTrack",
-  "description": "The only source of mouth timing: one track per singer or speaker. Times are absolute integer samples of the 48 kHz master audio; the sample is the time authority and frames are derived as round(sample / sample_rate_hz * fps). Provisional name, pending terminology consensus.",
+  "description": "The only source of mouth timing: one track per singer or speaker. Times are absolute integer samples of the 48 kHz master audio; the sample is the time authority and frames are derived as round(sample / sample_rate_hz * fps). Relative paths resolve against the directory containing this document.",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "track_id",
     "speaker_id",
     "mode",
@@ -15,6 +16,11 @@
     "events"
   ],
   "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Version of this document format. Must be the integer 1."
+    },
     "track_id": {
       "$ref": "#/$defs/id"
     },
@@ -40,12 +46,13 @@
     },
     "audio_path": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Relative paths resolve against the directory containing this document."
     },
     "audio_sample_count": {
       "type": "integer",
       "minimum": 1,
-      "description": "Length of the master audio in samples; every event must end at or before it (checked semantically)."
+      "description": "Length of the master audio in samples; every event must end at or before it (checked semantically). Number of samples per channel counted at 48000 Hz, the same clock as the master audio. Inputs at other rates are resampled to 48000 Hz on intake before writing."
     },
     "aligner_id": {
       "type": "string",
@@ -58,7 +65,7 @@
     },
     "language": {
       "type": "string",
-      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*(?![\\s\\S])",
       "description": "Pinned language code, e.g. en."
     },
     "events": {
@@ -71,11 +78,11 @@
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\\s\\S])"
     },
     "sha256": {
       "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
+      "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
     },
     "event": {
       "type": "object",

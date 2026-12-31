@@ -8,6 +8,7 @@ ShotContract and BeatSheet, through the ValidationGate). Examples use placeholde
 from __future__ import annotations
 
 import copy
+import functools
 import json
 from pathlib import Path
 from typing import Any
@@ -71,6 +72,14 @@ def _drop(doc: dict, path: tuple) -> dict:
 
 # ------------------------------------------------------------------ examples
 
+def _versioned(factory):
+    @functools.wraps(factory)
+    def wrapper() -> dict:
+        return {"schema_version": 1, **factory()}
+    return wrapper
+
+
+@_versioned
 def lipsync_minimal() -> dict:
     return {
         "track_id": "track_placeholder_singer_a",
@@ -86,6 +95,7 @@ def lipsync_minimal() -> dict:
     }
 
 
+@_versioned
 def lipsync_full() -> dict:
     doc = lipsync_minimal()
     doc.update({
@@ -108,10 +118,18 @@ def lipsync_full() -> dict:
     return doc
 
 
+@_versioned
 def sidecar_minimal() -> dict:
-    return {"sidecar_id": "song_placeholder_001", "master_audio": {"path": "audio/placeholder_master_48k.wav", "sha256": SHA_A}}
+    return {
+        "sidecar_id": "song_placeholder_001",
+        "master_audio": {
+            "path": "audio/placeholder_master_48k.wav", "sha256": SHA_A,
+            "sample_rate_hz": 48000, "license_ref": "synthetic_test",
+        },
+    }
 
 
+@_versioned
 def sidecar_full() -> dict:
     return {
         "sidecar_id": "song_placeholder_001",
@@ -165,6 +183,7 @@ def sidecar_full() -> dict:
     }
 
 
+@_versioned
 def mouth_job_minimal() -> dict:
     return {
         "job_id": "mouth_job_001",
@@ -177,6 +196,7 @@ def mouth_job_minimal() -> dict:
     }
 
 
+@_versioned
 def mouth_job_full() -> dict:
     doc = mouth_job_minimal()
     doc.update({
@@ -203,10 +223,12 @@ def mouth_job_full() -> dict:
     return doc
 
 
+@_versioned
 def manifest_minimal() -> dict:
     return {
         "character_id": "placeholder_singer_a",
         "angle": "front",
+        "source": "mouth_set_renderer",
         "backend": "blender_headless",
         "files": [
             {"name": "mouths/placeholder_singer_a/front/mouth_closed.png", "shape": "closed", "sha256": SHA_A,
@@ -215,6 +237,7 @@ def manifest_minimal() -> dict:
     }
 
 
+@_versioned
 def manifest_full() -> dict:
     files = []
     for i, shape in enumerate(("closed", "half", "open")):
@@ -233,7 +256,7 @@ def manifest_full() -> dict:
         "angle": "front",
         "camera_id": "cam_front",
         "mic_variant": False,
-        "source_route": "mouth_set_renderer",
+        "source": "mouth_set_renderer",
         "backend": "blender_headless",
         "backend_requested": "auto",
         "template_sha256": SHA_C,
@@ -242,7 +265,7 @@ def manifest_full() -> dict:
         "license_ref": "record_placeholder_01",
         "anchors": {
             "mouth_center": {"x": 128, "y": 96},
-            "mouth_box": {"x": 104, "y": 80, "width": 48, "height": 32},
+            "mouth_box": {"x": 104, "y": 80, "w": 48, "h": 32},
             "coordinate_space": "patch_px",
             "base_still": {"name": "angles/placeholder_singer_a_front.png", "sha256": SHA_A},
         },
@@ -256,8 +279,6 @@ def lip_sync_full() -> dict:
         "enabled": True,
         "mode": "sing",
         "driver": "track",
-        "track_ref": "lipsync/track_placeholder_singer_a.json",
-        "track_sha256": SHA_B,
         "start_sample": 96000,
         "offset_samples": -240,
         "speakers": [
@@ -272,8 +293,8 @@ def lip_sync_full() -> dict:
         "mouth_set_manifest": "mouths/placeholder_singer_a/front/mouth_set.json",
         "mouth_set_manifest_sha256": SHA_C,
         "mouth_occluded": False,
-        "render_route": "puppet_track",
-        "fallback_route": "rest_mouth",
+        "renderer": "mouth_set_track",
+        "fallback_renderer": "rest_mouth",
         "audio_ref": "audio/placeholder_master_48k.wav",
         "audio_license_ref": "synthetic_test",
         "text_ref": "lyrics/placeholder_lyrics.txt",
@@ -297,15 +318,16 @@ def test_new_schema_is_draft_2020_12_and_valid(name: str) -> None:
     assert (SCHEMA_DIR / f"{name}.schema.json").is_file()
 
 
-def _objects(node: Any, loc: str = "<root>"):
+def _objects(node: Any, loc: str = "<root>", conditional: bool = False):
+    """Yield object definitions. Conditional constraints narrow an object that its parent already closes."""
     if isinstance(node, dict):
-        if node.get("type") == "object" or "properties" in node:
+        if node.get("type") == "object" or ("properties" in node and not conditional):
             yield loc, node
         for key, value in node.items():
-            yield from _objects(value, f"{loc}/{key}")
+            yield from _objects(value, f"{loc}/{key}", conditional or key in ("if", "then", "else"))
     elif isinstance(node, list):
         for i, value in enumerate(node):
-            yield from _objects(value, f"{loc}/{i}")
+            yield from _objects(value, f"{loc}/{i}", conditional)
 
 
 @pytest.mark.parametrize("name", NEW_SCHEMAS)
@@ -400,15 +422,19 @@ def test_lipsync_track_accepts_empty_events_and_both_modes() -> None:
     ("mouth_job", mouth_job_minimal, ("resolution", "width")),
     ("mouth_job", mouth_job_minimal, ("resolution", "height")),
     ("mouth_job", mouth_job_full, ("character_ref", "sha256")),
-    *[("mouthset_manifest", manifest_minimal, k) for k in ("character_id", "angle", "backend", "files")],
+    *[("mouthset_manifest", manifest_minimal, k) for k in ("character_id", "angle", "files")],
+    ("mouthset_manifest", manifest_full, "backend"),
+    ("song_sidecar", sidecar_minimal, ("master_audio", "sample_rate_hz")),
+    ("song_sidecar", sidecar_minimal, ("master_audio", "license_ref")),
+    ("mouthset_manifest", manifest_full, ("anchors", "coordinate_space")),
     *[("mouthset_manifest", manifest_minimal, ("files", 0, k)) for k in ("name", "shape", "sha256", "size", "alpha")],
     ("mouthset_manifest", manifest_minimal, ("files", 0, "size", "width")),
     ("mouthset_manifest", manifest_minimal, ("files", 0, "size", "height")),
     ("mouthset_manifest", manifest_full, ("anchors", "mouth_center")),
     ("mouthset_manifest", manifest_full, ("anchors", "mouth_box")),
     ("mouthset_manifest", manifest_full, ("anchors", "mouth_center", "x")),
-    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "width")),
-    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "height")),
+    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "w")),
+    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "h")),
     ("mouthset_manifest", manifest_full, ("approval", "status")),
 ])
 def test_required_field_missing_is_rejected(name: str, factory, key) -> None:
@@ -440,7 +466,7 @@ def test_required_field_missing_is_rejected(name: str, factory, key) -> None:
     ("mouthset_manifest", manifest_minimal, ("backend",), "midjourney_edit"),
     ("mouthset_manifest", manifest_minimal, ("angle",), "side"),
     ("mouthset_manifest", manifest_minimal, ("files", 0, "shape"), "wide"),
-    ("mouthset_manifest", manifest_full, ("source_route",), "manual_drawing"),
+    ("mouthset_manifest", manifest_full, ("source",), "manual_drawing"),
     ("mouthset_manifest", manifest_full, ("backend_requested",), "other"),
     ("mouthset_manifest", manifest_full, ("anchors", "coordinate_space"), "screen"),
     ("mouthset_manifest", manifest_full, ("approval", "status"), "maybe"),
@@ -524,8 +550,8 @@ def test_enum_violation_is_rejected(name: str, factory, path: tuple, bad: Any) -
     ("mouthset_manifest", manifest_minimal, ("files", 0, "name"), "mouths\\mouth_closed.png"),
     ("mouthset_manifest", manifest_minimal, ("files", 0, "name"), "C:/mouth_closed.png"),
     ("mouthset_manifest", manifest_minimal, ("files", 0, "name"), ""),
-    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "width"), 0),
-    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "height"), -3),
+    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "w"), 0),
+    ("mouthset_manifest", manifest_full, ("anchors", "mouth_box", "h"), -3),
     ("mouthset_manifest", manifest_full, ("anchors", "mouth_center", "x"), "128"),
     ("mouthset_manifest", manifest_full, ("template_sha256",), "c" * 65),
     ("mouthset_manifest", manifest_full, ("license_ref",), ""),
@@ -663,8 +689,8 @@ def test_shot_speaker_visible_rejects_other_values(visible: Any) -> None:
     (("driver",), "rhubarb"),
     (("mode",), "singing"),
     (("detail_level",), "3"),
-    (("render_route",), "ladder"),
-    (("fallback_route",), "kling_lip_sync"),
+    (("renderer",), "ladder"),
+    (("fallback_renderer",), "kling_lip_sync"),
     (("enabled",), "true"),
     (("start_sample",), -1),
     (("start_sample",), 1.5),
@@ -692,7 +718,9 @@ def test_shot_lip_sync_bad_values_rejected(path: tuple, bad: Any) -> None:
 def test_shot_lip_sync_negative_and_positive_offsets_allowed() -> None:
     for offset in (-4800, 0, 4800):
         shot = _shot()
-        shot["lip_sync"] = {"driver": "track", "offset_samples": offset}
+        shot["lip_sync"] = {
+            "driver": "track", "track_ref": "lipsync/track_placeholder_singer_a.json", "offset_samples": offset,
+        }
         assert ValidationGate().validate_shot_contract(shot).passed
 
 
@@ -700,6 +728,8 @@ def test_shot_lip_sync_negative_and_positive_offsets_allowed() -> None:
 def test_shot_lip_sync_driver_choices(driver: str) -> None:
     shot = _shot()
     shot["lip_sync"] = {"driver": driver}
+    if driver == "track":
+        shot["lip_sync"]["track_ref"] = "lipsync/track_placeholder_singer_a.json"
     assert ValidationGate().validate_shot_contract(shot).passed
 
 
@@ -772,3 +802,372 @@ def test_beat_sheet_still_rejects_other_undeclared_beat_and_root_fields() -> Non
     beats = _load(SYN / "beat_sheet.json")
     beats["section_id"] = "section_01"
     assert not ValidationGate().validate_beat_sheet(beats, shots).passed
+
+
+# ------------------------------------------------------------------ review fixes
+
+TRACK = "lipsync/track_placeholder_singer_a.json"
+DOCUMENT_FACTORIES = [
+    ("lipsync_track", lipsync_full),
+    ("song_sidecar", sidecar_full),
+    ("mouth_job", mouth_job_full),
+    ("mouthset_manifest", manifest_full),
+]
+
+
+def _gate(block: dict, budget: dict | None = None, name: str = "shot_01_dialogue.json"):
+    shot = _shot(name)
+    shot["lip_sync"] = block
+    if budget is not None:
+        shot["budget"] = budget
+    return shot, ValidationGate().validate_shot_contract(shot)
+
+
+@pytest.mark.parametrize("renderer", ["mouth_set_track", "none"])
+def test_free_renderers_pass_default_budget(renderer: str) -> None:
+    _, result = _gate({"renderer": renderer}, budget={})
+    assert result.passed, result.errors
+
+
+@pytest.mark.parametrize("fallback", ["mouth_set_track", "rest_mouth", "none"])
+def test_fallback_renderers(fallback: str) -> None:
+    _, result = _gate({"renderer": "mouth_set_track", "fallback_renderer": fallback})
+    assert result.passed, result.errors
+
+
+@pytest.mark.parametrize("third_party", ["musetalk", "latentsync", "wav2lip", "puppet_track"])
+def test_unlisted_renderers_rejected(third_party: str) -> None:
+    for key in ("renderer", "fallback_renderer"):
+        shot, result = _gate({key: third_party})
+        assert not _validator("shot_contract").is_valid(shot)
+        assert not result.passed
+
+
+@pytest.mark.parametrize(("location", "old", "value"), [
+    ("lip_sync", "render_route", "mouth_set_track"),
+    ("lip_sync", "fallback_route", "rest_mouth"),
+    ("manifest", "source_route", "mouth_set_renderer"),
+])
+def test_old_overloaded_route_fields_rejected(location: str, old: str, value: Any) -> None:
+    if location == "manifest":
+        _assert_invalid("mouthset_manifest", _set(manifest_minimal(), (old,), value))
+    else:
+        shot, result = _gate({old: value})
+        assert not _validator("shot_contract").is_valid(shot)
+        assert not result.passed
+
+
+@pytest.mark.parametrize("budget", [
+    {},
+    {"allow_paid": False, "max_cost_usd": 1.0, "estimated_cost_usd": 0.1},
+    {"allow_paid": True, "max_cost_usd": 0.1, "estimated_cost_usd": 0.2},
+])
+def test_kling_lip_sync_rejected_by_existing_budget_gate(budget: dict) -> None:
+    shot, result = _gate({"renderer": "kling_lip_sync"}, budget=budget)
+    _assert_valid("shot_contract", shot)
+    assert not result.passed
+    assert any(e.startswith("budget_gate:") for e in result.errors), result.errors
+
+
+@pytest.mark.parametrize("name", SHOT_FILES)
+def test_kling_lip_sync_passes_when_existing_budget_gate_passes(name: str) -> None:
+    budget = {"allow_paid": True, "max_cost_usd": 0.2, "estimated_cost_usd": 0.2}
+    _, result = _gate({"renderer": "kling_lip_sync"}, budget=budget, name=name)
+    assert result.passed, result.errors
+
+
+def test_beat_sheet_propagates_kling_lip_sync_budget_rejection() -> None:
+    shots = [_shot(n) for n in SHOT_FILES]
+    shots[0]["lip_sync"] = {"renderer": "kling_lip_sync"}
+    shots[0]["budget"] = {}
+    result = ValidationGate().validate_beat_sheet(_load(SYN / "beat_sheet.json"), shots)
+    assert not result.passed
+    assert any("budget_gate:" in e for e in result.errors), result.errors
+
+
+@pytest.mark.parametrize(("name", "factory"), DOCUMENT_FACTORIES)
+def test_schema_version_is_required(name: str, factory) -> None:
+    from animepipe.lipsync import _json_io
+
+    doc = factory()
+    _assert_valid(name, doc)
+    _assert_invalid(name, _drop(doc, ("schema_version",)))
+    required = [k for k in load_schema(name)["required"] if k != "schema_version"]
+    optional = [k for k in load_schema(name)["properties"] if k not in required and k != "schema_version"]
+    assert _json_io.document(doc, name, required, optional) == doc
+
+
+@pytest.mark.parametrize(("name", "factory"), DOCUMENT_FACTORIES)
+@pytest.mark.parametrize("bad", [0, 2, "1", True, None])
+def test_schema_version_rejects_other_values(name: str, factory, bad: Any) -> None:
+    _assert_invalid(name, _set(factory(), ("schema_version",), bad))
+
+
+@pytest.mark.parametrize("bad", [1, 44100, 48001, 96000])
+def test_stem_sample_rate_is_pinned_to_master_clock(bad: int) -> None:
+    _assert_valid("song_sidecar", _set(sidecar_full(), ("stems", 0, "sample_rate_hz"), 48000))
+    _assert_invalid("song_sidecar", _set(sidecar_full(), ("stems", 0, "sample_rate_hz"), bad))
+
+
+@pytest.mark.parametrize("license_ref", [None, ""])
+@pytest.mark.parametrize("enabled", [True, None])
+def test_enabled_lip_sync_audio_requires_license(license_ref: str | None, enabled: bool | None) -> None:
+    block: dict[str, Any] = {"audio_ref": "audio/placeholder_master_48k.wav"}
+    if enabled is not None:
+        block["enabled"] = enabled
+    if license_ref is not None:
+        block["audio_license_ref"] = license_ref
+    shot, result = _gate(block)
+    assert not result.passed
+    if license_ref is None:
+        _assert_valid("shot_contract", shot)
+        assert any("lip_sync.audio_license_ref" in e for e in result.errors), result.errors
+
+
+def test_lip_sync_audio_license_whitespace_rejected_semantically() -> None:
+    shot, result = _gate({"enabled": True, "audio_ref": "audio/a.wav", "audio_license_ref": "   "})
+    _assert_valid("shot_contract", shot)
+    assert not result.passed
+    assert any("lip_sync.audio_license_ref" in e for e in result.errors), result.errors
+
+
+@pytest.mark.parametrize("block", [
+    {"enabled": True, "audio_ref": "audio/a.wav", "audio_license_ref": "synthetic_test"},
+    {"enabled": False, "audio_ref": "audio/a.wav"},
+    {"enabled": True},
+    {},
+])
+def test_lip_sync_license_not_required_or_satisfied(block: dict) -> None:
+    _, result = _gate(block)
+    assert result.passed, result.errors
+
+
+def test_manifest_backend_depends_on_source() -> None:
+    rendered = _set(manifest_minimal(), ("source",), "mouth_set_renderer")
+    _assert_valid("mouthset_manifest", rendered)
+    _assert_invalid("mouthset_manifest", _drop(rendered, ("backend",)))
+
+    edited = _set(manifest_minimal(), ("source",), "midjourney_edit")
+    _assert_invalid("mouthset_manifest", edited)
+    _assert_valid("mouthset_manifest", _drop(edited, ("backend",)))
+    manual = _drop(edited, ("backend",))
+    _assert_invalid("mouthset_manifest", _set(manual, ("backend_requested",), "auto"))
+
+
+def test_manifest_requires_source() -> None:
+    _assert_invalid("mouthset_manifest", _drop(manifest_minimal(), ("source",)))
+
+
+def _normalized_manifest() -> dict:
+    return _set(manifest_full(), ("anchors",), {
+        "coordinate_space": "base_still_normalized",
+        "mouth_center": {"x": 0.5, "y": 0.5},
+        "mouth_box": {"x": 0.4, "y": 0.4, "w": 0.2, "h": 0.2},
+    })
+
+
+@pytest.mark.parametrize(("part", "key"), [
+    ("mouth_center", "x"), ("mouth_center", "y"),
+    ("mouth_box", "x"), ("mouth_box", "y"), ("mouth_box", "w"), ("mouth_box", "h"),
+])
+def test_normalized_anchors_are_bounded(part: str, key: str) -> None:
+    doc = _normalized_manifest()
+    low = 0.001 if key in ("w", "h") else 0
+    for good in (low, 1):
+        _assert_valid("mouthset_manifest", _set(doc, ("anchors", part, key), good))
+    for bad in (-0.001, 1.001):
+        _assert_invalid("mouthset_manifest", _set(doc, ("anchors", part, key), bad))
+    if key in ("w", "h"):
+        _assert_invalid("mouthset_manifest", _set(doc, ("anchors", part, key), 0))
+
+
+@pytest.mark.parametrize("space", ["patch_px", "base_still_px"])
+def test_pixel_anchors_are_not_limited_to_normalized_range(space: str) -> None:
+    _assert_valid("mouthset_manifest", _set(manifest_full(), ("anchors", "coordinate_space"), space))
+
+
+@pytest.mark.parametrize(("old", "new"), [("width", "w"), ("height", "h")])
+def test_manifest_mouth_box_uses_puppet_dimension_names(old: str, new: str) -> None:
+    doc = manifest_full()
+    box = doc["anchors"]["mouth_box"]
+    box[old] = box.pop(new)
+    _assert_invalid("mouthset_manifest", doc)
+    shot, result = _gate({"speakers": [{
+        "speaker_id": "placeholder_singer_a",
+        "mouth_box": manifest_full()["anchors"]["mouth_box"],
+    }]})
+    assert result.passed, result.errors
+
+
+@pytest.mark.parametrize("block", [
+    {"driver": "track", "track_ref": TRACK},
+    {"driver": "track", "track_ref": TRACK, "speakers": [{"speaker_id": "placeholder_singer_a"}]},
+    {"driver": "track", "speakers": [{"speaker_id": "placeholder_singer_a", "track_ref": TRACK}]},
+    {"driver": "track", "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK, "visible": True},
+        {"speaker_id": "placeholder_singer_b", "track_ref": TRACK, "visible": "partial"},
+        {"speaker_id": "placeholder_singer_c", "visible": False},
+    ]},
+    {"driver": "envelope", "speakers": [{"speaker_id": "placeholder_singer_a"}]},
+    {"enabled": False},
+    {"enabled": False, "renderer": "none"},
+    {"enabled": False, "fallback_renderer": "none"},
+    {"enabled": False, "renderer": "none", "fallback_renderer": "none"},
+])
+def test_lip_sync_consistent_combinations_accepted(block: dict) -> None:
+    shot, result = _gate(block)
+    _assert_valid("shot_contract", shot)
+    assert result.passed, result.errors
+
+
+@pytest.mark.parametrize("block", [
+    {"driver": "track"},
+    {"driver": "track", "speakers": []},
+    {"driver": "track", "speakers": [{"speaker_id": "placeholder_singer_a", "visible": False}]},
+    {"driver": "track", "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK},
+        {"speaker_id": "placeholder_singer_b", "visible": True},
+    ]},
+    {"driver": "track", "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK},
+        {"speaker_id": "placeholder_singer_b", "visible": "partial"},
+    ]},
+    {"driver": "track", "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK},
+        {"speaker_id": "placeholder_singer_b"},
+    ]},
+    {"driver": "track", "track_ref": TRACK, "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK},
+    ]},
+    {"track_ref": TRACK, "speakers": [
+        {"speaker_id": "placeholder_singer_a", "track_ref": TRACK, "visible": False},
+    ]},
+    {"enabled": False, "renderer": "mouth_set_track"},
+    {"enabled": False, "renderer": "kling_lip_sync"},
+    {"enabled": False, "fallback_renderer": "rest_mouth"},
+    {"enabled": False, "fallback_renderer": "mouth_set_track"},
+    {"enabled": False, "renderer": "none", "fallback_renderer": "rest_mouth"},
+], ids=lambda b: json.dumps(b, sort_keys=True))
+def test_lip_sync_contradictions_rejected(block: dict) -> None:
+    shot, result = _gate(block)
+    _assert_invalid("shot_contract", shot)
+    assert not result.passed
+    assert any(e.startswith("schema:shot_contract: lip_sync") for e in result.errors), result.errors
+
+
+PATTERN_FIELDS = [
+    ("lipsync_track", lipsync_full, ("track_id",)),
+    ("lipsync_track", lipsync_full, ("speaker_id",)),
+    ("lipsync_track", lipsync_full, ("audio_sha256",)),
+    ("lipsync_track", lipsync_full, ("language",)),
+    ("song_sidecar", sidecar_full, ("sidecar_id",)),
+    ("song_sidecar", sidecar_full, ("master_audio", "sha256")),
+    ("song_sidecar", sidecar_full, ("sections", 0, "speaker_ids", 0)),
+    ("mouth_job", mouth_job_full, ("job_id",)),
+    ("mouth_job", mouth_job_full, ("character_id",)),
+    ("mouth_job", mouth_job_full, ("camera_id",)),
+    ("mouth_job", mouth_job_full, ("character_ref", "sha256")),
+    ("mouthset_manifest", manifest_full, ("manifest_id",)),
+    ("mouthset_manifest", manifest_full, ("character_id",)),
+    ("mouthset_manifest", manifest_full, ("template_sha256",)),
+    ("mouthset_manifest", manifest_full, ("files", 0, "name")),
+    ("mouthset_manifest", manifest_full, ("files", 0, "sha256")),
+    ("mouthset_manifest", manifest_full, ("anchors", "base_still", "name")),
+]
+
+
+def _get(doc: Any, path: tuple) -> Any:
+    for key in path:
+        doc = doc[key]
+    return doc
+
+
+@pytest.mark.parametrize("suffix", ["\n", "\r\n"])
+@pytest.mark.parametrize(("name", "factory", "path"), PATTERN_FIELDS)
+def test_new_document_patterns_reject_trailing_newline(name: str, factory, path: tuple, suffix: str) -> None:
+    doc = factory()
+    value = _get(doc, path)
+    _assert_valid(name, doc)
+    _assert_invalid(name, _set(doc, path, value + suffix))
+
+
+@pytest.mark.parametrize("path", [
+    ("mouth_set_manifest_sha256",),
+    ("song_sidecar_sha256",),
+    ("speakers", 0, "speaker_id"),
+    ("speakers", 0, "track_sha256"),
+    ("speakers", 0, "mouth_target"),
+])
+def test_shot_lip_sync_patterns_reject_trailing_newline(path: tuple) -> None:
+    block = lip_sync_full()
+    _assert_valid("shot_contract", {**_shot(), "lip_sync": block})
+    bad = _set(block, path, _get(block, path) + "\n")
+    _, result = _gate(bad)
+    assert not result.passed
+    assert any(e.startswith("schema:shot_contract: lip_sync") for e in result.errors), result.errors
+
+
+def test_shot_single_track_hash_rejects_trailing_newline() -> None:
+    _, good = _gate({"track_ref": TRACK, "track_sha256": SHA_A})
+    assert good.passed, good.errors
+    _, bad = _gate({"track_ref": TRACK, "track_sha256": SHA_A + "\n"})
+    assert not bad.passed
+
+
+def test_beat_sheet_section_id_rejects_trailing_newline() -> None:
+    beats = _beats_with_sections()
+    beats["beats"][0]["section_id"] += "\n"
+    _assert_invalid("beat_sheet", beats)
+    result = ValidationGate().validate_beat_sheet(beats, [_shot(n) for n in SHOT_FILES])
+    assert not result.passed
+
+
+@pytest.mark.parametrize(("name", "factory", "path", "value"), [
+    ("lipsync_track", lipsync_minimal, ("events", 0, "confidence"), 0),
+    ("lipsync_track", lipsync_minimal, ("events", 0, "confidence"), 1),
+    ("lipsync_track", lipsync_minimal, ("events", 0, "start_sample"), 0),
+    ("lipsync_track", lipsync_minimal, ("events", 0, "end_sample"), 1),
+    ("song_sidecar", sidecar_full, ("lufs_target",), -70),
+    ("song_sidecar", sidecar_full, ("lufs_target",), 0),
+    ("song_sidecar", sidecar_full, ("sections", 0, "start_sample"), 0),
+    ("song_sidecar", sidecar_full, ("sections", 0, "end_sample"), 1),
+    ("song_sidecar", sidecar_full, ("lines", 0, "start_sample"), 0),
+    ("song_sidecar", sidecar_full, ("lines", 0, "end_sample"), 1),
+])
+def test_inclusive_boundaries_accepted(name: str, factory, path: tuple, value: Any) -> None:
+    _assert_valid(name, _set(factory(), path, value))
+
+
+@pytest.mark.parametrize(("name", "factory", "path", "value"), [
+    ("lipsync_track", lipsync_minimal, ("events", 0, "confidence"), -0.0001),
+    ("lipsync_track", lipsync_minimal, ("events", 0, "confidence"), 1.0001),
+    ("song_sidecar", sidecar_full, ("lufs_target",), -70.0001),
+    ("song_sidecar", sidecar_full, ("lufs_target",), 0.0001),
+])
+def test_values_just_outside_boundaries_rejected(name: str, factory, path: tuple, value: Any) -> None:
+    _assert_invalid(name, _set(factory(), path, value))
+
+
+def test_shot_lip_sync_start_sample_zero_accepted() -> None:
+    _, result = _gate({"start_sample": 0})
+    assert result.passed, result.errors
+
+
+DOCUMENT_PATHS = [
+    ("lipsync_track", ("properties", "audio_path")),
+    *[("song_sidecar", ("$defs", d, "properties", "path"))
+      for d in ("master_audio", "track_link", "stem", "beat_sheet_link", "story_clip")],
+    ("mouth_job", ("properties", "output_dir")),
+    ("mouth_job", ("$defs", "file_ref", "properties", "path")),
+    ("mouth_job", ("$defs", "character_ref", "properties", "path")),
+    ("mouthset_manifest", ("$defs", "rel_path")),
+    *[("shot_contract", ("properties", "lip_sync", "properties", k))
+      for k in ("track_ref", "mouth_set_manifest", "audio_ref", "text_ref", "song_sidecar_ref")],
+    ("shot_contract", ("properties", "lip_sync", "properties", "speakers", "items", "properties", "track_ref")),
+]
+
+
+@pytest.mark.parametrize(("name", "path"), DOCUMENT_PATHS)
+def test_relative_path_fields_document_their_base(name: str, path: tuple) -> None:
+    description = _get(load_schema(name), path)["description"]
+    assert "relative paths resolve against the directory containing this document" in description.lower()
