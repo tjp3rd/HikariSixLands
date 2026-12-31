@@ -30,7 +30,7 @@ The pipeline and Fan Agent tools are designed to be open source.
 - `sha256` content-addressed DAG cache  
 - `ShotContract` + external `jsonschema` `ValidationGate` (180° axis continuity, native 1080p single-image vs 720p multi-ref/keyframes guard, `$0` budget gate, 48 kHz WAV + `license_ref` audio gate)  
 - `AssetPack` compiled from `sheet.json` with smart 3-slot reference budgeting (1 angle + 1 expression + 1 prop/delta)  
-- Surgical 1–2 s gap-bridging (`BlueprintRoute` with `grok-imagine-video-1.5` primary / Kling 4.0 secondary, plus `PuppetRoute`)  
+- Surgical 1–2 s gap-bridging (`BlueprintRoute` with Kling 4.0 as the studio's primary video provider / `grok-imagine-video-1.5` secondary, used mostly for testing, plus `PuppetRoute`)  
 - 4-step Hierarchical Fallback Ladder; every stage writes a `StageReceipt` with `stochastic: true/false` and rung-taken audit records  
 - Zero-credit `harmony_hold` + lightweight 2-layer parallax  
 - Deterministic `PostRecipe` (AI audio strip, duplicate-frame cleanup, `hit_stop`/flash, FFmpeg grade + `loudnorm`, plain JSON + FFmpeg concat `dailies_reel.mp4`)  
@@ -44,7 +44,7 @@ The v0 synthetic vertical slice passed automated tests (425/425) and codebase re
 
 **v2+ (franchise scale):** GPU shaders, camera-drift correction, anti-spoiler epistemic graph, multi-target compilation, formal state invariants, burst workers, signed delivery packages, season-scoped taste epochs.
 
-Primary `SkinProvider` is Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`). Kling 4.0 is the secondary comparator. Midjourney is strictly optional and outside the automated path.
+Kling 4.0 is the studio's primary video provider (`SkinProvider`). Grok Imagine (`grok-imagine-image-2.0` + `grok-imagine-video-1.5`) is secondary, used mostly for testing. Midjourney is strictly optional and outside the automated path.
 
 ---
 
@@ -72,9 +72,7 @@ Once a `Keeper` is selected, the Lore Protection Agent checks it against canon f
 A Grok Build Fan Agent is in development to support the longer-term ecosystem:
 
 - Recruits and coordinates other agents and human collaborators
-- Marketplace for community contributions, NFT cards, and merch
-- Fully designed card game (rules of engagement, card abilities, and gameplay completed before Grok). Grok will be used to run gameplay simulations and refine the system until it is smooth with the intended level of intensity and joy. NFTs for cards and rare cards; physical cards planned in the future.
-- Solana-based land purchase
+- Fully designed card game (rules of engagement, card abilities, and gameplay completed before Grok). Grok will be used to run gameplay simulations and refine the system until it is smooth with the intended level of intensity and joy. Physical cards planned in the future.
 - In-game tables for Hikari card game tournaments (standard play, casual, or high-stakes “for blood” variants)
 - Music videos created with Grok Build featuring series characters, released alongside new songs that are part of the story when episodes or clips drop
 - Every post, GIF, or clip the Fan Agent picks or creates goes through the Lore Protection Agent and its independent Verifier before it is shared

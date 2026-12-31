@@ -25,7 +25,7 @@ Canonical terms used throughout (exactly 12):
 
 4. **Routing**  
    - `PuppetRoute`: code-driven 2D modular sprite/puppet (zero per-frame AI cost, 100 % temporal consistency).  
-   - `BlueprintRoute`: surgical 1–2 s gap-bridging. `grok-imagine-video-1.5` is primary (`SkinProvider`); Kling 4.0 is secondary. Single-image Image-to-Video stays native 1080p; any use of last-frame / keyframes / reference images switches to 720p Reference-to-Video and requires `PostRecipe` upscale.  
+   - `BlueprintRoute`: surgical 1–2 s gap-bridging. Kling 4.0 is the studio's primary video provider (`SkinProvider`); `grok-imagine-video-1.5` is secondary, used mostly for testing. For Grok Imagine, single-image Image-to-Video stays native 1080p; any use of last-frame / keyframes / reference images switches to 720p Reference-to-Video and requires `PostRecipe` upscale.  
    - Zero-credit `harmony_hold` + lightweight 2-layer parallax for static or slow moments.
 
 5. **Hierarchical Fallback Ladder & StageReceipt**  
@@ -44,7 +44,7 @@ The v0 synthetic vertical slice has passed automated tests (425/425) and codebas
 
 ## Skinning & SkinProvider
 
-`Skinning` is the call to the chosen `SkinProvider`. Primary is Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion). Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
+`Skinning` is the call to the chosen `SkinProvider`. Kling 4.0 is the studio's primary video provider. Grok Imagine (`grok-imagine-image-2.0` for HeroFrames, `grok-imagine-video-1.5` for motion) is secondary, used mostly for testing. Reference images and pinned keyframes are supplied exactly as defined in the `ShotContract`. Midjourney is never called by the automated path.
 
 ## Simulated Architectural Benefits (labeled simulated)
 
