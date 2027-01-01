@@ -489,6 +489,8 @@ def build_reframe_args(
         "-preset", cfg.encoder_preset,
         "-crf", str(cfg.crf),
         "-pix_fmt", "yuv420p",
+        "-threads", "1",
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
     ]
     if cfg.keep_audio:
         args += ["-c:a", "copy"]

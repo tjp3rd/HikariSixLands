@@ -29,7 +29,7 @@ GRADE_ELDEN = "eq=contrast=1.08:saturation=0.88:brightness=-0.03,colorbalance=rs
 UPSCALE_LANCZOS = "scale=1920:1080:flags=lanczos,unsharp=5:5:0.5:5:5:0.0"
 LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"
 ENCODE = ["-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
-          "-threads", "1", "-x264-params", "threads=1:sliced-threads=0",
+          "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
           "-fflags", "+bitexact", "-flags:v", "+bitexact", "-map_metadata", "-1"]
 
 

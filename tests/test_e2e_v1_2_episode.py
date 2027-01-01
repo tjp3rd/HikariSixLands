@@ -106,7 +106,8 @@ def _encode_frames(frames_dir: Path, prefix: str, output: Path) -> None:
         "ffmpeg", "-nostdin", "-hide_banner", "-v", "error", "-y",
         "-framerate", str(FPS), "-i", str(frames_dir / f"{prefix}_%04d.png"),
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-threads", "1", "-fflags", "+bitexact", "-flags:v", "+bitexact",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
+        "-fflags", "+bitexact", "-flags:v", "+bitexact",
         "-map_metadata", "-1", str(output),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)

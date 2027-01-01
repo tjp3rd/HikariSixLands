@@ -615,7 +615,8 @@ def render_end_card_video(
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", fps_text,
         "-i", "pipe:0",
         "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-threads", "1", "-map_metadata", "-1", "-fflags", "+bitexact",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
+        "-map_metadata", "-1", "-fflags", "+bitexact",
         "-flags:v", "+bitexact", "-movflags", "+faststart",
         "-f", "mp4", str(tmp),
     ]

@@ -267,6 +267,7 @@ def build_mastering_args(
         "-crf", str(p.crf),
         "-profile:v", p.video_profile,
         "-pix_fmt", p.pix_fmt,
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
         "-colorspace", "bt709",
         "-color_primaries", "bt709",
         "-color_trc", "bt709",

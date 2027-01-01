@@ -563,7 +563,7 @@ def encode_frames_mp4(frames: list[np.ndarray], fps: int, out_path: Path) -> Non
         "-an", "-c:v", "libx264", "-preset", "medium", "-qp", "0",
         "-pix_fmt", "yuv420p", "-threads", "1",
         "-flags:v", "+bitexact", "-fflags", "+bitexact",
-        "-x264-params", "threads=1:sliced-threads=0",
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
         "-map_metadata", "-1",
         "-movflags", "+faststart",
         str(out_path),

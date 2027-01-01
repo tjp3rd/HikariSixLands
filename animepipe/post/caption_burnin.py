@@ -752,7 +752,8 @@ def _burn_with_ass(
     cmd += [
         "-vf", spec,
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-threads", "1", "-map_metadata", "-1",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
+        "-map_metadata", "-1",
         "-f", container,
         str(tmp_dst),
     ]
@@ -892,7 +893,8 @@ def _burn_with_pil(
         encode_cmd += ["-an"]
     encode_cmd += [
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-threads", "1", "-map_metadata", "-1", "-shortest",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
+        "-map_metadata", "-1", "-shortest",
         "-f", container,
         str(tmp_dst),
     ]

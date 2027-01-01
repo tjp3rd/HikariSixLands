@@ -504,6 +504,7 @@ def build_cutdown_args(
         "-crf", "18",
         "-pix_fmt", "yuv420p",
         "-threads", "1",
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
     ]
     if with_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", str(AUDIO_SAMPLE_RATE_HZ), "-ac", "2"]

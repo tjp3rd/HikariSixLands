@@ -534,6 +534,7 @@ def test_post_encode_pins_single_threaded_x264() -> None:
     x264_params = processor.ENCODE[x264_idx + 1].split(":")
     assert "threads=1" in x264_params
     assert "sliced-threads=0" in x264_params
+    assert "cpu-independent=1" in x264_params
 
 
 def test_golden_encoders_are_cpu_count_invariant(tmp_path: Path) -> None:
