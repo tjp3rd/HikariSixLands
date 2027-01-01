@@ -7,12 +7,15 @@ Run from the project root:  venv/bin/python tests/fixtures/make_synthetic_3shot.
 from __future__ import annotations
 
 import math
+import sys
 import subprocess
 import wave
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent / "synthetic_3shot"
 PACK = ROOT / "asset_pack"
@@ -110,13 +113,13 @@ def bridge_clip(path: Path) -> None:
     for i in range(n):
         t = i / (n - 1)
         Image.fromarray((a * (1 - t) + b * t).astype(np.uint8)).save(tmp / f"f_{i:06d}.png")
-    subprocess.run([
+    subprocess.run(pin_ffmpeg_args([
         "ffmpeg", "-y", "-v", "error", "-framerate", "24", "-i", str(tmp / "f_%06d.png"),
         "-f", "lavfi", "-i", "sine=frequency=880:sample_rate=48000:duration=1.5",
         "-map", "0:v:0", "-map", "1:a:0", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "12",
         "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
         "-fflags", "+bitexact", "-flags:v", "+bitexact",
-        "-c:a", "aac", "-shortest", "-map_metadata", "-1", str(path)], check=True)
+        "-c:a", "aac", "-shortest", "-map_metadata", "-1", str(path)]), check=True)
     for f in tmp.iterdir():
         f.unlink()
     tmp.rmdir()

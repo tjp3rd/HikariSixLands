@@ -42,6 +42,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "BurnInResult",
@@ -607,7 +608,7 @@ def _wait_with_timeout(proc: subprocess.Popen[bytes], timeout_s: float) -> int:
 def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -902,11 +903,11 @@ def _burn_with_pil(
     index = 0
     with tempfile.TemporaryFile() as dec_err, tempfile.TemporaryFile() as enc_err:
         decoder = subprocess.Popen(
-            decode_cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=dec_err
+            pin_ffmpeg_args(decode_cmd), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=dec_err
         )
         try:
             encoder = subprocess.Popen(
-                encode_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=enc_err
+                pin_ffmpeg_args(encode_cmd), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=enc_err
             )
         except OSError:
             decoder.kill()

@@ -41,6 +41,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 # --------------------------------------------------------------------------- thresholds
 
@@ -247,7 +248,7 @@ def _require_tool(name: str) -> None:
 def _probe(path: Path) -> dict[str, Any]:
     _require_tool("ffprobe")
     proc = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
+        pin_ffmpeg_args(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)]),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False,
         timeout=_PROBE_TIMEOUT_S,
     )
@@ -285,8 +286,8 @@ def _decode_audio_ffmpeg(path: Path) -> tuple[np.ndarray, int]:
         raise AvSyncError(f"invalid audio sample rate in {path.name}")
     _require_tool("ffmpeg")
     proc = subprocess.run(
-        ["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:a:0", "-ac", "1",
-         "-f", "f32le", "-acodec", "pcm_f32le", "-"],
+        pin_ffmpeg_args(["ffmpeg", "-v", "error", "-nostdin", "-i", str(path), "-map", "0:a:0", "-ac", "1",
+         "-f", "f32le", "-acodec", "pcm_f32le", "-"]),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=_DECODE_TIMEOUT_S,
     )
     if proc.returncode != 0:
@@ -512,7 +513,7 @@ def _decode_video(path: Path) -> tuple[list[np.ndarray], float]:
     frame_bytes = width * height * 3
     frames: list[np.ndarray] = []
     with tempfile.TemporaryFile() as err_file:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err_file)
+        proc = subprocess.Popen(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=err_file)
         watchdog = _DeadlineWatchdog(proc, _DECODE_TIMEOUT_S).start()
         try:
             if proc.stdout is None:

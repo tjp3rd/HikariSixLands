@@ -24,6 +24,7 @@ import numpy as np
 from PIL import Image
 
 from animepipe.cache.dag_cache import hash_bytes, hash_file
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 GRADE_ELDEN = "eq=contrast=1.08:saturation=0.88:brightness=-0.03,colorbalance=rs=0.03:gs=0.01:bs=-0.04"
 UPSCALE_LANCZOS = "scale=1920:1080:flags=lanczos,unsharp=5:5:0.5:5:5:0.0"
@@ -54,7 +55,7 @@ def _ff_arg(path: Path | str) -> str:
 
 
 def _run(cmd: list[str]) -> subprocess.CompletedProcess:
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
+    proc = subprocess.run(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=300)
     if proc.returncode != 0:
         detail = _sanitize_paths(" ".join(cmd)) + "\n" + _sanitize_paths(proc.stderr[-2000:])
         raise PostRecipeError(f"command failed ({proc.returncode}): {detail}")

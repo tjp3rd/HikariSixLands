@@ -41,6 +41,7 @@ from animepipe.puppet_2d.parallax import (
     render_parallax_sequence,
 )
 from animepipe.qa.gate import evaluate_clip_gate
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures" / "synthetic_3shot"
@@ -110,7 +111,7 @@ def _encode_frames(frames_dir: Path, prefix: str, output: Path) -> None:
         "-fflags", "+bitexact", "-flags:v", "+bitexact",
         "-map_metadata", "-1", str(output),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    proc = subprocess.run(pin_ffmpeg_args(cmd), capture_output=True, text=True, timeout=600)
     assert proc.returncode == 0, proc.stderr
     assert output.is_file()
 

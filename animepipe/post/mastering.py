@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DEFAULT_FPS",
@@ -293,7 +294,7 @@ def _require_tool(tool: str) -> None:
 def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]:
     try:
         proc = subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

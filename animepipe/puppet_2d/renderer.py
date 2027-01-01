@@ -36,6 +36,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 STAGE = "puppet_2d"
 PUPPET_MODES = ("harmony_hold", "parallax", "dialogue")
@@ -568,7 +569,7 @@ def encode_frames_mp4(frames: list[np.ndarray], fps: int, out_path: Path) -> Non
         "-movflags", "+faststart",
         str(out_path),
     ]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = subprocess.Popen(pin_ffmpeg_args(cmd), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert proc.stdin is not None
     watchdog = _DeadlineWatchdog(proc, ENCODE_TIMEOUT_S).start()
     try:
@@ -610,15 +611,15 @@ def decode_frame_hashes(video_path: Path) -> list[str]:
     if ffmpeg is None:
         raise PuppetRenderError("ffmpeg not found on PATH")
     probe = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width,height", "-of", "json", str(video_path)],
+        pin_ffmpeg_args(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+         "stream=width,height", "-of", "json", str(video_path)]),
         capture_output=True, check=True, text=True, timeout=PROBE_TIMEOUT_S,
     )
     st = json.loads(probe.stdout)["streams"][0]
     w, h = int(st["width"]), int(st["height"])
     raw = subprocess.run(
-        [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(video_path),
-         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        pin_ffmpeg_args([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(video_path),
+         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]),
         capture_output=True, check=True, timeout=DECODE_TIMEOUT_S,
     ).stdout
     size = w * h * 3

@@ -41,6 +41,7 @@ from animepipe.contract.validation_gate import ValidationGate
 from animepipe.post.processor import apply_post_recipe
 from animepipe.post.subtitles import DialogueCue, render_srt
 from animepipe.puppet_2d.renderer import render_puppet_shot
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 DEMO_MANIFEST_FORMAT = "animepipe.demo_episode_manifest"
 DEMO_MANIFEST_VERSION = 1
@@ -168,7 +169,7 @@ def _run_ffmpeg(args: list[str]) -> bytes:
     if ffmpeg is None:
         raise DemoEpisodeError("ffmpeg not found on PATH")
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", *args]
-    proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=FFMPEG_TIMEOUT_S)
+    proc = subprocess.run(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=FFMPEG_TIMEOUT_S)
     if proc.returncode != 0:
         raise DemoEpisodeError(f"ffmpeg failed ({proc.returncode}): {proc.stderr.decode('utf-8', 'replace')[-1000:]}")
     return proc.stdout
