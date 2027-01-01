@@ -34,6 +34,8 @@ from animepipe.lipsync.component_registry import (
     ComponentRegistryError,
     load_component_registry,
 )
+from animepipe.mouthset.capability import license_verdict
+from animepipe.mouthset.errors import ProductionStopError
 from animepipe.mouthset.mapping import load_mapping as load_shared_mapping
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
@@ -70,6 +72,10 @@ def _load_plugin() -> Any:
 
 _p = _load_plugin()
 CC4Error = _p.CC4Error
+
+
+class CC4ProductionStopError(ProductionStopError, CC4Error):
+    """Production stop that remains a CC4Error for direct callers."""
 
 
 class CC4AwaitingRun(RuntimeError):
@@ -411,14 +417,23 @@ class CC4RLPyBackend:
         self.registry = registry
 
     def _check_registry(self) -> tuple[bool, str]:
-        if self.run_mode == "test":
-            return True, "bypassed_test_mode"
         try:
             reg = (
                 self.registry
                 if isinstance(self.registry, ComponentRegistry)
                 else load_component_registry(self.registry)
             )
+        except ComponentRegistryError as exc:
+            return False, f"registry: {exc}"
+        if self.run_mode == "test":
+            for comp in reg.components:
+                if comp.id == "cc4_rlpy" and comp.license_status == "blocked":
+                    return (
+                        False,
+                        "registry: component 'cc4_rlpy' is not usable (blocked): its license status is blocked",
+                    )
+            return True, "bypassed_test_mode"
+        try:
             reg.require("cc4_rlpy")
             return True, "cleared"
         except ComponentRegistryError as exc:
@@ -485,7 +500,7 @@ class CC4RLPyBackend:
         """Write (or reuse) the attended job folder and return mouth_job.json."""
         reg_ok, reg_reason = self._check_registry()
         if not reg_ok:
-            raise CC4Error(f"cc4_rlpy cannot prepare in production mode: {reg_reason}")
+            raise CC4Error(f"cc4_rlpy cannot prepare in {self.run_mode} mode: {reg_reason}")
         prepared = _prepare(request)
         return self._write(prepared)
 
@@ -550,7 +565,22 @@ class CC4RLPyBackend:
     def render(self, request: MouthSetRequest) -> MouthSetResult:
         reg_ok, reg_reason = self._check_registry()
         if not reg_ok:
-            raise CC4Error(f"cc4_rlpy cannot run in production mode: {reg_reason}")
+            message = f"cc4_rlpy cannot run in {self.run_mode} mode: {reg_reason}"
+            if self.run_mode == "production":
+                caps = BackendCapabilities(
+                    backend=self.name,
+                    capable=False,
+                    license_ok=license_verdict(self.name, request.license_record).license_ok,
+                    reasons=(reg_reason,),
+                    checks={
+                        "run_mode": self.run_mode,
+                        "test_only": False,
+                        "registry_gate": False,
+                        "registry_reason": reg_reason,
+                    },
+                )
+                raise CC4ProductionStopError("registry", message, caps)
+            raise CC4Error(message)
         prepared = _prepare(request)
         job_path = self._write(prepared)
         work: Path = prepared["work"]
@@ -585,6 +615,7 @@ class CC4RLPyBackend:
         }
         result_receipt = _clone(receipt)
         result_receipt["capabilities"] = self.capabilities(request).checks
+        result_receipt["template_sha256"] = prepared["job"]["character_ref"]["sha256"]
         return MouthSetResult(
             backend=self.name,
             files=files,

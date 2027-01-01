@@ -42,6 +42,8 @@ from animepipe.mouthset.post import sha256_bytes
 
 ANGLES: tuple[str, ...] = ("front", "three_quarter", "profile")
 MANIFEST_NAME = "mouth_set.json"
+MIC_MASK_NAME = "mic_mask.png"
+PACK_MANIFEST = "manifest.json"
 PACK_MANIFEST_NAME = "manifest.json"
 SHEET_NAME = "sheet.json"
 _ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*(?![\s\S])")
@@ -216,6 +218,7 @@ def write_mouth_set(
     camera_id: str | None = None,
     approval: Mapping[str, Any] | None = None,
     run_mode: str = "production",
+    mic_mask: bytes | None = None,
 ) -> PackWriteResult:
     """Write patches and the manifest for one character-angle set.
 
@@ -254,8 +257,20 @@ def write_mouth_set(
                 raise PackWriteError(
                     f"{shape}: patch size {img.size[0]}x{img.size[1]} differs from {pw}x{ph}"
                 )
+    if mic_mask is not None:
+        if not mic_variant:
+            raise PackWriteError("mic_mask is only allowed for mic_variant=True sets")
+        with Image.open(io.BytesIO(mic_mask)) as img:
+            if img.format != "PNG" or img.mode != "RGBA":
+                raise PackWriteError("mic_mask: must be an RGBA PNG")
+            if img.size != (pw, ph):
+                raise PackWriteError(
+                    f"mic_mask: size {img.size[0]}x{img.size[1]} differs from {pw}x{ph}"
+                )
     _reject_symlink_chain(pack, target)
     _reject_symlink_chain(pack, target / MANIFEST_NAME)
+    if mic_mask is not None:
+        _reject_symlink_chain(pack, target / MIC_MASK_NAME)
     expected_names: set[str] = set()
     for shape in ordered:
         data = patches[shape]
@@ -319,6 +334,16 @@ def write_mouth_set(
 
     for shape in ordered:
         _atomic_write(target / shape_filename(shape), patches[shape])
+    if mic_mask is not None:
+        mask_path = target / MIC_MASK_NAME
+        _atomic_write(mask_path, mic_mask)
+        pack_entries[mask_path.relative_to(pack).as_posix()] = sha256_bytes(mic_mask)
+    elif mic_variant and (target / MIC_MASK_NAME).exists():
+        stale_mask = target / MIC_MASK_NAME
+        if stale_mask.is_symlink():
+            raise PackWriteError(f"symbolic link not allowed in pack: {str(stale_mask)!r}")
+        stale_mask.unlink()
+        removed_rels.append(stale_mask.relative_to(pack).as_posix())
     manifest_path = target / MANIFEST_NAME
     manifest_bytes = dump_json(manifest)
     _atomic_write(manifest_path, manifest_bytes)
@@ -331,3 +356,191 @@ def write_mouth_set(
         files=tuple(file_entries),
         manifest=manifest,
     )
+def find_pack_dir(manifest_path: str | Path) -> Path:
+    """Locate the AssetPack root holding 'manifest.json' above 'mouth_set.json'."""
+    mp = Path(manifest_path)
+    cur = mp.parent
+    for _ in range(7):
+        candidate = cur / PACK_MANIFEST
+        if candidate.is_symlink():
+            raise PackWriteError(f"symbolic link not allowed in pack: {str(candidate)!r}")
+        if candidate.is_file():
+            return cur
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    raise PackWriteError(f"could not locate pack-level {PACK_MANIFEST} above {mp}")
+
+
+def find_matching_production_receipt(
+    pack_dir: Path,
+    manifest_path: Path,
+    manifest: Mapping[str, Any],
+    *,
+    receipt_path: str | Path | None = None,
+) -> tuple[Path, dict[str, Any]]:
+    """Find a passed production render receipt matching 'manifest' backend, template and files.
+
+    Renderer receipts are never rewritten when LEO records approval (PLAN-v3:179;
+    architecture lock C10-2), so the receipt's shape PNG hashes, template hash,
+    backend, and manifest relative path must all match, while the receipt's
+    pre-approval 'mouth_set.json' hash is intentionally left unchanged.
+    """
+    from animepipe.mouthset import receipt as receipt_mod
+
+    pack = pack_dir.resolve()
+    mp = manifest_path.resolve()
+    try:
+        manifest_rel = mp.relative_to(pack).as_posix()
+    except ValueError as exc:
+        raise PackWriteError("mouth_set.json is outside the pack directory") from exc
+
+    backend = manifest.get("backend")
+    template_sha = manifest.get("template_sha256")
+    char_sha = manifest.get("character_sha256")
+    if not isinstance(template_sha, str) or len(template_sha) != 64:
+        raise PackWriteError("mouth_set.json is missing a valid template_sha256")
+    if char_sha is not None and char_sha != template_sha:
+        raise PackWriteError("mouth_set.json character_sha256 disagrees with template_sha256")
+
+    expected_shapes: dict[str, str] = {}
+    for entry in manifest.get("files", ()):
+        name = entry.get("name")
+        digest = entry.get("sha256")
+        if not isinstance(name, str) or not isinstance(digest, str):
+            raise PackWriteError("mouth_set.json has a malformed file entry")
+        file_path = (mp.parent / name).resolve()
+        try:
+            rel = file_path.relative_to(pack).as_posix()
+        except ValueError as exc:
+            raise PackWriteError(f"mouth file {name!r} escapes pack directory") from exc
+        expected_shapes[rel] = digest
+
+    candidates: list[Path]
+    if receipt_path is not None:
+        rp = Path(receipt_path)
+        if rp.is_symlink() or not rp.is_file():
+            raise PackWriteError(f"receipt is not a regular file: {rp}")
+        candidates = [rp]
+    else:
+        rdir = pack / receipt_mod.RECEIPT_DIR
+        if rdir.is_symlink() or not rdir.is_dir():
+            raise PackWriteError(f"production receipts directory missing: {rdir}")
+        candidates = sorted(
+            p for p in rdir.iterdir()
+            if p.name.startswith(f"mouth_set_{backend}_") and p.suffix == ".json"
+        )
+
+    saw_test_receipt = False
+    for cand in candidates:
+        if cand.is_symlink() or not cand.is_file():
+            continue
+        try:
+            rec = read_json(cand)
+        except LipsyncDataError:
+            continue
+        if not isinstance(rec, dict):
+            continue
+        if rec.get("passed") is not True or rec.get("backend_used") != backend:
+            continue
+        outs = rec.get("outputs")
+        if not isinstance(outs, list):
+            continue
+        out_map = {
+            o.get("path"): o.get("sha256")
+            for o in outs
+            if isinstance(o, dict) and isinstance(o.get("path"), str) and isinstance(o.get("sha256"), str)
+        }
+        if manifest_rel not in out_map:
+            continue
+        if not all(out_map.get(rel) == digest for rel, digest in expected_shapes.items()):
+            continue
+        if rec.get("character_sha256") != template_sha:
+            continue
+        if rec.get("run_mode") != "production" or rec.get("test_only") is not False:
+            saw_test_receipt = True
+            continue
+        return cand, rec
+
+    if saw_test_receipt:
+        raise PackWriteError(
+            "mouth set was rendered in test mode (test_only); production receipt required"
+        )
+    raise PackWriteError(
+        f"no matching passed production render receipt found for {manifest_rel}"
+    )
+
+
+def record_mouth_set_approval(
+    manifest_path: str | Path,
+    *,
+    approved_by: str,
+    record_ref: str,
+    pack_dir: str | Path | None = None,
+    receipt_path: str | Path | None = None,
+) -> tuple[dict[str, Any], str]:
+    """Record LEO's look approval in 'mouth_set.json' and update pack 'manifest.json'.
+
+    Per architecture lock C10-2 (C10-2) and PLAN-v3:179:
+    - Only approved_by == "LEO" with a non-empty record_ref is accepted.
+    - Test-mode packs, tampered files, or sets without a matching production receipt fail closed.
+    - Renderer receipts are left untouched; only 'mouth_set.json' and pack-level
+      'manifest.json' are updated, returning (manifest, new_manifest_sha256).
+    """
+    if approved_by != "LEO":
+        raise PackWriteError(
+            f"mouth-set approval requires approved_by == 'LEO', got {approved_by!r}"
+        )
+    if not isinstance(record_ref, str) or not record_ref.strip():
+        raise PackWriteError("mouth-set approval requires a non-empty record_ref")
+    mp = Path(manifest_path)
+    if mp.is_symlink() or not mp.is_file():
+        raise PackWriteError(f"mouth_set.json is not a regular file: {mp}")
+    pack = Path(pack_dir) if pack_dir is not None else find_pack_dir(mp)
+    _reject_symlink_chain(pack, mp)
+    pack_manifest_path = pack / PACK_MANIFEST
+    if pack_manifest_path.is_symlink() or not pack_manifest_path.is_file():
+        raise PackWriteError(f"pack manifest.json is not a regular file: {pack_manifest_path}")
+    try:
+        pack_doc = read_json(pack_manifest_path)
+    except LipsyncDataError as exc:
+        raise PackWriteError(f"pack manifest.json unreadable: {exc}") from exc
+    if not isinstance(pack_doc, dict):
+        raise PackWriteError("pack manifest.json root must be an object")
+    if pack_doc.get("run_mode") == "test" or pack_doc.get("test_only") is True:
+        raise PackWriteError("refusing to approve a test-mode mouth-set pack")
+
+    try:
+        manifest = read_json(mp)
+    except LipsyncDataError as exc:
+        raise PackWriteError(f"mouth_set.json unreadable: {exc}") from exc
+    if not isinstance(manifest, dict):
+        raise PackWriteError("mouth_set.json root must be an object")
+    errs = manifest_errors(manifest)
+    if errs:
+        raise PackWriteError("mouth_set.json schema invalid: " + "; ".join(errs))
+
+    for entry in manifest["files"]:
+        fp = mp.parent / entry["name"]
+        if fp.is_symlink() or not fp.is_file():
+            raise PackWriteError(f"missing or symlinked mouth file: {entry['name']}")
+        if sha256_bytes(fp.read_bytes()) != entry["sha256"]:
+            raise PackWriteError(f"mouth file hash mismatch for {entry['name']}")
+
+    find_matching_production_receipt(pack, mp, manifest, receipt_path=receipt_path)
+
+    updated = dict(manifest)
+    updated["approval"] = {
+        "status": "approved",
+        "approved_by": "LEO",
+        "record_ref": record_ref.strip(),
+    }
+    errs = manifest_errors(updated)
+    if errs:
+        raise PackWriteError("approved mouth_set.json schema invalid: " + "; ".join(errs))
+    manifest_bytes = dump_json(updated)
+    new_sha = sha256_bytes(manifest_bytes)
+    _atomic_write(mp, manifest_bytes)
+    rel = mp.resolve().relative_to(pack.resolve()).as_posix()
+    _update_pack_manifest(pack, {rel: new_sha}, license_ref=None, removed=(), run_mode="production")
+    return updated, new_sha

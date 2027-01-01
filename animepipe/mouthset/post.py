@@ -401,3 +401,183 @@ def register_anchors(
     if base_still is not None:
         anchors["base_still"] = {"name": base_still[0], "sha256": base_still[1]}
     return anchors
+LINE_MATCH_OPERATIONS = ("recolor_dark_lines", "outline_band", "recolor_and_outline")
+LINE_MATCH_PLACEMENTS = ("inside", "outside", "centered")
+LINE_MATCH_SOURCES = ("explicit", "base_still")
+
+
+def _strict_int(value: Any, name: str, *, minimum: int, maximum: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise PostError(f"{name}: expected an integer, got {value!r}")
+    if value < minimum:
+        raise PostError(f"{name}: expected >= {minimum}, got {value}")
+    if maximum is not None and value > maximum:
+        raise PostError(f"{name}: expected <= {maximum}, got {value}")
+    return value
+
+
+@dataclass(frozen=True)
+class LineMatchOptions:
+    """Explicit settings for deterministic post-color line matching (W2-A, OFF by default).
+
+    Only source-backed candidate operations are implemented (W2A-LINE-MATCH-SPEC.md §6.3):
+    - 'recolor_dark_lines' (Candidate A): recolor dark pixels inside the mouth silhouette.
+    - 'outline_band' (Candidate B): add an ink band along the alpha silhouette using the
+      deterministic integer disc erode/dilate from 'animepipe.mouthset.morphology'.
+    - 'recolor_and_outline' (Candidate C): Candidate A followed by Candidate B.
+    """
+
+    operation: str
+    line_color: tuple[int, int, int]
+    line_width_px: int = 1
+    band_placement: str = "inside"
+    luma_threshold: int = 64
+    alpha_threshold: int = 128
+    color_source: str = "explicit"
+    width_source: str = "explicit"
+
+    def __post_init__(self) -> None:
+        if self.operation not in LINE_MATCH_OPERATIONS:
+            raise PostError(
+                f"line_match.operation must be one of {LINE_MATCH_OPERATIONS}, got {self.operation!r}"
+            )
+        if self.color_source not in LINE_MATCH_SOURCES:
+            raise PostError(
+                f"line_match.color_source must be one of {LINE_MATCH_SOURCES}, got {self.color_source!r}"
+            )
+        if self.width_source not in LINE_MATCH_SOURCES:
+            raise PostError(
+                f"line_match.width_source must be one of {LINE_MATCH_SOURCES}, got {self.width_source!r}"
+            )
+        if self.color_source == "base_still" or self.width_source == "base_still":
+            raise PostError(
+                "line_match base_still derivation is OPEN (W2A-LINE-MATCH-SPEC.md OPEN-3); "
+                "provide explicit line_color and line_width_px"
+            )
+        if (
+            not isinstance(self.line_color, (tuple, list))
+            or len(self.line_color) != 3
+        ):
+            raise PostError("line_match.line_color must be a 3-tuple of RGB ints in 0..255")
+        rgb = tuple(_strict_int(c, f"line_match.line_color[{i}]", minimum=0, maximum=255) for i, c in enumerate(self.line_color))
+        object.__setattr__(self, "line_color", rgb)
+        _strict_int(self.line_width_px, "line_match.line_width_px", minimum=0, maximum=64)
+        if self.band_placement not in LINE_MATCH_PLACEMENTS:
+            raise PostError(
+                f"line_match.band_placement must be one of {LINE_MATCH_PLACEMENTS}, got {self.band_placement!r}"
+            )
+        _strict_int(self.luma_threshold, "line_match.luma_threshold", minimum=0, maximum=255)
+        _strict_int(self.alpha_threshold, "line_match.alpha_threshold", minimum=1, maximum=255)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "operation": self.operation,
+            "line_color": list(self.line_color),
+            "line_width_px": int(self.line_width_px),
+            "band_placement": self.band_placement,
+            "luma_threshold": int(self.luma_threshold),
+            "alpha_threshold": int(self.alpha_threshold),
+            "color_source": self.color_source,
+            "width_source": self.width_source,
+        }
+
+
+def apply_line_match(patch: np.ndarray, options: LineMatchOptions) -> np.ndarray:
+    """Apply deterministic integer line matching to one RGBA mouth patch.
+
+    Runs after the optional color transform and before anchor registration.
+    Uses integer luma and the integer disc '_erode' / '_dilate' primitives
+    from 'animepipe.mouthset.morphology' so output bytes are identical
+    across runs and CPU counts.
+    """
+    if not isinstance(options, LineMatchOptions):
+        raise PostError(f"line_match options must be LineMatchOptions, got {type(options).__name__}")
+    arr = _as_rgba(patch, "patch")
+    out = arr.copy()
+    alpha = arr[..., 3]
+    color = np.array(options.line_color, dtype=np.uint8)
+
+    if options.operation in ("recolor_dark_lines", "recolor_and_outline"):
+        r = out[..., 0].astype(np.int32)
+        g = out[..., 1].astype(np.int32)
+        b = out[..., 2].astype(np.int32)
+        luma = (77 * r + 150 * g + 29 * b + 128) >> 8
+        is_line = (alpha >= options.alpha_threshold) & (luma <= options.luma_threshold)
+        out[is_line, :3] = color
+
+    if options.operation in ("outline_band", "recolor_and_outline") and options.line_width_px > 0:
+        from animepipe.mouthset.morphology import _dilate, _erode
+
+        mask = alpha >= options.alpha_threshold
+        w = int(options.line_width_px)
+        def _zero_dilate(m: np.ndarray, r: int) -> np.ndarray:
+            padded = np.pad(m, r, mode="constant", constant_values=False)
+            return _dilate(padded, r)[r:-r, r:-r]
+
+        if options.band_placement == "inside":
+            band = mask & ~_erode(mask, w)
+            out[band, :3] = color
+        elif options.band_placement == "outside":
+            band = _zero_dilate(mask, w) & ~mask
+            out[band, :3] = color
+            out[band, 3] = 255
+        else:  # centered
+            r_out = w // 2
+            r_in = w - r_out
+            outer = _zero_dilate(mask, r_out) if r_out > 0 else mask
+            inner = _erode(mask, r_in) if r_in > 0 else mask
+            band = outer & ~inner
+            in_band = band & mask
+            out_band = band & ~mask
+            out[in_band, :3] = color
+            out[out_band, :3] = color
+            out[out_band, 3] = 255
+
+    return out
+
+
+def build_mic_mask(
+    box: PatchBox, *, source_path: str | Path | None = None
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Build a deterministic separate microphone mask PNG array of 'box' size.
+
+    Encoded as RGBA uint8 with 'R=G=B=mask' (255 = microphone occlusion,
+    0 = mouth visible) and 'A=255' so it shares the deterministic PNG writer
+    and exact patch dimensions with the mouth patches.
+    """
+    out = np.zeros((box.h, box.w, 4), dtype=np.uint8)
+    out[..., 3] = 255
+    if source_path is None:
+        return out, {"source": "empty_placeholder", "occluded_pixels": 0}
+    src = Path(source_path)
+    if src.is_symlink():
+        raise PostError(f"mic_mask_source: symbolic link not allowed: {src}")
+    arr = read_rgba_png(src)
+    h, w = arr.shape[:2]
+    if (w, h) == (box.w, box.h):
+        cropped = arr
+    elif w >= box.x + box.w and h >= box.y + box.h:
+        cropped = crop_patch(arr, box)
+    else:
+        raise PostError(
+            f"mic_mask_source size {w}x{h} does not match patch {box.w}x{box.h} "
+            f"and cannot cover patch box ({box.x},{box.y},{box.w},{box.h})"
+        )
+    alpha = cropped[..., 3]
+    if int(alpha.min()) < 255:
+        occluded = alpha >= 128
+    else:
+        r = cropped[..., 0].astype(np.int32)
+        g = cropped[..., 1].astype(np.int32)
+        b = cropped[..., 2].astype(np.int32)
+        luma = (77 * r + 150 * g + 29 * b + 128) >> 8
+        occluded = luma >= 128
+    val = np.where(occluded, np.uint8(255), np.uint8(0))
+    out[..., 0] = val
+    out[..., 1] = val
+    out[..., 2] = val
+    return out, {
+        "source": "explicit_mask",
+        "source_sha256": sha256_bytes(src.read_bytes()),
+        "occluded_pixels": int(occluded.sum()),
+    }

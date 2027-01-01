@@ -62,6 +62,7 @@ from animepipe.lipsync.component_registry import (
     ComponentRegistryError,
     load_component_registry,
 )
+from animepipe.mouthset.errors import ProductionStopError
 from animepipe.mouthset.backend_base import (
     BackendCapabilities,
     MouthSetRequest,
@@ -84,13 +85,17 @@ MAX_JSON_BYTES = 4 * 1024 * 1024
 SCRIPT_DIR = Path(__file__).resolve().parent / "blender_scripts"
 RENDER_SCRIPT = SCRIPT_DIR / "render_mouths.py"
 PLACEHOLDER_SCRIPT = SCRIPT_DIR / "make_placeholder_template.py"
-_VERSION_RE = re.compile(r"^Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", re.MULTILINE)
+_VERSION_RE = re.compile(r"^Blender\s+(\d+)\.(\d+)\.(\d+)(?:\s+(LTS))?$")
 _PINNED_VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}")
 
 
 class BlenderBackendError(RuntimeError):
     """Raised when a render cannot be completed; the backend fails closed."""
+
+
+class BlenderProductionStopError(ProductionStopError, BlenderBackendError):
+    """Production stop that remains a BlenderBackendError for direct callers."""
 
 
 def _sha256_file(path: Path) -> str:
@@ -125,11 +130,21 @@ def _tail(text: str | bytes | None, limit: int = 2000) -> str:
     return text[-limit:]
 
 
-def parse_blender_version(output: str) -> tuple[int, int, int] | None:
-    match = _VERSION_RE.search(output or "")
+def parse_blender_version_detail(output: str) -> tuple[tuple[int, int, int] | None, bool, str]:
+    """Parse the first non-empty line of blender --version.
+
+    Returns (version_tuple, is_lts, full_first_line). Rejects prereleases,
+    alpha/beta/rc builds, and any trailing tokens other than exact LTS.
+    """
+    first_line = next((line.strip() for line in (output or "").splitlines() if line.strip()), "")
+    match = _VERSION_RE.fullmatch(first_line)
     if match is None:
-        return None
-    return (int(match.group(1)), int(match.group(2)), int(match.group(3) or 0))
+        return None, False, first_line
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3))), match.group(4) == "LTS", first_line
+
+
+def parse_blender_version(output: str) -> tuple[int, int, int] | None:
+    return parse_blender_version_detail(output)[0]
 
 
 def check_license(license_record: object) -> tuple[bool, str]:
@@ -243,7 +258,7 @@ class BlenderHeadlessBackend:
         except OSError as exc:
             raise BlenderBackendError(f"could not start Blender: {exc}") from exc
 
-    def _blender_version(self, blender: str) -> tuple[tuple[int, int, int] | None, str, str]:
+    def _blender_version(self, blender: str) -> tuple[tuple[int, int, int] | None, str, str, bool, str]:
         try:
             proc = run_bounded_subprocess(
                 [blender, "--version"],
@@ -251,16 +266,19 @@ class BlenderHeadlessBackend:
                 timeout_s=self.version_timeout_s,
             )
         except SubprocessTimeoutError:
-            return None, "", "blender --version timed out"
+            return None, "", "", False, "blender --version timed out"
         except OSError as exc:
-            return None, "", f"could not start Blender: {exc}"
-        version = parse_blender_version(proc.stdout)
-        first_line = proc.stdout.strip().splitlines()[0] if proc.stdout.strip() else ""
-        if proc.returncode != 0 or version is None:
-            return None, first_line, (
+            return None, "", "", False, f"could not start Blender: {exc}"
+        version, is_lts, first_line = parse_blender_version_detail(proc.stdout)
+        if proc.returncode != 0:
+            return None, "", first_line, False, (
                 f"blender --version failed (exit {proc.returncode}): {_tail(proc.stderr, 400)}"
             )
-        return version, ".".join(str(v) for v in version), ""
+        if version is None:
+            return None, "", first_line, False, (
+                f"unacceptable or unparsable Blender version string: {first_line!r}"
+            )
+        return version, ".".join(str(v) for v in version), first_line, is_lts, ""
 
     def _run_job(self, blender: str, template: Path, work_dir: Path, job: dict, timeout_s: float) -> dict:
         if work_dir.is_symlink():
@@ -325,63 +343,112 @@ class BlenderHeadlessBackend:
         checks["run_mode"] = self.run_mode
         checks["test_only"] = self.run_mode == "test"
         pinned_version: tuple[int, int, int] | None = None
-        if self.run_mode == "production":
+        registry_ok = False
+        try:
+            reg = (
+                self.registry
+                if isinstance(self.registry, ComponentRegistry)
+                else load_component_registry(self.registry)
+            )
+        except ComponentRegistryError as exc:
+            reg = None
+            checks["registry"] = False
+            reasons.append(f"registry: {exc}")
+
+        if reg is not None and self.run_mode == "production":
+            reg_failures: list[str] = []
+            parsed_pin: tuple[int, int, int] | None = None
             try:
-                reg = (
-                    self.registry
-                    if isinstance(self.registry, ComponentRegistry)
-                    else load_component_registry(self.registry)
-                )
                 comp = reg.require("blender")
                 _pm = _PINNED_VERSION_RE.fullmatch((comp.version or "").strip())
                 parsed_pin = (int(_pm.group(1)), int(_pm.group(2)), int(_pm.group(3))) if _pm else None
                 if parsed_pin is None or parsed_pin[:2] != PRODUCTION_BLENDER_SERIES:
-                    checks["registry"] = False
-                    reasons.append(
-                        f"registry: blender pinned version {comp.version!r} must be a 5.2 LTS patch (5.2.x)"
+                    reg_failures.append(
+                        f"blender pinned version {comp.version!r} must be a 5.2 LTS patch (5.2.x)"
                     )
-                else:
-                    checks["registry"] = True
-                    checks["pinned_version"] = ".".join(str(v) for v in parsed_pin)
-                    pinned_version = parsed_pin
+                    parsed_pin = None
             except ComponentRegistryError as exc:
+                reg_failures.append(str(exc))
+            try:
+                reg.require("cc_blender_tools")
+            except ComponentRegistryError as exc:
+                reg_failures.append(str(exc))
+            if reg_failures:
                 checks["registry"] = False
-                reasons.append(f"registry: {exc}")
-        else:
-            checks["registry"] = "bypassed_test_mode"
+                for msg in reg_failures:
+                    reasons.append(f"registry: {msg}")
+            else:
+                registry_ok = True
+                checks["registry"] = True
+                assert parsed_pin is not None
+                checks["pinned_version"] = ".".join(str(v) for v in parsed_pin)
+                pinned_version = parsed_pin
+        elif reg is not None:
+            blocked_msgs: list[str] = []
+            for comp_id in ("blender", "cc_blender_tools"):
+                for comp in reg.components:
+                    if comp.id == comp_id and comp.license_status == "blocked":
+                        blocked_msgs.append(
+                            f"component {comp_id!r} is not usable (blocked): its license status is blocked"
+                        )
+            if blocked_msgs:
+                checks["registry"] = False
+                for msg in blocked_msgs:
+                    reasons.append(f"registry: {msg}")
+            else:
+                registry_ok = True
+                checks["registry"] = "bypassed_test_mode"
 
         blender, source = self.locate_blender()
         checks["blender_source"] = source
         version_str: str | None = None
+        full_version_str: str | None = None
+        is_lts = False
+        checks["version_rejected"] = False
         if blender is None:
             checks["software"] = False
             reasons.append(f"Blender not found ({source})")
         else:
-            version, version_str, err = self._blender_version(blender)
+            version, numeric_str, first_line, is_lts, err = self._blender_version(blender)
+            version_str = numeric_str or None
+            full_version_str = first_line or None
             if version is None:
                 checks["software"] = False
+                checks["version_rejected"] = True
                 reasons.append(err or "Blender version unknown")
-                version_str = version_str or None
             elif self.run_mode == "production":
                 if pinned_version is None:
                     checks["software"] = False
                     reasons.append("Blender production version pin is not cleared in registry")
+                elif not is_lts or version[:2] != PRODUCTION_BLENDER_SERIES:
+                    checks["software"] = False
+                    checks["version_rejected"] = True
+                    reasons.append(
+                        f"Blender {full_version_str!r} is not a Blender 5.2.x LTS release build"
+                    )
                 elif version != pinned_version:
                     checks["software"] = False
+                    checks["version_rejected"] = True
                     expected_str = ".".join(str(v) for v in pinned_version)
                     reasons.append(
-                        f"Blender {version_str} does not match registered production pin {expected_str} (5.2 LTS)"
+                        f"Blender {full_version_str!r} ({version_str}) does not match registered production pin {expected_str} (5.2 LTS)"
                     )
                 else:
                     checks["software"] = True
             else:
-                if version[:2] == PRODUCTION_BLENDER_SERIES or version in TEST_ALLOWED_EXTRA_VERSIONS:
+                allowed_52_lts = version[:2] == PRODUCTION_BLENDER_SERIES and is_lts
+                allowed_extra = version in TEST_ALLOWED_EXTRA_VERSIONS and not is_lts
+                if allowed_52_lts or allowed_extra:
                     checks["software"] = True
                 else:
                     checks["software"] = False
+                    checks["version_rejected"] = True
                     reasons.append(
-                        f"Blender {version_str} is not allowed in test mode (allowed: 5.2 LTS or 5.3.1)"
+                        f"Blender {full_version_str!r} is not allowed in test mode (allowed: 5.2.x LTS or 5.3.1)"
                     )
+        checks["software_version"] = version_str
+        checks["software_version_full"] = full_version_str
+        checks["is_lts"] = is_lts
 
         license_ok, license_reason = check_license(request.license_record)
         checks["license"] = license_ok
@@ -466,7 +533,7 @@ class BlenderHeadlessBackend:
         checks["shape_keys"] = shape_keys_ok
 
         capable = bool(
-            checks["software"] and license_ok and template_ok and request_ok and shape_keys_ok
+            registry_ok and checks["software"] and license_ok and template_ok and request_ok and shape_keys_ok
         )
         return BackendCapabilities(
             backend=self.name,
@@ -481,7 +548,12 @@ class BlenderHeadlessBackend:
     def render(self, request: MouthSetRequest) -> MouthSetResult:
         caps = self.capabilities(request)
         if not caps.capable:
-            raise BlenderBackendError("blender_headless not capable: " + "; ".join(caps.reasons))
+            message = "blender_headless not capable: " + "; ".join(caps.reasons)
+            if self.run_mode == "production" and caps.checks.get("registry") is False:
+                raise BlenderProductionStopError("registry", message, caps)
+            if self.run_mode == "production" and caps.checks.get("version_rejected") is True:
+                raise BlenderProductionStopError("version", message, caps)
+            raise BlenderBackendError(message)
         blender, _source = self.locate_blender()
         if blender is None:
             raise BlenderBackendError("Blender not found")
@@ -522,6 +594,8 @@ class BlenderHeadlessBackend:
         receipt = {
             "backend": self.name,
             "software_version": result.get("blender_version"),
+            "software_version_numeric": caps.software_version,
+            "software_version_full": caps.checks.get("software_version_full"),
             "engine": result.get("engine"),
             "camera": result.get("camera"),
             "angle": request.angle,
@@ -550,5 +624,6 @@ __all__ = [
     "MIN_BLENDER_VERSION",
     "check_license",
     "parse_blender_version",
+    "parse_blender_version_detail",
     "validate_mapping",
 ]

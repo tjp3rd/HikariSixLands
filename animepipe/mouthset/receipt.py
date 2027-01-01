@@ -58,6 +58,7 @@ def build_receipt(
     attempts: Iterable[Mapping[str, Any]] = (),
     capabilities: Mapping[str, Any] | None = None,
     software_versions: Mapping[str, Any] | None = None,
+    software_versions_full: Mapping[str, Any] | None = None,
     character_sha256: str | None = None,
     license_record: Mapping[str, Any] | None = None,
     mapping_sha256: str | None = None,
@@ -91,6 +92,7 @@ def build_receipt(
         "attempts": [dict(a) for a in attempts],
         "capabilities": dict(capabilities or {}),
         "software_versions": dict(software_versions or {}),
+        "software_versions_full": dict(software_versions_full or {}),
         "character_sha256": character_sha256,
         "license_record": dict(license_record) if isinstance(license_record, Mapping) else None,
         "license_ref": (
