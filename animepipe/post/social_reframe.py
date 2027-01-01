@@ -36,6 +36,7 @@ from fractions import Fraction
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DEFAULT_PROBE_TIMEOUT_S",
@@ -402,7 +403,7 @@ def _require_tool(tool: str) -> None:
 def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -489,6 +490,8 @@ def build_reframe_args(
         "-preset", cfg.encoder_preset,
         "-crf", str(cfg.crf),
         "-pix_fmt", "yuv420p",
+        "-threads", "1",
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
     ]
     if cfg.keep_audio:
         args += ["-c:a", "copy"]

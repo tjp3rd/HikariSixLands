@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 TARGET_SAMPLE_RATE_HZ = 48000
 ALLOWED_CHANNELS = (1, 2)
@@ -112,7 +113,7 @@ def _to_dbfs(amplitude: float) -> float:
 
 def _run(cmd: list[str], timeout: int) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout, check=False
+        pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout, check=False
     )
 
 

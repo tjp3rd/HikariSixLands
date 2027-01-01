@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "CHANNELS",
@@ -130,7 +131,7 @@ def _db(value: float) -> str:
 def _run(cmd: list[str]) -> subprocess.CompletedProcess[bytes]:
     try:
         proc = subprocess.run(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=_TIMEOUT_S, check=False
+            pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=_TIMEOUT_S, check=False
         )
     except subprocess.TimeoutExpired as exc:
         raise AudioMixError(f"command timed out: {' '.join(cmd)}") from exc
@@ -176,8 +177,8 @@ def _measure(path: Path) -> tuple[float, float]:
     """Return ``(integrated_lufs, true_peak_dbfs)`` from a loudnorm analysis pass."""
     try:
         proc = subprocess.run(
-            ["ffmpeg", "-nostdin", "-hide_banner", "-i", str(path), "-af",
-             "loudnorm=print_format=json", "-f", "null", "-"],
+            pin_ffmpeg_args(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(path), "-af",
+             "loudnorm=print_format=json", "-f", "null", "-"]),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=_TIMEOUT_S, check=False,
         )
     except subprocess.TimeoutExpired as exc:

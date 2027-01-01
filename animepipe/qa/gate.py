@@ -36,6 +36,7 @@ from animepipe.qa.audio_metrics import (
 )
 from animepipe.qa.continuity import ContinuityReport, check_sequence_continuity
 from animepipe.qa.frame_metrics import ClipQAError, ClipQAReport, analyze_clip
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DEFAULT_PROFILE",
@@ -518,8 +519,8 @@ def _require_tool(name: str) -> None:
 def _has_audio_stream(path: Path) -> bool:
     _require_tool("ffprobe")
     proc = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
-         "-of", "json", str(path)],
+        pin_ffmpeg_args(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+         "-of", "json", str(path)]),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False,
         timeout=_TOOL_TIMEOUT_S,
     )
@@ -535,8 +536,8 @@ def _has_audio_stream(path: Path) -> bool:
 def _extract_audio(path: Path, out: Path) -> bool:
     _require_tool("ffmpeg")
     proc = subprocess.run(
-        ["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(path), "-map", "0:a:0", "-vn",
-         "-c:a", "pcm_s16le", str(out)],
+        pin_ffmpeg_args(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(path), "-map", "0:a:0", "-vn",
+         "-c:a", "pcm_s16le", str(out)]),
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=_TOOL_TIMEOUT_S,
     )
     return proc.returncode == 0 and out.is_file() and out.stat().st_size > 0
@@ -551,7 +552,7 @@ def _extract_frame(path: Path, out: Path, *, last: bool) -> None:
     cmd += ["-update", "1"] if last else ["-frames:v", "1"]
     cmd += [str(out)]
     proc = subprocess.run(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=_TOOL_TIMEOUT_S,
+        pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=_TOOL_TIMEOUT_S,
     )
     if proc.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
         which = "last" if last else "first"

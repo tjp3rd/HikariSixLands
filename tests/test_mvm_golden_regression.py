@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
@@ -138,7 +139,7 @@ def test_golden_file_documents_every_normalization(golden) -> None:
 
 def _ffmpeg(*args: str) -> None:
     subprocess.run(
-        ["ffmpeg", "-nostdin", "-v", "error", "-y", *args],
+        pin_ffmpeg_args(["ffmpeg", "-nostdin", "-v", "error", "-y", *args]),
         check=True, capture_output=True, timeout=120,
     )
 
@@ -534,6 +535,7 @@ def test_post_encode_pins_single_threaded_x264() -> None:
     x264_params = processor.ENCODE[x264_idx + 1].split(":")
     assert "threads=1" in x264_params
     assert "sliced-threads=0" in x264_params
+    assert "cpu-independent=1" in x264_params
 
 
 def test_golden_encoders_are_cpu_count_invariant(tmp_path: Path) -> None:

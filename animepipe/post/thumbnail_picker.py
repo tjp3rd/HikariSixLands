@@ -30,6 +30,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "ThumbnailCandidate",
@@ -192,7 +193,7 @@ def _validate_video(video_path: str | Path) -> Path:
 def _run(cmd: list[str], timeout: float) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

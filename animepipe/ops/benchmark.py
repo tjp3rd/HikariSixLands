@@ -46,6 +46,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "BENCHMARK_SAMPLE_NAMES",
@@ -360,7 +361,7 @@ def _run_bounded(cmd: list[str], timeout_s: float, cwd: Path | None = None) -> t
     timeout = _check_timeout(timeout_s)
     try:
         proc = subprocess.Popen(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

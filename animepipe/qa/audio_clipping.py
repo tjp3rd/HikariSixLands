@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = ["ClippingReport", "analyze_pcm_clipping", "audit_audio_clipping"]
 
@@ -386,7 +387,7 @@ def _probe_audio_stream(path: Path, timeout_s: float) -> tuple[int, int]:
     ]
     try:
         proc = subprocess.run(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout_s, check=False
+            pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout_s, check=False
         )
     except subprocess.TimeoutExpired as exc:
         raise AudioClippingError(f"ffprobe timed out after {timeout_s:g} s: {path.name}") from exc
@@ -414,7 +415,7 @@ def _decode_ffmpeg(path: Path, channels: int, timeout_s: float) -> np.ndarray:
     ]
     chunks: list[bytes] = []
     with tempfile.TemporaryFile() as err_file:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err_file)
+        proc = subprocess.Popen(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=err_file)
         watchdog = _DeadlineWatchdog(proc, timeout_s).start()
         returncode = -1
         try:

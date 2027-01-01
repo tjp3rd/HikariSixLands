@@ -44,6 +44,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "FlickerMetrics",
@@ -544,7 +545,7 @@ def _decode_video(
     frame_bytes = width * height * 3
     frames: list[np.ndarray] = []
     with tempfile.TemporaryFile() as err_file:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err_file)
+        proc = subprocess.Popen(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=err_file)
         watchdog = _DeadlineWatchdog(proc, timeout_s).start()
         try:
             if proc.stdout is None:

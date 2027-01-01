@@ -52,6 +52,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, cast
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "CUTDOWN_FPS",
@@ -411,7 +412,7 @@ def _require_tool(tool: str) -> None:
 def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]:
     try:
         proc = subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -504,6 +505,7 @@ def build_cutdown_args(
         "-crf", "18",
         "-pix_fmt", "yuv420p",
         "-threads", "1",
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
     ]
     if with_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-ar", str(AUDIO_SAMPLE_RATE_HZ), "-ac", "2"]

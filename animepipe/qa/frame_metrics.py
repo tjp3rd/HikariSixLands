@@ -28,6 +28,7 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 # Lossy codecs (H.264) make "identical" source frames differ by a few levels, so
 # duplicate detection uses the same fixed tolerance as the PostRecipe dedup step.
@@ -225,7 +226,7 @@ def _decode_frames(path: Path, width: int, height: int) -> list[np.ndarray]:
     frame_bytes = width * height * 3
     frames: list[np.ndarray] = []
     with tempfile.TemporaryFile() as err_file:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=err_file)
+        proc = subprocess.Popen(pin_ffmpeg_args(cmd), stdout=subprocess.PIPE, stderr=err_file)
         watchdog = _DeadlineWatchdog(proc, _DECODE_TIMEOUT_S).start()
         try:
             if proc.stdout is None:

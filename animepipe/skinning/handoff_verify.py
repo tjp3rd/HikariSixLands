@@ -32,6 +32,7 @@ from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "HandoffExpectation",
@@ -260,7 +261,7 @@ def _probe(path: Path, timeout_s: float) -> tuple[dict[str, Any] | None, str, st
     cmd = ["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(path)]
     try:
         proc = subprocess.run(
-            cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            pin_ffmpeg_args(cmd), capture_output=True, text=True, encoding="utf-8", errors="replace",
             check=False, timeout=timeout_s,
         )
     except subprocess.TimeoutExpired:

@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DEFAULT_FPS",
@@ -267,6 +268,7 @@ def build_mastering_args(
         "-crf", str(p.crf),
         "-profile:v", p.video_profile,
         "-pix_fmt", p.pix_fmt,
+        "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
         "-colorspace", "bt709",
         "-color_primaries", "bt709",
         "-color_trc", "bt709",
@@ -292,7 +294,7 @@ def _require_tool(tool: str) -> None:
 def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]:
     try:
         proc = subprocess.run(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

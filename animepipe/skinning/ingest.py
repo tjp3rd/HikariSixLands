@@ -44,6 +44,7 @@ from animepipe.skinning.kling_provider import SUPPORTED_CONTROL_MODES as KLING_C
 from animepipe.skinning.provider import GrokImagineProvider
 from animepipe.skinning.runway_provider import SUPPORTED_CONTROL_MODES as RUNWAY_CONTROL_MODES
 from animepipe.skinning.seedance_provider import SUPPORTED_CONTROL_MODES as SEEDANCE_CONTROL_MODES
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 RECEIPT_NAME = "ingest_receipt.json"
 INGEST_DIR_NAME = "ingest"
@@ -159,7 +160,7 @@ def probe_clip(clip_path: str | Path) -> dict[str, Any]:
         "ffprobe", "-v", "error", "-print_format", "json",
         "-show_format", "-show_streams", str(clip_path),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=60)
+    proc = subprocess.run(pin_ffmpeg_args(cmd), capture_output=True, text=True, check=False, timeout=60)
     if proc.returncode != 0:
         detail = proc.stderr.strip().replace(str(clip_path), Path(clip_path).name)
         raise ValueError(f"ffprobe failed: {detail or 'unknown error'}")

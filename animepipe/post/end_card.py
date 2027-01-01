@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "EndCardError",
@@ -615,14 +616,15 @@ def render_end_card_video(
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", fps_text,
         "-i", "pipe:0",
         "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
-        "-threads", "1", "-map_metadata", "-1", "-fflags", "+bitexact",
+        "-threads", "1", "-x264-params", "threads=1:sliced-threads=0:cpu-independent=1",
+        "-map_metadata", "-1", "-fflags", "+bitexact",
         "-flags:v", "+bitexact", "-movflags", "+faststart",
         "-f", "mp4", str(tmp),
     ]
     try:
         with tempfile.TemporaryFile() as err_file:
             proc = subprocess.Popen(
-                cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err_file
+                pin_ffmpeg_args(cmd), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err_file
             )
             watchdog = _DeadlineWatchdog([proc], timeout).start()
             broken = False
