@@ -41,3 +41,27 @@ CI downloads a specific static FFmpeg archive and verifies its SHA-256 before
 extracting it. Locally, put that same build's `bin` directory first on `PATH`.
 `synthetic_song.json` records zlib, which affects its generated PNG bytes, and
 also stores decoded-content fingerprints.
+
+## Rule for new golden tests
+
+Every new golden or byte-exact regression test must render through
+`animepipe.ffmpeg_determinism.pin_ffmpeg_args` (every FFmpeg launch in
+`animepipe`, the synthetic fixture generator and the golden capture already
+does) and must pass `tests/test_ffmpeg_multithread_guard.py`.
+
+The helper pins `-filter_threads 1`, `-filter_complex_threads 1`, and for
+libx264 outputs `-threads 1` plus
+`-x264-params threads=1:sliced-threads=0:cpu-independent=1`.
+`cpu-independent=1` stops x264 from choosing SIMD kernels based on the host
+CPU; without it, AVX-512 hosts and AVX2/SSE hosts produced different decoded
+frames for the same input. `tests/test_ffmpeg_determinism_pins.py` fails if a
+subprocess launch in `animepipe` or the golden fixtures bypasses the helper.
+
+Do not add a golden that compares encoded media produced by a hand-built
+FFmpeg command. If a golden must change because a pin changes output bytes,
+regenerate `baseline.json` deliberately and record why in the commit message.
+
+Known remaining sensitivity: FFmpeg's own YUV-to-RGB conversion and the
+`scale` filter still depend on the CPU's SIMD level. Forcing `-cpuflags avx2`
+changes 43 golden entries even with the x264 pin. That pattern did not match
+the PR #27 failure, which matched an x264-only SIMD change exactly.

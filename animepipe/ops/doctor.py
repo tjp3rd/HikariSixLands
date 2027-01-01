@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from importlib import metadata
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 
 def _version(dist: str) -> str | None:
@@ -21,7 +22,7 @@ def _binary_version(name: str) -> str | None:
     if not exe:
         return None
     try:
-        proc = subprocess.run([exe, "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        proc = subprocess.run(pin_ffmpeg_args([exe, "-version"]), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, timeout=20)
         return proc.stdout.splitlines()[0].strip() if proc.stdout else exe
     except (OSError, subprocess.SubprocessError):
@@ -53,7 +54,7 @@ def run_doctor() -> dict:
     encoders = ""
     if shutil.which("ffmpeg"):
         try:
-            encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], stdout=subprocess.PIPE,
+            encoders = subprocess.run(pin_ffmpeg_args(["ffmpeg", "-hide_banner", "-encoders"]), stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, text=True, timeout=20).stdout
         except (OSError, subprocess.SubprocessError):
             encoders = ""
@@ -63,7 +64,7 @@ def run_doctor() -> dict:
     pix = ""
     if shutil.which("ffmpeg"):
         try:
-            pix = subprocess.run(["ffmpeg", "-hide_banner", "-pix_fmts"], stdout=subprocess.PIPE,
+            pix = subprocess.run(pin_ffmpeg_args(["ffmpeg", "-hide_banner", "-pix_fmts"]), stdout=subprocess.PIPE,
                                  stderr=subprocess.STDOUT, text=True, timeout=20).stdout
         except (OSError, subprocess.SubprocessError):
             pix = ""

@@ -23,6 +23,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
+
 DEFAULT_MAX_OUTPUT_BYTES = 2 * 1024 * 1024
 DEFAULT_DRAIN_TIMEOUT_S = 5.0
 
@@ -261,7 +263,7 @@ def run_bounded_subprocess(
 ) -> BoundedSubprocessResult:
     """Run a child process with bounded stdout/stderr capture and tree kill on timeout."""
     proc: subprocess.Popen[bytes] = subprocess.Popen(
-        list(command),
+        pin_ffmpeg_args(list(command)),
         shell=False,
         cwd=None if cwd is None else str(cwd),
         env=dict(env),

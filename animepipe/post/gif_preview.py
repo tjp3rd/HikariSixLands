@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from PIL import Image, UnidentifiedImageError
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DITHER_MODES",
@@ -265,7 +266,7 @@ def _run(cmd: list[str], timeout_s: float) -> tuple[int, bytes, bytes]:
     timeout = _check_timeout(timeout_s, "timeout_s")
     try:
         proc = subprocess.Popen(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

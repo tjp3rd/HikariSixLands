@@ -29,6 +29,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 import numpy as np
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "AspectAuditError",
@@ -287,7 +288,7 @@ def _run_bounded(cmd: list[str], timeout_s: float, label: str) -> tuple[int, byt
     timeout = _check_timeout(timeout_s)
     try:
         proc = subprocess.Popen(
-            cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+            pin_ffmpeg_args(cmd), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE
         )
     except OSError as exc:
         raise AspectAuditError(f"{label} could not be started") from exc

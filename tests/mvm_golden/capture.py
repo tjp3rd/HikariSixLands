@@ -24,6 +24,7 @@ import zlib
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -167,7 +168,7 @@ def mode_for(rel: str) -> str:
 
 
 def _run_media(args: list[str], path: Path) -> bytes:
-    proc = subprocess.run(args, capture_output=True, timeout=600)
+    proc = subprocess.run(pin_ffmpeg_args(args), capture_output=True, timeout=600)
     if proc.returncode != 0:
         raise AssertionError(
             f"{path}: {args[0]} failed with exit {proc.returncode}\n"
@@ -233,7 +234,7 @@ def _decode_media(path: Path, raw_sha: str) -> dict[str, Any]:
                 h = hashlib.sha256()
                 size = 0
                 with tempfile.TemporaryFile() as errors:
-                    proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=errors)
+                    proc = subprocess.Popen(pin_ffmpeg_args(args), stdout=subprocess.PIPE, stderr=errors)
                     assert proc.stdout is not None
                     try:
                         while chunk := proc.stdout.read(1 << 20):

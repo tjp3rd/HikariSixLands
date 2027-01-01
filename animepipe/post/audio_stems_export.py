@@ -44,6 +44,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from animepipe.ffmpeg_determinism import pin_ffmpeg_args
 
 __all__ = [
     "DIALOGUE_FILENAME",
@@ -269,7 +270,7 @@ def _run(cmd: list[str], timeout_s: float) -> subprocess.CompletedProcess[bytes]
     """Run ``cmd`` with an explicit timeout and a daemon deadline watchdog."""
     try:
         proc = subprocess.Popen(
-            cmd,
+            pin_ffmpeg_args(cmd),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
