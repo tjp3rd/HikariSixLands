@@ -14,8 +14,21 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from animepipe.ffmpeg_determinism import pin_ffmpeg_args  # noqa: E402
+
+
+def pin_ffmpeg_args(args: list[str]) -> list[str]:
+    """Route fixture FFmpeg calls through animepipe's determinism pins.
+
+    Imported lazily so this standalone script needs no module-level import
+    after the sys.path change (tests/test_no_suppressions.py forbids noqa).
+    """
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from animepipe.ffmpeg_determinism import pin_ffmpeg_args as _pin
+
+    return _pin(args)
+
 
 ROOT = Path(__file__).resolve().parent / "synthetic_3shot"
 PACK = ROOT / "asset_pack"
