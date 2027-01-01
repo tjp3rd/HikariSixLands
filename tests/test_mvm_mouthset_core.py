@@ -119,6 +119,7 @@ class FakeBackend:
             backend=self.result_backend or self.name,
             files=files,
             software_version=f"{self.name}-fake-1",
+            receipt={"template_sha256": request.character_sha256},
         )
 
 

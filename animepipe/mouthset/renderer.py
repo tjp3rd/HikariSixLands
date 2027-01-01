@@ -55,12 +55,16 @@ from animepipe.mouthset.backend_base import (
     MouthSetResult,
 )
 from animepipe.mouthset.capability import CapabilityReport, evaluate_capability
+from animepipe.mouthset.errors import ProductionStopError
 from animepipe.mouthset.mapping import SHAPES, MappingError, ShapeMapping, file_sha256, load_mapping
 from animepipe.mouthset.post import (
     ColorMatch,
     PatchBox,
     PostError,
+    LineMatchOptions,
     apply_color_match,
+    apply_line_match,
+    build_mic_mask,
     compute_color_match,
     crop_patch,
     encode_png,
@@ -77,6 +81,10 @@ RUN_MODES: tuple[str, ...] = ("production", "test")
 BACKEND_REGISTRY_ID: dict[str, str] = {
     "blender_headless": "blender",
     "cc4_rlpy": "cc4_rlpy",
+}
+BACKEND_REGISTRY_IDS: dict[str, tuple[str, ...]] = {
+    "blender_headless": ("blender", "cc_blender_tools"),
+    "cc4_rlpy": ("cc4_rlpy",),
 }
 ANGLES: tuple[str, ...] = ("front", "three_quarter", "profile")
 MAX_ATTEMPTS = 2  # first try plus one retry
@@ -114,6 +122,8 @@ class RenderOptions:
     camera_id: str | None = None
     run_mode: str = "production"
     registry: ComponentRegistry | str | Path | None = None
+    line_match: LineMatchOptions | None = None
+    mic_mask_source: Path | None = None
 
 
 @dataclass(frozen=True)
@@ -130,6 +140,13 @@ class MouthSetOutcome:
 
 class _AttemptFailure(Exception):
     pass
+
+
+class _InternalStop(_AttemptFailure):
+    def __init__(self, message: str, capabilities: Any, kind: str = "version"):
+        super().__init__(message)
+        self.capabilities = capabilities
+        self.kind = kind
 
 
 PENDING_STATUS = "awaiting_attended_cc4_run"
@@ -315,21 +332,36 @@ def _load_frames(
 
 def _render_once(
     backend: MouthSetBackend, name: str, request: MouthSetRequest, work_dir: Path, box_for: Any
-) -> tuple[dict[str, np.ndarray], PatchBox, dict[str, Any], str | None]:
+) -> tuple[dict[str, np.ndarray], PatchBox, dict[str, Any], str | None, str]:
     work_dir.mkdir(parents=True, exist_ok=True)
     attempt_request = replace(request, work_dir=work_dir)
     try:
         result = backend.render(attempt_request)
     except Exception as exc:
+        if isinstance(exc, ProductionStopError):
+            raise _InternalStop(
+                f"{name}: render raised {type(exc).__name__}: {exc}", exc.capabilities, exc.kind
+            ) from exc
         if is_pending_signal(exc):
             raise _PendingSignal(name, work_dir, exc) from exc
         raise _AttemptFailure(f"{name}: render raised {type(exc).__name__}: {exc}") from exc
     frames = _load_frames(result, name, request, work_dir)
+    reported_receipt = result.receipt if isinstance(result.receipt, Mapping) else None
+    template_sha = reported_receipt.get("template_sha256") if reported_receipt is not None else None
+    if not isinstance(template_sha, str) or not _SHA_RE.fullmatch(template_sha):
+        raise _AttemptFailure(
+            f"{name}: backend did not report a valid template_sha256 in result.receipt"
+        )
+    if template_sha != request.character_sha256:
+        raise _AttemptFailure(
+            f"{name}: backend reported template_sha256 {template_sha!r} != "
+            f"request.character_sha256 {request.character_sha256!r}"
+        )
     first = frames[request.shapes[0]]
     box = box_for((first.shape[1], first.shape[0]))
     qc = require_outside_consistency(frames, box).to_dict()
     version = result.software_version if isinstance(result.software_version, str) else None
-    return frames, box, qc, version
+    return frames, box, qc, version, template_sha
 
 
 def render_mouth_set(
@@ -386,7 +418,7 @@ def render_mouth_set(
     except _PendingSignal as sig:
         pending_caps = sig
         caps = {}
-    if options.run_mode == "production" and pending_caps is None:
+    if pending_caps is None:
         try:
             reg = (
                 options.registry
@@ -398,19 +430,36 @@ def render_mouth_set(
             reg = None
             reg_err = str(exc)
         for name, cap in list(caps.items()):
-            comp_id = BACKEND_REGISTRY_ID[name]
-            reason: str | None = reg_err
-            if reason is None and reg is not None:
-                try:
-                    reg.require(comp_id)
-                except ComponentRegistryError as exc:
-                    reason = str(exc)
-            if reason is not None:
+            comp_ids = BACKEND_REGISTRY_IDS[name]
+            reg_reasons: list[str] = []
+            if reg_err is not None:
+                reg_reasons.append(reg_err)
+            elif reg is not None:
+                if options.run_mode == "production":
+                    for comp_id in comp_ids:
+                        try:
+                            reg.require(comp_id)
+                        except ComponentRegistryError as exc:
+                            reg_reasons.append(str(exc))
+                else:
+                    for comp_id in comp_ids:
+                        for comp in reg.components:
+                            if comp.id == comp_id and comp.license_status == "blocked":
+                                reg_reasons.append(
+                                    f"component {comp_id!r} is not usable (blocked): its license status is blocked"
+                                )
+            if reg_reasons:
+                joined = "; ".join(reg_reasons)
+                new_reasons = list(cap.reasons)
+                for msg in reg_reasons:
+                    tagged = f"registry: {msg}"
+                    if tagged not in new_reasons:
+                        new_reasons.append(tagged)
                 caps[name] = replace(
                     cap,
                     capable=False,
-                    reasons=(*cap.reasons, f"registry: {reason}"),
-                    checks={**cap.checks, "registry": False, "registry_reason": reason},
+                    reasons=tuple(new_reasons),
+                    checks={**cap.checks, "registry": False, "registry_reason": joined},
                 )
     fallbacks: list[dict[str, Any]] = []
     attempts: list[dict[str, Any]] = []
@@ -428,6 +477,9 @@ def render_mouth_set(
             attempts=attempts,
             capabilities={k: v.to_dict() for k, v in caps.items()},
             software_versions={k: v.software_version for k, v in caps.items()},
+            software_versions_full={
+                k: v.checks.get("software_version_full") or v.software_version for k, v in caps.items()
+            },
             character_sha256=request.character_sha256,
             license_record=request.license_record,
             mapping_sha256=mapping_sha,
@@ -440,6 +492,23 @@ def render_mouth_set(
         return MouthSetRenderError(message, rec, path)
 
     # ---- selection
+    def _prod_stop_kind(cap: CapabilityReport) -> str | None:
+        if cap.checks.get("registry") is False or cap.checks.get("registry_gate") is False:
+            return "registry failure"
+        if cap.checks.get("version_rejected") is True:
+            return "version rejection"
+        return None
+
+    if pending_caps is None and options.run_mode == "production":
+        primary = AUTO_ORDER[0] if options.backend == "auto" else options.backend
+        if not caps[primary].capable:
+            stop_kind = _prod_stop_kind(caps[primary])
+            if stop_kind is not None:
+                raise finish_failure(
+                    f"{primary} failed production {stop_kind} ({_reasons(caps[primary])}); "
+                    "stopping without fallback"
+                )
+
     chosen = ""
     if pending_caps is None and options.backend == "auto":
         chosen = next((n for n in AUTO_ORDER if caps[n].capable), None)
@@ -558,6 +627,9 @@ def render_mouth_set(
             attempts=attempts,
             capabilities={k: v.to_dict() for k, v in caps.items()},
             software_versions={k: v.software_version for k, v in caps.items()},
+            software_versions_full={
+                k: v.checks.get("software_version_full") or v.software_version for k, v in caps.items()
+            },
             character_sha256=request.character_sha256,
             license_record=request.license_record,
             mapping_sha256=mapping_sha,
@@ -581,6 +653,21 @@ def render_mouth_set(
     if pending_caps is not None:
         raise finish_pending(pending_caps)
 
+    def render_attempt(name: str, attempt: int, work: Path):
+        try:
+            return _render_once(backends[name], name, effective_request, work, box_for)
+        except _InternalStop as exc:
+            if options.run_mode != "production":
+                raise
+            attempts.append({"backend": name, "attempt": attempt, "ok": False, "reason": str(exc)})
+            caps[name] = evaluate_capability(name, exc.capabilities, request.license_record)
+            raise finish_failure(
+                f"{name} failed production "
+                f"{'registry failure' if exc.kind == 'registry' else 'version rejection'} "
+                f"({_reasons(caps[name])}); "
+                "stopping without fallback"
+            ) from exc
+
     prev_reason = ""
     rendered = None
     used = chosen
@@ -588,7 +675,7 @@ def render_mouth_set(
     last = ""
     for attempt, work in attempt_plan(chosen):
         try:
-            rendered = _render_once(backends[chosen], chosen, effective_request, work, box_for)
+            rendered = render_attempt(chosen, attempt, work)
         except _PendingSignal as sig:
             raise finish_pending(sig) from sig
         except (_AttemptFailure, PostError) as exc:
@@ -632,7 +719,7 @@ def render_mouth_set(
         last2 = ""
         for attempt, work in attempt_plan(other):
             try:
-                rendered = _render_once(backends[other], other, effective_request, work, box_for)
+                rendered = render_attempt(other, attempt, work)
             except _PendingSignal as sig:
                 raise finish_pending(sig) from sig
             except (_AttemptFailure, PostError) as exc:
@@ -660,7 +747,7 @@ def render_mouth_set(
     # record retry reason for the first backend: recompute from attempts
     _fix_retry_reasons(fallbacks, attempts)
 
-    frames, box, qc, version = rendered
+    frames, box, qc, version, template_sha = rendered
     shapes = list(request.shapes)
     ref_shape = shapes[0]
     patches = {s: crop_patch(frames[s], box) for s in shapes}
@@ -672,6 +759,25 @@ def render_mouth_set(
             raise finish_failure(f"color reference: {exc}", used=used)
         color = compute_color_match(patches[ref_shape], reference, reference_shape=ref_shape)
         patches = {s: apply_color_match(p, color) for s, p in patches.items()}
+
+    line_match_receipt: dict[str, Any] | None = None
+    if options.line_match is not None:
+        try:
+            patches = {s: apply_line_match(patches[s], options.line_match) for s in shapes}
+            line_match_receipt = options.line_match.to_dict()
+        except PostError as exc:
+            raise finish_failure(f"line match: {exc}", used=used)
+
+    mic_mask_bytes: bytes | None = None
+    mic_mask_meta: dict[str, Any] | None = None
+    if request.mic_variant:
+        try:
+            mask_arr, mic_mask_meta = build_mic_mask(box, source_path=options.mic_mask_source)
+            mic_mask_bytes = encode_png(mask_arr)
+        except PostError as exc:
+            raise finish_failure(f"mic mask: {exc}", used=used)
+    elif options.mic_mask_source is not None:
+        raise finish_failure("mic_mask_source requires request.mic_variant=True", used=used)
 
     base_still_ref = None
     base_still_receipt = None
@@ -727,11 +833,12 @@ def render_mouth_set(
             backend_requested=options.backend,
             fallback_reason="; ".join(switch_reasons) or None,
             character_sha256=request.character_sha256,
-            template_sha256=request.character_sha256,
+            template_sha256=template_sha,
             mapping_sha256=mapping_sha,
             license_ref=license_ref,
             camera_id=options.camera_id,
             run_mode=options.run_mode,
+            mic_mask=mic_mask_bytes,
         )
     except pack_writer.PackWriteError as exc:
         raise finish_failure(f"pack write refused: {exc}", used=used)
@@ -744,6 +851,18 @@ def render_mouth_set(
         }
         for s in sorted(encoded, key=pack_writer.shape_order)
     ]
+    mic_mask_receipt: dict[str, Any] | None = None
+    if mic_mask_bytes is not None and mic_mask_meta is not None:
+        mask_rel = (written.set_dir / pack_writer.MIC_MASK_NAME).relative_to(pack).as_posix()
+        mask_sha = sha256_bytes(mic_mask_bytes)
+        outputs.append({"path": mask_rel, "sha256": mask_sha, "kind": "mic_mask"})
+        mic_mask_receipt = {
+            **mic_mask_meta,
+            "path": mask_rel,
+            "sha256": mask_sha,
+            "patch_size": {"width": box.w, "height": box.h},
+            "anchors": dict(anchors),
+        }
     outputs.append(
         {
             "path": written.manifest_path.relative_to(pack).as_posix(),
@@ -753,10 +872,17 @@ def render_mouth_set(
     qc_out = dict(qc)
     qc_out["patch_size"] = {"width": box.w, "height": box.h}
     qc_out["color_match"] = color.to_dict() if color is not None else None
+    qc_out["line_match"] = line_match_receipt
+    qc_out["mic_mask"] = mic_mask_receipt
     qc_out["base_still"] = base_still_receipt
     versions = {k: v.software_version for k, v in caps.items()}
     if version is not None:
         versions[used] = version
+    versions_full = {
+        k: v.checks.get("software_version_full") or v.software_version for k, v in caps.items()
+    }
+    if used in versions_full and versions_full[used] is None and version is not None:
+        versions_full[used] = version
     rec = receipt_mod.build_receipt(
         job_id=request.job_id,
         input_hash=input_hash,
@@ -768,6 +894,7 @@ def render_mouth_set(
         attempts=attempts,
         capabilities={k: v.to_dict() for k, v in caps.items()},
         software_versions=versions,
+        software_versions_full=versions_full,
         character_sha256=request.character_sha256,
         license_record=request.license_record,
         mapping_sha256=mapping_sha,

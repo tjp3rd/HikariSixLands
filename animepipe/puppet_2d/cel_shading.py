@@ -38,6 +38,8 @@ from dataclasses import dataclass
 import numpy as np
 from PIL import Image
 
+from animepipe.mouthset.morphology import _dilate as _dilate, _erode as _erode
+
 __all__ = [
     "CelShadeSpec",
     "apply_cel_quantization",
@@ -265,21 +267,6 @@ def apply_cel_quantization(
         top = (idx == steps) & (band > 0)
         out = _tint(out, top.astype(np.float64), res.highlight_tint, res.tint_strength)
     return _encode_frame(np.clip(out, 0.0, 1.0), decoded.alpha, decoded.gray)
-
-
-def _erode(mask: np.ndarray, radius: int) -> np.ndarray:
-    height, width = mask.shape
-    padded = np.pad(mask, radius, mode="constant", constant_values=False)
-    out = np.ones_like(mask, dtype=bool)
-    for dy in range(-radius, radius + 1):
-        for dx in range(-radius, radius + 1):
-            if dx * dx + dy * dy <= radius * radius:
-                out &= padded[radius + dy : radius + dy + height, radius + dx : radius + dx + width]
-    return out
-
-
-def _dilate(mask: np.ndarray, radius: int) -> np.ndarray:
-    return ~_erode(~mask, radius)
 
 
 def apply_rim_light(

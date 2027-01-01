@@ -340,7 +340,19 @@ def _fg_anchor(cfg: dict, fg: np.ndarray, width: int, height: int) -> tuple[int,
 
 
 def _render_parallax(
-    bg, fg, width, height, n, hold, pan, cfg, mouths, blinks, mouth_sprites, eyes_closed
+    bg,
+    fg,
+    width,
+    height,
+    n,
+    hold,
+    pan,
+    cfg,
+    mouths,
+    blinks,
+    mouth_sprites,
+    eyes_closed,
+    extra_speaker_mouths=None,
 ) -> list[np.ndarray]:
     frames = []
     for k in range(n):
@@ -353,7 +365,15 @@ def _render_parallax(
             x, y = _fg_anchor(cfg, fg, width, height)
             x += fg_shift
             _paste_rgba(canvas, fg, x, y)
-            if mouths[k] is not None:
+            if extra_speaker_mouths is not None:
+                for sp_shapes, sp_box in extra_speaker_mouths:
+                    sp_shape = sp_shapes[k]
+                    if sp_shape is not None:
+                        sp_cfg = {**cfg, "mouth_box": sp_box} if sp_box is not None else cfg
+                        _draw_mouth(canvas, fg, x, y, sp_shape, sp_cfg, mouth_sprites.get(sp_shape))
+                if blinks[k]:
+                    _draw_blink(canvas, fg, x, y, cfg, eyes_closed)
+            elif mouths[k] is not None:
                 _draw_mouth(canvas, fg, x, y, mouths[k], cfg, mouth_sprites.get(mouths[k]))
                 if blinks[k]:
                     _draw_blink(canvas, fg, x, y, cfg, eyes_closed)
@@ -426,6 +446,10 @@ def _draw_mouth(canvas, fg, fx, fy, shape: str, cfg: dict, sprite: np.ndarray | 
         _paste_rgba(canvas, sprite, cx - sw // 2, cy - sh // 2)
         return
     dark = np.array([28, 12, 14], dtype=np.uint8)
+    if shape not in MOUTH_SHAPES:
+        from animepipe.performance import viseme_to_puppet
+
+        shape = viseme_to_puppet(shape)
     if shape == "closed":
         _fill_rect(canvas, cx - w // 2, cy, cx + w // 2, cy + max(1, h // 4), dark)
     elif shape == "half":
@@ -520,16 +544,53 @@ def _render_frames(contract: dict, base_dir: Path | None) -> tuple[list[np.ndarr
     mouths: list[str | None] = [None] * n
     mouth_sprites: dict[str, np.ndarray] = {}
     eyes_closed = None
+    extra_speaker_mouths = None
     if mode == "dialogue":
-        audio = contract.get("audio") or {}
-        audio_path = audio.get("path") if isinstance(audio, dict) else None
-        audio_file = _resolve_path(audio_path, base_dir) if audio_path else None
-        if audio_file is not None and audio_file.is_file():
-            mouths = list(mouth_shapes_from_wav(audio_file, n, fps, hold))
-            meta["mouth_driver"] = "wav_envelope"
+        lip_sync = contract.get("lip_sync")
+        use_track_driver = (
+            isinstance(lip_sync, dict)
+            and lip_sync.get("enabled", True) is not False
+            and lip_sync.get("driver") == "track"
+        )
+        if use_track_driver:
+            from animepipe.puppet_2d.track_driver import drive_mouths_from_contract
+
+            drive = drive_mouths_from_contract(contract, cfg, base_dir, n, fps, hold)
+            mouths = list(drive.primary_mouths)
+            mouth_sprites = dict(drive.sprites)
+            meta["mouth_driver"] = drive.mouth_driver
+            meta["mouth_detail_level"] = "extended" if drive.use_extended else "basic_3"
+            meta["speakers"] = [
+                {
+                    "speaker_id": sp.speaker_id,
+                    "visible": sp.visible,
+                    "mouth_occluded": sp.mouth_occluded,
+                    "mouth_target": sp.mouth_target,
+                    "shapes": list(sp.shapes),
+                }
+                for sp in drive.speakers
+            ]
+            visible_speakers = [sp for sp in drive.speakers if sp.visible is not False]
+            if len(visible_speakers) > 1 or (
+                len(visible_speakers) == 1 and visible_speakers[0].mouth_box is not None
+            ):
+                extra_speaker_mouths = [
+                    (sp.shapes, sp.mouth_box) for sp in visible_speakers
+                ]
         else:
-            mouths = mouth_shapes_silent(seed, n, hold)
-            meta["mouth_driver"] = "seeded_prng"
+            audio = contract.get("audio") or {}
+            audio_path = audio.get("path") if isinstance(audio, dict) else None
+            audio_file = _resolve_path(audio_path, base_dir) if audio_path else None
+            if audio_file is not None and audio_file.is_file():
+                mouths = list(mouth_shapes_from_wav(audio_file, n, fps, hold))
+                meta["mouth_driver"] = "wav_envelope"
+            else:
+                mouths = mouth_shapes_silent(seed, n, hold)
+                meta["mouth_driver"] = "seeded_prng"
+            for shape in MOUTH_SHAPES:
+                p = cfg.get(f"mouth_{shape}_path")
+                if p:
+                    mouth_sprites[shape] = _load_rgba(_resolve_path(p, base_dir))
         blinks = blink_schedule(
             n,
             fps,
@@ -537,14 +598,22 @@ def _render_frames(contract: dict, base_dir: Path | None) -> tuple[list[np.ndarr
             float(cfg.get("blink_period_s", _DEFAULT_BLINK_PERIOD_S)),
             float(cfg.get("blink_hold_s", _DEFAULT_BLINK_HOLD_S)),
         )
-        for shape in MOUTH_SHAPES:
-            p = cfg.get(f"mouth_{shape}_path")
-            if p:
-                mouth_sprites[shape] = _load_rgba(_resolve_path(p, base_dir))
         if cfg.get("eyes_closed_path"):
             eyes_closed = _load_rgba(_resolve_path(cfg["eyes_closed_path"], base_dir))
     frames = _render_parallax(
-        bg, fg, width, height, n, hold, pan, cfg, mouths, blinks, mouth_sprites, eyes_closed
+        bg,
+        fg,
+        width,
+        height,
+        n,
+        hold,
+        pan,
+        cfg,
+        mouths,
+        blinks,
+        mouth_sprites,
+        eyes_closed,
+        extra_speaker_mouths=extra_speaker_mouths,
     )
     return frames, meta
 

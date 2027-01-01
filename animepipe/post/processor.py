@@ -373,6 +373,26 @@ def trim_reference_board_head(
     }
 
 
+def is_music_video_shot(contract: dict) -> bool:
+    """True for a song/music-video shot, using existing ShotContract lip_sync fields.
+
+    A shot is a music-video shot when lip_sync.mode is "sing" or when
+    lip_sync.song_sidecar_ref names its song. lip_sync.mode "dialogue" is never
+    a music-video shot and keeps per-shot post.loudnorm. No loudness change is
+    forced for a lip_sync block that marks neither. Song-assembly mode normalizes
+    the assembled master once (integration note C6), so per-shot post.loudnorm is
+    forced off for music-video shots, including story intercuts that reference
+    the song sidecar with lip_sync.enabled false.
+    """
+    lip = contract.get("lip_sync")
+    if not isinstance(lip, dict):
+        return False
+    if lip.get("mode") == "dialogue":
+        return False
+    sidecar = lip.get("song_sidecar_ref")
+    return lip.get("mode") == "sing" or (isinstance(sidecar, str) and bool(sidecar))
+
+
 def apply_post_recipe(input_video: Path, contract: dict, output_dir: Path) -> dict:
     input_video = Path(input_video)
     output_dir = Path(output_dir)
@@ -507,7 +527,7 @@ def apply_post_recipe(input_video: Path, contract: dict, output_dir: Path) -> di
             if not audio_path.exists():
                 raise PostRecipeError(f"audio.path not found: {audio_path}")
             audio_in = audio_path
-            if post.get("loudnorm", False):
+            if post.get("loudnorm", False) and not is_music_video_shot(contract):
                 afilter = LOUDNORM
                 stages.append("e_audio_mux_loudnorm")
             else:

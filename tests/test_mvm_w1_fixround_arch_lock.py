@@ -20,7 +20,8 @@ from animepipe.mouthset.renderer import MouthSetRenderError, RenderOptions, rend
 
 
 def _make_fake_blender(tmp_path: Path, version_str: str) -> Path:
-    script = tmp_path / f"fake_blender_{version_str.replace('.', '_')}.py"
+    safe = version_str.replace('.', '_').replace(' ', '_')
+    script = tmp_path / f"fake_blender_{safe}.py"
     script.write_text(
         f"import sys\n"
         f"if '--version' in sys.argv:\n"
@@ -29,7 +30,7 @@ def _make_fake_blender(tmp_path: Path, version_str: str) -> Path:
         f"sys.exit(1)\n",
         encoding="utf-8",
     )
-    wrapper = tmp_path / f"fake_blender_{version_str.replace('.', '_')}"
+    wrapper = tmp_path / f"fake_blender_{safe}"
     wrapper.write_text(f"#!{sys.executable}\n" + script.read_text(encoding="utf-8"), encoding="utf-8")
     wrapper.chmod(0o755)
     return wrapper
@@ -48,6 +49,17 @@ def _synthetic_registry(*, blender_version: str | None = "5.2.3", blender_enable
                 "license_status": "cleared" if blender_enabled else "unreviewed",
                 "rights_record_id": "R-BLENDER" if blender_enabled else None,
                 "install_env": "mvm-blender",
+                "enabled": blender_enabled,
+            },
+            {
+                "id": "cc_blender_tools",
+                "kind": "plugin",
+                "version": "2.4.4" if blender_enabled else None,
+                "license": "GPL-3.0",
+                "weights_license": "not_applicable",
+                "license_status": "cleared" if blender_enabled else "unreviewed",
+                "rights_record_id": "R-CC-TOOLS" if blender_enabled else None,
+                "install_env": "mvm-cc-blender-tools",
                 "enabled": blender_enabled,
             },
             {
@@ -112,7 +124,7 @@ def test_production_mode_requires_exact_registered_blender_5_2_lts_patch(tmp_pat
     reg = _synthetic_registry(blender_version="5.2.3", blender_enabled=True)
 
     # Exact registered patch 5.2.3 passes software & registry checks
-    fake_523 = _make_fake_blender(tmp_path, "5.2.3")
+    fake_523 = _make_fake_blender(tmp_path, "5.2.3 LTS")
     bl_ok = bh.BlenderHeadlessBackend(blender_bin=fake_523, run_mode="production", registry=reg)
     caps_ok = bl_ok.capabilities(req)
     assert caps_ok.checks["registry"] is True
@@ -120,7 +132,7 @@ def test_production_mode_requires_exact_registered_blender_5_2_lts_patch(tmp_pat
     assert caps_ok.software_version == "5.2.3"
 
     # Different 5.2 patch (5.2.4) rejected in production
-    fake_524 = _make_fake_blender(tmp_path, "5.2.4")
+    fake_524 = _make_fake_blender(tmp_path, "5.2.4 LTS")
     caps_524 = bh.BlenderHeadlessBackend(blender_bin=fake_524, run_mode="production", registry=reg).capabilities(req)
     assert caps_524.checks["software"] is False
     assert any("5.2.3" in r for r in caps_524.reasons)
@@ -133,7 +145,7 @@ def test_production_mode_requires_exact_registered_blender_5_2_lts_patch(tmp_pat
 
 def test_test_mode_allows_only_5_2_lts_and_5_3_1_and_stamps_test_only(tmp_path: Path):
     req = _make_req(tmp_path, ".blend")
-    for allowed_ver in ("5.2.0", "5.2.3", "5.3.1"):
+    for allowed_ver in ("5.2.0 LTS", "5.2.3 LTS", "5.3.1"):
         fake = _make_fake_blender(tmp_path, allowed_ver)
         caps = bh.BlenderHeadlessBackend(blender_bin=fake, run_mode="test").capabilities(req)
         assert caps.checks["software"] is True, allowed_ver
@@ -176,7 +188,7 @@ def test_renderer_enforces_registry_gate_and_writes_template_sha_and_pending_app
                 backend=self.name,
                 software_version=self.ver,
                 files=paths,
-                receipt={"software_version": self.ver},
+                receipt={"software_version": self.ver, "template_sha256": request.character_sha256},
             )
 
     backends = {"blender_headless": _FakeOK("blender_headless", "5.3.1"), "cc4_rlpy": _FakeOK("cc4_rlpy", "4.5.0")}
